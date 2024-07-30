@@ -30,19 +30,10 @@ const CheckAccountLinkedInterceptor = {
             //http://ask-sdk-node-typedoc.s3-website-us-east-1.amazonaws.com/index.html#directive
             //http://ask-sdk-node-typedoc.s3-website-us-east-1.amazonaws.com/interfaces/interfaces.connections.sendrequestdirective.html
             return handlerInput.responseBuilder
-                .addDirective({
-                    type: 'Connections.SendRequest',
-                    token,
-                    payload: {
-                        type: 'ConnectionRequest',
-                        name: 'Lucia te cuida',
-                        payload: {
-                            userPoolId,
-                            clientId
-                        }
-                    }
-                })
-                .getResponse();
+            .speak("to start using this skill, please use the companion app to authenticate")
+            .reprompt("to start using this skill, please use the companion app to authenticate")
+            .withLinkAccountCard()
+            .getResponse();
         }
         return handlerInput.responseBuilder.getResponse();
     }
