@@ -41,9 +41,19 @@ async function getUserProfile(accessToken) {
         AccessToken: accessToken
     };
 
-    const user = await cognito.getUser(params).promise();
-    console.log('USER:::', user);
-    const attributes = user.UserAttributes.reduce((acc, attr) => {
+    var user;
+
+    cognito.getUser(params, function(err, data) {
+        if (err){ 
+        console.log(err, err.stack);
+        } // an error occurred
+        else{ 
+         console.log(data);
+         user = data; 
+        }          // successful response
+      });
+
+      const attributes = user.UserAttributes.reduce((acc, attr) => {
         acc[attr.Name] = attr.Value;
         return acc;
     }, {});
