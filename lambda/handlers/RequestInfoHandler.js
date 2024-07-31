@@ -10,12 +10,13 @@ const RequestInfoHandler = {
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
         
         if (!accessToken) {
+            console.log('NO access token');
             return handlerInput.responseBuilder
                 .speak('Please link your account to use this skill.')
                 .withLinkAccountCard()
                 .getResponse();
         }
-
+        console.log('access token:::', accessToken);
         try {
             const userData = await getUserProfile(accessToken);
             const speechText = `Your profile name is ${userData.name} and your email is ${userData.email}.`;
@@ -32,6 +33,7 @@ const RequestInfoHandler = {
 }
 
 async function getUserProfile(accessToken) {
+    console.log('getUserProfile trigered');
     const cognito = new AWS.CognitoIdentityServiceProvider();
     
     // Assuming accessToken is the token to get the user details
