@@ -1,5 +1,7 @@
 const AWS = require('aws-sdk');
 const jwt = require('jsonwebtoken');
+const axios = require('axios');
+
 
 const RequestInfoHandler = {
   canHandle(handlerInput) {
@@ -22,7 +24,7 @@ const RequestInfoHandler = {
     
         try {
             const userData = await getUserProfile(accessToken);
-            const speechText = `Your profile name is ${userData.email} and your email is ${userData.email}.`;
+            const speechText = `Your profile name is ${userData} and your email is ${userData}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
                 .speak(speechText)
@@ -40,17 +42,20 @@ async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
 
     try {
-        // Decode the ID token
-        const decodedIdToken = jwt.decode(accessToken);
-        console.log('getUserProfile triggered', decodedIdToken);
-        // Extract the user's profile information from the claims
-        const email = decodedIdToken['email'] || 'Unknown';
-        console.log('getUserProfile triggered', email);
-        console.log('User profile:', { email });
+        // Make a GET request to the API endpoint with the access token
+        const response = await axios.get('https://6pk1kh5o86.execute-api.us-east-1.amazonaws.com/dev', {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        });
 
-        return {  email };
+        // Handle the response data as needed
+        console.log('API response:', response.data);
+
+
+        return response.data;
     } catch (err) {
-        console.error('Error decoding ID token:', err);
+        console.error('Error fetching user profile:', err);
         throw err;
     }
 }
