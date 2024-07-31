@@ -43,7 +43,7 @@ async function getUserProfile(accessToken) {
 
     try {
         // Make a GET request to the API endpoint with the access token
-        const response = await axios.get('https://6pk1kh5o86.execute-api.us-east-1.amazonaws.com/dev', {
+        const response = await axios.get('https://lucia-user.auth.us-east-1.amazoncognito.com/oauth2/userInfo', {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             }
