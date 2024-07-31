@@ -42,11 +42,13 @@ async function getUserProfile(accessToken) {
     };
 
     const user = await cognito.getUser(params).promise();
-    
+    console.log('USER:::', user);
     const attributes = user.UserAttributes.reduce((acc, attr) => {
         acc[attr.Name] = attr.Value;
         return acc;
     }, {});
+
+    console.log('Atributes:::', attributes);
 
     return {
         name: attributes['name'] || 'Unknown',
