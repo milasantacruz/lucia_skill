@@ -159,7 +159,7 @@ exports.handler = Alexa.SkillBuilders.custom()
             LocalizationInterceptor,
             CheckAccountLinkedInterceptor,
         ).addRequestHandlers(
-        IntentReflectorHandler,
+        //IntentReflectorHandler,
         LaunchRequestHandler,
         RequestInfoHandler,
         HelloWorldIntentHandler,

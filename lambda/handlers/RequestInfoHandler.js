@@ -7,7 +7,7 @@ const RequestInfoHandler = {
     },
     async handle(handlerInput) {
         console.log('RequestInfoHandler:::');
-        const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
+        const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
         
         if (!accessToken) {
             return handlerInput.responseBuilder
