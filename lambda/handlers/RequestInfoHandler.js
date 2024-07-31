@@ -9,9 +9,8 @@ const RequestInfoHandler = {
     async handle(handlerInput) {
         console.log('RequestInfoHandler:::');
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
-        const idToken = handlerInput.requestEnvelope.session.user.idToken; // Assuming the ID token is available here
     
-        if (!accessToken || !idToken) {
+        if (!accessToken) {
             console.log('NO access token or ID token');
             return handlerInput.responseBuilder
                 .speak('Please link your account to use this skill.')
@@ -20,10 +19,9 @@ const RequestInfoHandler = {
         }
     
         console.log('access token:::', accessToken);
-        console.log('ID token:::', idToken);
     
         try {
-            const userData = await getUserProfile(accessToken, idToken);
+            const userData = await getUserProfile(accessToken);
             const speechText = `Your profile name is ${userData.email} and your email is ${userData.email}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
@@ -38,12 +36,12 @@ const RequestInfoHandler = {
     
 }
 
-async function getUserProfile(accessToken, idToken) {
+async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
 
     try {
         // Decode the ID token
-        const decodedIdToken = jwt.decode(idToken);
+        const decodedIdToken = jwt.decode(accessToken);
         console.log('getUserProfile triggered', decodedIdToken);
         // Extract the user's profile information from the claims
         const email = decodedIdToken['email'] || 'Unknown';
