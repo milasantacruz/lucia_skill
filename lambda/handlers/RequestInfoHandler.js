@@ -24,7 +24,7 @@ const RequestInfoHandler = {
     
         try {
             const userData = await getUserProfile(accessToken, idToken);
-            const speechText = `Your profile name is ${userData.name} and your email is ${userData.email}.`;
+            const speechText = `Your profile name is ${userData.email} and your email is ${userData.email}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
                 .speak(speechText)
@@ -44,14 +44,13 @@ async function getUserProfile(accessToken, idToken) {
     try {
         // Decode the ID token
         const decodedIdToken = jwt.decode(idToken);
-
+        console.log('getUserProfile triggered', decodedIdToken);
         // Extract the user's profile information from the claims
-        const name = decodedIdToken['name'] || 'Unknown';
         const email = decodedIdToken['email'] || 'Unknown';
+        console.log('getUserProfile triggered', email);
+        console.log('User profile:', { email });
 
-        console.log('User profile:', { name, email });
-
-        return { name, email };
+        return {  email };
     } catch (err) {
         console.error('Error decoding ID token:', err);
         throw err;
