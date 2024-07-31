@@ -1,4 +1,5 @@
 const AWS = require('aws-sdk');
+const jwt = require('jsonwebtoken');
 
 const RequestInfoHandler = {
   canHandle(handlerInput) {
@@ -8,17 +9,21 @@ const RequestInfoHandler = {
     async handle(handlerInput) {
         console.log('RequestInfoHandler:::');
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
-        
-        if (!accessToken) {
-            console.log('NO access token');
+        const idToken = handlerInput.requestEnvelope.session.user.idToken; // Assuming the ID token is available here
+    
+        if (!accessToken || !idToken) {
+            console.log('NO access token or ID token');
             return handlerInput.responseBuilder
                 .speak('Please link your account to use this skill.')
                 .withLinkAccountCard()
                 .getResponse();
         }
+    
         console.log('access token:::', accessToken);
+        console.log('ID token:::', idToken);
+    
         try {
-            const userData = await getUserProfile(accessToken);
+            const userData = await getUserProfile(accessToken, idToken);
             const speechText = `Your profile name is ${userData.name} and your email is ${userData.email}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
@@ -30,40 +35,27 @@ const RequestInfoHandler = {
                 .getResponse();
         }
     }
+    
 }
 
-async function getUserProfile(accessToken) {
-    console.log('getUserProfile trigered');
-    const cognito = new AWS.CognitoIdentityServiceProvider();
-    
-    // Assuming accessToken is the token to get the user details
-    const params = {
-        AccessToken: accessToken
-    };
+async function getUserProfile(accessToken, idToken) {
+    console.log('getUserProfile triggered');
 
-    var user;
+    try {
+        // Decode the ID token
+        const decodedIdToken = jwt.decode(idToken);
 
-    cognito.getUser(params, function(err, data) {
-        if (err){ 
-        console.log(err, err.stack);
-        } // an error occurred
-        else{ 
-         console.log(data);
-         user = data; 
-        }          // successful response
-      });
+        // Extract the user's profile information from the claims
+        const name = decodedIdToken['name'] || 'Unknown';
+        const email = decodedIdToken['email'] || 'Unknown';
 
-      const attributes = user.UserAttributes.reduce((acc, attr) => {
-        acc[attr.Name] = attr.Value;
-        return acc;
-    }, {});
+        console.log('User profile:', { name, email });
 
-    console.log('Atributes:::', attributes);
-
-    return {
-        name: attributes['name'] || 'Unknown',
-        email: attributes['email'] || 'Unknown'
-    };
+        return { name, email };
+    } catch (err) {
+        console.error('Error decoding ID token:', err);
+        throw err;
+    }
 }
 
 module.exports = RequestInfoHandler
