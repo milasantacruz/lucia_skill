@@ -42,11 +42,11 @@ const RequestInfoHandler = {
 async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
     const params = {
-        AccessToken: accessToken
+        AccessToken: accessToken,
+         Scope: 'aws.cognito.signin.user.admin'
       };
       
     try {
-        // Make a GET request to the API endpoint with the access token
         var idToken;
         cognito.getUser(params, (err, data) => {
             if (err) {
@@ -54,7 +54,6 @@ async function getUserProfile(accessToken) {
             } else {
               idToken = data.IdToken;
               console.log('ID Token:', idToken);
-              // Use the ID token as needed
             }
           });
 
