@@ -1,6 +1,7 @@
 const AWS = require('aws-sdk');
-const jwt = require('jsonwebtoken');
+//const jwt = require('jsonwebtoken');
 const axios = require('axios');
+const cognito = new AWS.CognitoIdentityServiceProvider();
 
 
 const RequestInfoHandler = {
@@ -40,20 +41,24 @@ const RequestInfoHandler = {
 
 async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
-
+    const params = {
+        AccessToken: accessToken
+      };
+      
     try {
         // Make a GET request to the API endpoint with the access token
-        const response = await axios.get('https://lucia-user.auth.us-east-1.amazoncognito.com/oauth2/userInfo', {
-            headers: {
-                'Authorization': `Bearer ${accessToken}`
+        var idToken;
+        cognito.getUser(params, (err, data) => {
+            if (err) {
+              console.log(err, err.stack);
+            } else {
+              idToken = data.IdToken;
+              console.log('ID Token:', idToken);
+              // Use the ID token as needed
             }
-        });
+          });
 
-        // Handle the response data as needed
-        console.log('API response:', response.data);
-
-
-        return response.data;
+        return idToken;
     } catch (err) {
         console.error('Error fetching user profile:', err);
         throw err;
