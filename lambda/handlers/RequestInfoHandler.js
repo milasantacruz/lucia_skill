@@ -43,7 +43,6 @@ async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
     const params = {
         AccessToken: accessToken,
-         Scope: 'aws.cognito.signin.user.admin'
       };
       
     try {
