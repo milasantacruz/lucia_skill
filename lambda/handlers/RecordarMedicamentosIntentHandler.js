@@ -80,8 +80,8 @@ const RecordarMedicamentosIntentHandler = {
             medicamentosFiltrados = medicamentos.filter(med => {
                 const medDate = new Date(med.fecha);
                 medDate.setHours(0, 0, 0, 0);
-                console.log("SLOTYPE == HOY:medDate", medDate.getTime());
-                console.log("SLOTYPE == HOY:today", today.getTime());
+                console.log("SLOTYPE == HOY:medDate", medDate);
+                console.log("SLOTYPE == HOY:today", today);
                 return medDate.getTime() === today.getTime();
             });
         } else if (tiempoSlot === 'mañana') {
