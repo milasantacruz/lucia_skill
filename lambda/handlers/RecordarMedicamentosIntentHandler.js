@@ -1,22 +1,22 @@
 const medicamentos = [
     {
         titulo: "Paracetamol",
-        fecha: "2023-10-01",
+        fecha: "2023-08-05",
         horas: ["08:00", "14:00", "20:00"]
     },
     {
         titulo: "Ibuprofeno",
-        fecha: "2023-10-02",
+        fecha: "2023-08-02",
         horas: ["09:00", "15:00", "21:00"]
     },
     {
         titulo: "Amoxicilina",
-        fecha: "2023-08-03",
+        fecha: "2023-08-06",
         horas: ["07:00", "13:00", "19:00"]
     },
     {
         titulo: "Loratadina",
-        fecha: "2023-10-04",
+        fecha: "2023-08-07",
         horas: ["10:00", "16:00", "22:00"]
     },
     {
@@ -80,6 +80,7 @@ const RecordarMedicamentosIntentHandler = {
             medicamentosFiltrados = medicamentos.filter(med => {
                 const medDate = new Date(med.fecha);
                 medDate.setHours(0, 0, 0, 0);
+                console.log("SLOTYPE == HOY", medDate);
                 return medDate.getTime() === today.getTime();
             });
         } else if (tiempoSlot === 'mañana') {
@@ -88,6 +89,7 @@ const RecordarMedicamentosIntentHandler = {
             medicamentosFiltrados = medicamentos.filter(med => {
                 const medDate = new Date(med.fecha);
                 medDate.setHours(0, 0, 0, 0);
+                console.log("SLOTYPE == ma;ana", medDate);
                 return medDate.getTime() === tomorrow.getTime();
             });
         } else if (tiempoSlot === 'semana') {
@@ -96,6 +98,7 @@ const RecordarMedicamentosIntentHandler = {
             medicamentosFiltrados = medicamentos.filter(med => {
                 const medDate = new Date(med.fecha);
                 medDate.setHours(0, 0, 0, 0);
+                console.log("SLOTYPE == semana", medDate);
                 return medDate >= today && medDate <= endOfWeek;
             });
         }
