@@ -1,0 +1,62 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "slots": [
+            {
+              "name": "perfil",
+              "type": "perfil"
+            }
+          ],
+          "name": "InformacionCuentaIntent",
+          "samples": [
+            "cuales son los datos de mi {perfil}",
+            "mi {perfil}",
+            "cual es mi {perfil}",
+            "informacion de {perfil}",
+            "informacion de mi {perfil}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "values": [
+            {
+              "name": {
+                "synonyms": [
+                  "perfil",
+                  "informacion",
+                  "datos "
+                ],
+                "value": "perfil"
+              }
+            }
+          ],
+          "name": "perfil"
+        }
+      ],
+      "invocationName": "lucia te cuida"
+    }
+  }
+}

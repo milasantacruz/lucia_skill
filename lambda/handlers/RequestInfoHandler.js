@@ -6,7 +6,7 @@ const axios = require('axios');
 const RequestInfoHandler = {
   canHandle(handlerInput) {
     return handlerInput.requestEnvelope.request.type === 'IntentRequest'
-        && handlerInput.requestEnvelope.request.intent.name === 'RequestInfo';
+        && handlerInput.requestEnvelope.request.intent.name === 'InformacionCuentaIntent';
     },
     async handle(handlerInput) {
         console.log('RequestInfoHandler:::');
