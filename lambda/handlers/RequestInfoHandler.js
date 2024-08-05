@@ -24,7 +24,7 @@ const RequestInfoHandler = {
     
         try {
             const userData = await getUserProfile(accessToken);
-            const speechText = `Your profile name is ${userData.name} and your email is ${userData.email}.`;
+            const speechText = `Tu nombre de perfil es ${userData.name} y tu email ${userData.email}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
                 .speak(speechText)

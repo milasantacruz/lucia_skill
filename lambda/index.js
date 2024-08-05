@@ -10,16 +10,17 @@ const ResponseInterceptor = require('./interceptors/ResponseInterceptor');
 const CheckAccountLinkedInterceptor = require('./interceptors/CheckAccountLinkedInterceptor');
 const RequestInfoHandler = require('./handlers/RequestInfoHandler');
 const LocalizationInterceptor = require('./interceptors/LocalizationInterceptor');
-const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
-const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
-const GetProfileIntentHandler = require('./handlers/GetProfileIntentHandler');
+const AyudaIntentHandler = require('./handlers/AyudaIntentHandler');
+//const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
+//const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
+//const GetProfileIntentHandler = require('./handlers/GetProfileIntentHandler');
 
 const LaunchRequestHandler = {
     canHandle(handlerInput) {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
     },
     handle(handlerInput) {
-        const speakOutput = 'Welcome, soy lucia, tu asistente virtual. ¿En qué puedo ayudarte hoy?';
+        const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
 
         return handlerInput.responseBuilder
             .speak(speakOutput)
@@ -28,21 +29,6 @@ const LaunchRequestHandler = {
     }
 };
 
-
-const HelloWorldIntentHandler = {
-    canHandle(handlerInput) {
-        return Alexa.getRequestType(handlerInput.requestEnvelope) === 'IntentRequest'
-            && Alexa.getIntentName(handlerInput.requestEnvelope) === 'HelloWorldIntent';
-    },
-    handle(handlerInput) {
-        const speakOutput = 'Hello World!';
-
-        return handlerInput.responseBuilder
-            .speak(speakOutput)
-            //.reprompt('add a reprompt if you want to keep the session open for the user to respond')
-            .getResponse();
-    }
-};
 
 const HelpIntentHandler = {
     canHandle(handlerInput) {
@@ -159,10 +145,9 @@ exports.handler = Alexa.SkillBuilders.custom()
             LocalizationInterceptor,
             CheckAccountLinkedInterceptor,
         ).addRequestHandlers(
-        //IntentReflectorHandler,
+        AyudaIntentHandler,
         LaunchRequestHandler,
         RequestInfoHandler,
-        HelloWorldIntentHandler,
         HelpIntentHandler,
         CancelAndStopIntentHandler,
         FallbackIntentHandler,
