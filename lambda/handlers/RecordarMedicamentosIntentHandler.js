@@ -1,17 +1,17 @@
 const medicamentos = [
     {
         titulo: "Paracetamol",
-        fecha: "2023-08-05",
+        fecha: "2024-08-05",
         horas: ["08:00", "14:00", "20:00"]
     },
     {
         titulo: "Ibuprofeno",
-        fecha: "2023-08-02",
+        fecha: "2024-08-02",
         horas: ["09:00", "15:00", "21:00"]
     },
     {
         titulo: "Amoxicilina",
-        fecha: "2023-08-06",
+        fecha: "2024-08-06",
         horas: ["07:00", "13:00", "19:00"]
     },
     {
@@ -21,42 +21,42 @@ const medicamentos = [
     },
     {
         titulo: "Metformina",
-        fecha: "2023-08-05",
+        fecha: "2024-08-05",
         horas: ["06:00", "12:00", "18:00"]
     },
     {
         titulo: "Omeprazol",
-        fecha: "2023-08-06",
+        fecha: "2024-08-06",
         horas: ["08:30", "14:30", "20:30"]
     },
     {
         titulo: "Aspirina",
-        fecha: "2023-08-07",
+        fecha: "2024-08-07",
         horas: ["07:30", "13:30", "19:30"]
     },
     {
         titulo: "Simvastatina",
-        fecha: "2023-08-08",
+        fecha: "2024-08-08",
         horas: ["09:30", "15:30", "21:30"]
     },
     {
         titulo: "Levotiroxina",
-        fecha: "2023-08-09",
+        fecha: "2024-08-09",
         horas: ["06:30", "12:30", "18:30"]
     },
     {
         titulo: "Amlodipino",
-        fecha: "2023-08-10",
+        fecha: "2024-08-10",
         horas: ["08:15", "14:15", "20:15"]
     },
     {
         titulo: "Losartán",
-        fecha: "2023-08-11",
+        fecha: "2024-08-11",
         horas: ["07:15", "13:15", "19:15"]
     },
     {
         titulo: "Atorvastatina",
-        fecha: "2023-08-12",
+        fecha: "2024-08-12",
         horas: ["09:15", "15:15", "21:15"]
     }
 ];
