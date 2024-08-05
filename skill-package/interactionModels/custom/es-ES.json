@@ -37,6 +37,17 @@
             "informacion de {perfil}",
             "informacion de mi {perfil}"
           ]
+        },
+        {
+          "slots": [],
+          "name": "ayudaIntent",
+          "samples": [
+            "ayuda",
+            "de que se trata",
+            "que haces",
+            "como me puedes ayudar",
+            "Que puedes hacer"
+          ]
         }
       ],
       "types": [
