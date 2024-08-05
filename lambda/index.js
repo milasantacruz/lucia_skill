@@ -11,6 +11,7 @@ const CheckAccountLinkedInterceptor = require('./interceptors/CheckAccountLinked
 const RequestInfoHandler = require('./handlers/RequestInfoHandler');
 const LocalizationInterceptor = require('./interceptors/LocalizationInterceptor');
 const AyudaIntentHandler = require('./handlers/AyudaIntentHandler');
+const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicamentosIntent');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
 //const GetProfileIntentHandler = require('./handlers/GetProfileIntentHandler');
@@ -145,6 +146,7 @@ exports.handler = Alexa.SkillBuilders.custom()
             LocalizationInterceptor,
             CheckAccountLinkedInterceptor,
         ).addRequestHandlers(
+        RecordarMedicamentosIntentHandler,
         AyudaIntentHandler,
         LaunchRequestHandler,
         RequestInfoHandler,
