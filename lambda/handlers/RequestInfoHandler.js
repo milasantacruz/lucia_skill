@@ -24,7 +24,7 @@ const RequestInfoHandler = {
     
         try {
             const userData = await getUserProfile(accessToken);
-            const speechText = `Tu nombre de perfil es ${userData.name} y tu email ${userData.email}.`;
+            const speechText = `Tu nombre de perfil es ${userData} y tu email ${userData}.`;
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
                 .speak(speechText)
@@ -43,7 +43,7 @@ async function getUserProfile(accessToken) {
 
     try {
         // Make a GET request to the API endpoint with the access token
-        const response = await axios.get('https://lucia-user.auth.us-east-1.amazoncognito.com/oauth2/userInfo', {
+        const response = await axios.get('https://6pk1kh5o86.execute-api.us-east-1.amazonaws.com/dev', {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             }
@@ -58,6 +58,7 @@ async function getUserProfile(accessToken) {
         console.error('Error fetching user profile:', err);
         throw err;
     }
+
 }
 
 module.exports = RequestInfoHandler
