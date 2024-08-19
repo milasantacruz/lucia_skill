@@ -41,12 +41,14 @@ const RequestInfoHandler = {
 
 async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
+    print(accessToken);
 
     let config = {
         method: 'get',
         maxBodyLength: Infinity,
         url: 'https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/v1/alexa-cognito-proxy-lucia/servicio-de-lucia-xyz',
         headers: { 
+            'Content-Type': 'text/plain',
           'Authorization': `Bearer ${accessToken}`
         }
       };
