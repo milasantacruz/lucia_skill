@@ -38,12 +38,13 @@ const RequestInfoHandler = {
     
 }
 
+
 async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
 
     try {
         // Make a GET request to the API endpoint with the access token
-        const response = await axios.get('https://6pk1kh5o86.execute-api.us-east-1.amazonaws.com/dev', {
+        const response = await axios.get('https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/v1/alexa-cognito-proxy-lucia/servicio-de-lucia-xyz', {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             }
@@ -58,7 +59,6 @@ async function getUserProfile(accessToken) {
         console.error('Error fetching user profile:', err);
         throw err;
     }
-
 }
 
 module.exports = RequestInfoHandler

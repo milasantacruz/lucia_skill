@@ -14,6 +14,7 @@
     "serverless-iam-roles-per-function": "^1.0.4"
   },
   "dependencies": {
+    "@amzn/hello-world": "file:",
     "ask-sdk-core": "^2.14.0",
     "ask-sdk-local-debug": "^1.1.0",
     "ask-sdk-model": "^1.86.0",
