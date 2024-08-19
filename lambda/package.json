@@ -8,6 +8,11 @@
   },
   "author": "Amazon Alexa",
   "license": "ISC",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "serverless": "^3.8.0",
+    "serverless-iam-roles-per-function": "^1.0.4"
+  },
   "dependencies": {
     "ask-sdk-core": "^2.14.0",
     "ask-sdk-local-debug": "^1.1.0",
@@ -16,7 +21,6 @@
     "i18next": "^10.5.0",
     "i18next-sprintf-postprocessor": "^0.2.2",
     "jsonwebtoken": "^9.0.2",
-    "lucia": "file:",
     "uuidv4": "^6.2.13"
   }
 }
