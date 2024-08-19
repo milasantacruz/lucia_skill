@@ -48,7 +48,8 @@ async function getUserProfile(accessToken) {
         maxBodyLength: Infinity,
         url: 'https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/v1/alexa-cognito-proxy-lucia/servicio-de-lucia-xyz',
         headers: { 
-            'Content-Type': 'text/plain',
+            'Content-Type':  'text/plain',    
+            'Accept': 'text/plain',
           'Authorization': `Bearer ${accessToken}`
         }
       };
