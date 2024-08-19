@@ -59,12 +59,10 @@ async function getUserProfile(accessToken) {
         console.log(JSON.stringify(response.data));
     } catch (error) {
         if (error.response) {
-            // El servidor respondió con un código de estado fuera del rango 2xx
             console.log('Error en la respuesta del servidor:', error.response.data);
             console.log('Código de estado:', error.response.status);
             console.log('Headers:', error.response.headers);
         } else if (error.request) {
-            // La solicitud fue hecha pero no se recibió respuesta
             console.log('No se recibió respuesta:', error.request);
         } else {
             // Algo sucedió al configurar la solicitud
