@@ -41,7 +41,7 @@ const RequestInfoHandler = {
 
 async function getUserProfile(accessToken) {
     console.log('getUserProfile triggered');
-    print(accessToken);
+    console.log(accessToken);
 
     let config = {
         method: 'get',
