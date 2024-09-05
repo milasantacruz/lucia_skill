@@ -48,6 +48,19 @@
             "como me puedes ayudar",
             "Que puedes hacer"
           ]
+        },
+        {
+          "slots": [
+            {
+              "name": "tiempo",
+              "type": "tiempo"
+            }
+          ],
+          "name": "RecordarMedicamentosIntent",
+          "samples": [
+            "que medicamentos debo tomar {tiempo}",
+            "mis medicamentos {tiempo}"
+          ]
         }
       ],
       "types": [
@@ -65,6 +78,29 @@
             }
           ],
           "name": "perfil"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "value": "semana"
+              },
+              "id": "SEMANA"
+            },
+            {
+              "name": {
+                "value": "mañana"
+              },
+              "id": "MAÑANA"
+            },
+            {
+              "name": {
+                "value": "hoy"
+              },
+              "id": "HOY"
+            }
+          ],
+          "name": "tiempo"
         }
       ],
       "invocationName": "lucia te cuida"
