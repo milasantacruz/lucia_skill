@@ -14,17 +14,17 @@
     "serverless-iam-roles-per-function": "^1.0.4"
   },
   "dependencies": {
-    "request-promise": "^4.2.6",
-    "date-fns": "^2.28.0",
-    "date-fns-tz": "^1.1.7",
     "ask-sdk-core": "^2.14.0",
     "ask-sdk-local-debug": "^1.1.0",
     "ask-sdk-model": "^1.86.0",
     "aws-sdk": "^2.1659.0",
+    "date-fns": "^2.28.0",
+    "date-fns-tz": "^1.1.7",
     "i18next": "^10.5.0",
     "i18next-sprintf-postprocessor": "^0.2.2",
     "jsonwebtoken": "^9.0.2",
     "lucia": "file:",
+    "request-promise": "^4.2.6",
     "uuidv4": "^6.2.13"
   }
 }
