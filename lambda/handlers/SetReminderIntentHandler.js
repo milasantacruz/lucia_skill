@@ -68,4 +68,6 @@ const SetReminderIntentHandler = {
         .speak('Failed to create reminder. Sorry!')
         .getResponse();
     }
-  }
+  };
+
+  module.exports = SetReminderIntentHandler;
