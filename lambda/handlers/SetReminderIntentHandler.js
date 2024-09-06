@@ -27,7 +27,9 @@ const SetReminderIntentHandler = {
       }
       console.log("HAY consent");
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
+      console.log("upsServiceClient: " + upsServiceClient);
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
+      console.log("tz: " + tz);
       timezone = tz ? tz : 'Europe/Madrid';
       now = utcToZonedTime(new Date(), timezone);
       console.log("timezone: " + timezone);
