@@ -23,6 +23,7 @@ const SetReminderIntentHandler = {
             .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
             .getResponse();
       }
+      
 
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
