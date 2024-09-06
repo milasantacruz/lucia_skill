@@ -17,19 +17,20 @@ const SetReminderIntentHandler = {
       let timezone, now, consentToken;
 
       consentToken = requestEnvelope.context.System.apiAccessToken;
-
+      console.log("preguntar por consentToken");
       if (!consentToken) {
+        console.log("NO consentToken");
         return responseBuilder
             .speak('You need to enable permissions in the Alexa app so this skill can send you reminders. I just sent you a card to do this')
             .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
             .getResponse();
       }
-      
+      console.log("HAY consent");
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
       timezone = tz ? tz : 'Europe/Madrid';
-
       now = utcToZonedTime(new Date(), timezone);
+      console.log("timezone: " + timezone);
       alert.requestTime = format(now, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx", { timeZone: timezone });
       alert.trigger = {
         type: 'SCHEDULED_ABSOLUTE',
