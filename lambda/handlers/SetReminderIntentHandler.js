@@ -1,5 +1,5 @@
 const { format, addMinutes } = require('date-fns');
-const { zonedTimeToUtc, utcToZonedTime } = require('date-fns-tz');
+const { utcToZonedTime } = require('date-fns-tz');
 
 const SetReminderIntentHandler = {
   canHandle(handlerInput) {
@@ -19,14 +19,9 @@ const SetReminderIntentHandler = {
     }
 
     try {
-      const { deviceId } = requestEnvelope.context.System.device;
       const minutes = 1; // set reminder 1 minute from now
       const reminderMessage = "This is just a demo reminder. Here you go!";
 
-      const upsServiceClient = serviceClientFactory.getUpsServiceClient();
-      const tz = await upsServiceClient.getSystemTimeZone(deviceId);
-      console.log("tz:", tz);
-      //const timezone = tz || 'America/Santiago'
       const timezone = 'America/New_York';
       const now = utcToZonedTime(new Date(), timezone);
 
@@ -35,7 +30,7 @@ const SetReminderIntentHandler = {
         "trigger": {
           "type": "SCHEDULED_ABSOLUTE",
           "scheduledTime": format(addMinutes(now, minutes), "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timezone }),
-         // "timeZoneId": timezone
+          "timeZoneId": timezone
         },
         "alertInfo": {
           "spokenInfo": {
