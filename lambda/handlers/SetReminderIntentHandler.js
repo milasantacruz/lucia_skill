@@ -34,7 +34,7 @@ const SetReminderIntentHandler = {
         "trigger": {
           "type": "SCHEDULED_ABSOLUTE",
           "scheduledTime": format(addMinutes(now, minutes), "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timezone }),
-          "timeZoneId": timezone
+         // "timeZoneId": timezone
         },
         "alertInfo": {
           "spokenInfo": {
