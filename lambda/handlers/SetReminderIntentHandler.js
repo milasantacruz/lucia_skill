@@ -25,7 +25,8 @@ const SetReminderIntentHandler = {
 
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
-      const timezone = tz || 'America/Santiago'
+      //const timezone = tz || 'America/Santiago'
+      const timezone = 'America/Santiago';
       const now = utcToZonedTime(new Date(), timezone);
 
       const ReminderManagementServiceClient = serviceClientFactory.getReminderManagementServiceClient();
