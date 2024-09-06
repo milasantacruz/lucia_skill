@@ -47,7 +47,7 @@ const SetReminderIntentHandler = {
 
       await ReminderManagementServiceClient.createReminder(reminderPayload);
       return responseBuilder
-        .speak('Done! I\'ve scheduled a reminder for you.')
+        .speak('Perfecto, Se agrego tu recordatorio.')
         .getResponse();
 
     } catch (error) {
