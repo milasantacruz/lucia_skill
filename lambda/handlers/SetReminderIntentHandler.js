@@ -24,7 +24,6 @@ const SetReminderIntentHandler = {
             .getResponse();
       }
       
-
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
       timezone = tz ? tz : 'Europe/Madrid';
