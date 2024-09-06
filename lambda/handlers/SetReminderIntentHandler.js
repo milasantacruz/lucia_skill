@@ -1,6 +1,6 @@
-const moment = require('moment-timezone');
+const { format, addMinutes } = require('date-fns');
+const { zonedTimeToUtc, utcToZonedTime } = require('date-fns-tz');
 const rp = require('request-promise');
-
 
 const SetReminderIntentHandler = {
     canHandle(handlerInput) {
@@ -9,30 +9,30 @@ const SetReminderIntentHandler = {
     },
     async handle(handlerInput) {
       const { requestEnvelope, serviceClientFactory, responseBuilder } = handlerInput;
-      const {deviceId} = requestEnvelope.context.System.device;
-      const minutes = 1; //set reminder 1 minute from now
+      const { deviceId } = requestEnvelope.context.System.device;
+      const minutes = 1; // set reminder 1 minute from now
       const reminderMessage = "This is just a demo reminder. Here you go!";
       const alert = {};
       let timezone, now, consentToken;
-  
+
       consentToken = requestEnvelope.context.System.apiAccessToken;
-  
-      if(!consentToken) {
+
+      if (!consentToken) {
         return responseBuilder
             .speak('You need to enable permissions in the Alexa app so this skill can send you reminders. I just sent you a card to do this')
             .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
             .getResponse();
       }
-  
+
       const upsServiceClient = serviceClientFactory.getUpsServiceClient();
       const tz = await upsServiceClient.getSystemTimeZone(deviceId);
       timezone = tz ? tz : 'Europe/Madrid';
-      moment.locale('en');
-      now = moment().tz(timezone);
-      alert.requestTime = now.format('YYYY-MM-DDTHH:mm:00.000');
+
+      now = utcToZonedTime(new Date(), timezone);
+      alert.requestTime = format(now, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx", { timeZone: timezone });
       alert.trigger = {
         type: 'SCHEDULED_ABSOLUTE',
-        scheduledTime: now.add(minutes, 'minutes').format('YYYY-MM-DDTHH:mm:00.000'),
+        scheduledTime: format(addMinutes(now, minutes), "yyyy-MM-dd'T'HH:mm:ss.SSSxxx", { timeZone: timezone }),
         timeZoneId: timezone,
       };
       alert.alertInfo = {
@@ -59,7 +59,7 @@ const SetReminderIntentHandler = {
       let result = await rp(params);
       console.log('Result: ' + JSON.stringify(result));
       let speechOut;
-      if(result.status === "ON")
+      if (result.status === "ON")
         return handlerInput.responseBuilder
           .speak('Done!')
           .getResponse();
@@ -68,6 +68,6 @@ const SetReminderIntentHandler = {
         .speak('Failed to create reminder. Sorry!')
         .getResponse();
     }
-  };
+};
 
-  module.exports = SetReminderIntentHandler;
+module.exports = SetReminderIntentHandler;
