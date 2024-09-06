@@ -61,6 +61,13 @@
             "que medicamentos debo tomar {tiempo}",
             "mis medicamentos {tiempo}"
           ]
+        },
+        {
+          "slots": [],
+          "name": "SetReminderIntent",
+          "samples": [
+            "agregar recordatorio"
+          ]
         }
       ],
       "types": [
