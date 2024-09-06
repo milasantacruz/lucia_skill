@@ -8,6 +8,7 @@ const SetReminderIntentHandler = {
         && handlerInput.requestEnvelope.request.intent.name === 'SetReminderIntent';
     },
     async handle(handlerInput) {
+      console.log("Handler de recordatorios");
       const { requestEnvelope, serviceClientFactory, responseBuilder } = handlerInput;
       const { deviceId } = requestEnvelope.context.System.device;
       const minutes = 1; // set reminder 1 minute from now
