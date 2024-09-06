@@ -22,8 +22,8 @@ const LaunchRequestHandler = {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
     },
     handle(handlerInput) {
-        const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
-
+        //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
+                const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! ¿Cómo puedo asistirte hoy?';
         return handlerInput.responseBuilder
             .speak(speakOutput)
             .reprompt(speakOutput)
