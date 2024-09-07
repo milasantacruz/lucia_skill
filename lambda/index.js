@@ -13,6 +13,7 @@ const LocalizationInterceptor = require('./interceptors/LocalizationInterceptor'
 const AyudaIntentHandler = require('./handlers/AyudaIntentHandler');
 const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicamentosIntentHandler');
 const SetReminderIntentHandler = require('./handlers/SetReminderIntentHandler');
+const SetRemindersFromLuciaIntentHandler = require('./handlers/SetRemindersFromLuciaIntentHandler');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
 //const GetProfileIntentHandler = require('./handlers/GetProfileIntentHandler');
@@ -22,8 +23,8 @@ const LaunchRequestHandler = {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
     },
     handle(handlerInput) {
-        //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
-         const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! ¿Cómo puedo asistirte hoy?';
+        const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
+
         return handlerInput.responseBuilder
             .speak(speakOutput)
             .reprompt(speakOutput)
@@ -151,7 +152,8 @@ exports.handler = Alexa.SkillBuilders.custom()
         AyudaIntentHandler,
         LaunchRequestHandler,
         RequestInfoHandler,
-        SetReminderIntentHandler,
+       // SetReminderIntentHandler,
+        SetRemindersFromLuciaIntentHandler,
         HelpIntentHandler,
         CancelAndStopIntentHandler,
         FallbackIntentHandler,
@@ -163,11 +165,4 @@ exports.handler = Alexa.SkillBuilders.custom()
     .addErrorHandlers(
         ErrorHandler)
     .withCustomUserAgent('sample/hello-world/v1.2')
-    .withApiClient(new Alexa.DefaultApiClient())
     .lambda();
-    
-    
-    
-    
-    
-    
