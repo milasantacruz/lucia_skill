@@ -28,9 +28,10 @@ const SetRecurringReminderIntentHandler = {
 
     console.log('Start:', startDateTime);
     console.log('End:', endDateTime);
-    const recurrenceRules = [
-      'FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=19,19,20;BYMINUTE=40,50,0;BYSECOND=0;COUNT=24',
-    ];
+    const recurrenceRules = [                                          
+            "FREQ=DAILY;BYDAY=SU;BYHOUR=17;BYMINUTE=15;BYSECOND=0;INTERVAL=1;",
+            "FREQ=MONTHLY;BYMONTHDAY=5;BYHOUR=10;INTERVAL=1;"
+          ];
     console.log('recurrenceRules:', recurrenceRules);
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
     console.log('reminderClient ok');
