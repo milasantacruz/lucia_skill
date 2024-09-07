@@ -20,9 +20,12 @@ const SetRecurringReminderIntentHandler = {
     console.log('Has consent token');
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
-    console.log('Timezone:', timeZoneId);
-    const startDateTime = utcToZonedTime(formatISO(addWeeks(new Date(), 1), { representation: 'date' }) + 'T06:00:00Z', timeZoneId);
-    const endDateTime = utcToZonedTime('2019-08-10T17:00:00Z', timeZoneId);
+    // Fecha de inicio: hoy a las 06:00:00
+    const startDateTime = utcToZonedTime(formatISO(new Date(), { representation: 'date' }) + 'T06:00:00Z', timeZoneId);
+
+    // Fecha de finalización: diciembre 1 a las 17:00:00
+    const endDateTime = utcToZonedTime('2023-12-01T17:00:00Z', timeZoneId);
+
     console.log('Start:', startDateTime);
     console.log('End:', endDateTime);
     const recurrenceRules = [
