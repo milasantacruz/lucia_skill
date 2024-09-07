@@ -20,8 +20,11 @@ const SetRecurringReminderIntentHandler = {
 
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
+    console.log('Timezone:', timeZoneId);
     const startDateTime = utcToZonedTime(formatISO(addWeeks(new Date(), 1), { representation: 'date' }) + 'T06:00:00Z', timeZoneId);
     const endDateTime = utcToZonedTime('2019-08-10T17:00:00Z', timeZoneId);
+    console.log('Start:', startDateTime);
+    console.log('End:', endDateTime);
     const recurrenceRules = [
       'FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=19,19,20;BYMINUTE=40,50,0;BYSECOND=0;COUNT=24',
     ];
