@@ -20,39 +20,36 @@ const SetRecurringReminderIntentHandler = {
     console.log('Has consent token');
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
-    // Fecha de inicio: hoy a las 06:00:00
     const startDateTime = utcToZonedTime(formatISO(new Date(), { representation: 'date' }) + 'T06:00:00Z', timeZoneId);
-
-    // Fecha de finalización: diciembre 1 a las 17:00:00
     const endDateTime = utcToZonedTime('2023-12-01T17:00:00Z', timeZoneId);
 
     console.log('Start:', startDateTime);
     console.log('End:', endDateTime);
-    const recurrenceRules = [                                          
-            "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,FR"
-          ];
+    const recurrenceRules = [
+      "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,FR"
+    ];
     console.log('recurrenceRules:', recurrenceRules);
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
     console.log('reminderClient ok');
-    const reminderRequest = {
-      "requestTime": new Date().toISOString(),
-      "trigger": {
-        "type": "SCHEDULED_ABSOLUTE",
-        "timeZoneId": timeZoneId,
-        "recurrence": {
-          "startDateTime": "2024-09-09T6:00:00.000",
-          "endDateTime": "2024-12-09T6:00:00.000",
-          "recurrenceRules": recurrenceRules,
-        },
+
+    const reminderRequest = {};
+    reminderRequest.requestTime = new Date().toISOString();
+    reminderRequest.trigger = {
+      type: 'SCHEDULED_ABSOLUTE',
+      timeZoneId: timeZoneId,
+      recurrence: {
+        startDateTime: startDateTime.toISOString(),
+        endDateTime: endDateTime.toISOString(),
+        recurrenceRules: recurrenceRules,
       },
-      "alertInfo": {
-        "spokenInfo": {
-          "content": [{ "locale": "es-ES", "text": reminderText }],
-        },
+    };
+    reminderRequest.alertInfo = {
+      spokenInfo: {
+        content: [{ locale: "es-ES", text: reminderText }],
       },
-      "pushNotification": {
-        "status": "ENABLED",
-      },
+    };
+    reminderRequest.pushNotification = {
+      status: "ENABLED",
     };
 
     console.log('reminderRequest:', reminderRequest);
