@@ -48,7 +48,7 @@ const SetRecurringReminderIntentHandler = {
       },
       "alertInfo": {
         "spokenInfo": {
-          "content": [{ "locale": "en-US", "text": reminderText }],
+          "content": [{ "locale": "es-ES", "text": reminderText }],
         },
       },
       "pushNotification": {
