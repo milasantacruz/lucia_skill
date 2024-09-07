@@ -31,8 +31,9 @@ const SetRecurringReminderIntentHandler = {
     const recurrenceRules = [
       'FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=19,19,20;BYMINUTE=40,50,0;BYSECOND=0;COUNT=24',
     ];
-
+    console.log('recurrenceRules:', recurrenceRules);
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
+    console.log('reminderClient ok');
     const reminderRequest = {
       "requestTime": new Date().toISOString(),
       "trigger": {
@@ -54,7 +55,10 @@ const SetRecurringReminderIntentHandler = {
       },
     };
 
+    console.log('reminderRequest:', reminderRequest);
+
     try {
+      console.log('TRY OK:');
       const reminderResponse = await reminderClient.createReminder(reminderRequest);
       const speechText = 'Okay, I have set a recurring reminder for you.';
       return responseBuilder.speak(speechText).getResponse();
