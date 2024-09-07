@@ -17,7 +17,7 @@ const SetRecurringReminderIntentHandler = {
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
     }
-
+    console.log('Has consent token');
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
     console.log('Timezone:', timeZoneId);
