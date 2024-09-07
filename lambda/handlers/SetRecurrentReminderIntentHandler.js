@@ -40,8 +40,8 @@ const SetRecurringReminderIntentHandler = {
         "type": "SCHEDULED_ABSOLUTE",
         "timeZoneId": timeZoneId,
         "recurrence": {
-          "startDateTime": startDateTime.toISOString(),
-          "endDateTime": endDateTime.toISOString(),
+          "startDateTime": "2024-09-09T6:00:00.000",
+          "endDateTime": "2024-12-09T6:00:00.000",
           "recurrenceRules": recurrenceRules,
         },
       },
