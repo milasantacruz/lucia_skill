@@ -4,7 +4,7 @@ const { utcToZonedTime, zonedTimeToUtc } = require('date-fns-tz');
 const SetRecurringReminderIntentHandler = {
   canHandle(handlerInput) {
     const { request } = handlerInput.requestEnvelope;
-    return request.type === 'IntentRequest' && request.intent.name === 'SetRecurringReminderIntent';
+    return request.type === 'IntentRequest' && request.intent.name === 'SetReminderIntent';
   },
   async handle(handlerInput) {
     const { requestEnvelope, serviceClientFactory, responseBuilder } = handlerInput;
