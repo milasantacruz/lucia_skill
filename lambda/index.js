@@ -168,4 +168,10 @@ exports.handler = Alexa.SkillBuilders.custom()
     .addErrorHandlers(
         ErrorHandler)
     .withCustomUserAgent('sample/hello-world/v1.2')
+    .withApiClient(new Alexa.DefaultApiClient())
     .lambda();
+    
+    
+    
+    
+    
