@@ -71,4 +71,10 @@ const SetRecurringReminderIntentHandler = {
   },
 };
 
+// Helper function to get the next upcoming weekday
+function getNextWeekday(date, dayOfWeek) {
+  const daysUntilNextWeekday = (7 + dayOfWeek - date.getDay()) % 7;
+  return new Date(date.getTime() + daysUntilNextWeekday * 24 * 60 * 60 * 1000);
+}
+
 module.exports = SetRecurringReminderIntentHandler;
