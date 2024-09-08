@@ -1,5 +1,5 @@
 const { formatISO, addWeeks } = require('date-fns');
-const { utcToZonedTime, zonedTimeToUtc } = require('date-fns-tz');
+const { utcToZonedTime, zonedTimeToUtc, format } = require('date-fns-tz');
 
 const SetRecurringReminderIntentHandler = {
   canHandle(handlerInput) {
@@ -17,49 +17,48 @@ const SetRecurringReminderIntentHandler = {
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
     }
-    console.log('Has consent token');
+
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
-    // Set the startDateTime to the next upcoming Monday at 9:00 AM
-    const startDateTime = utcToZonedTime(formatISO(getNextWeekday(new Date(), 1), { representation: 'date' }) + 'T09:00:00Z', timeZoneId);
+
+    // Set the startDateTime to the next upcoming Monday at 9:00 AM in the correct time zone
+    const startDateTime = utcToZonedTime(getNextWeekday(new Date(), 1), timeZoneId);
+    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", { timeZone: timeZoneId });
 
     // Set the endDateTime to 52 weeks (1 year) from the startDateTime
     const endDateTime = addWeeks(startDateTime, 52);
+    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", { timeZone: timeZoneId });
 
-    console.log('Start:', startDateTime);
-    console.log('End:', endDateTime);
     const recurrenceRules = [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,FR"
     ];
-    console.log('recurrenceRules:', recurrenceRules);
-    const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
-    console.log('reminderClient ok');
- 
-    const reminderRequest = {};
-    reminderRequest.requestTime = new Date().toISOString();
-    reminderRequest.trigger = {
-      type: 'SCHEDULED_ABSOLUTE',
-      timeZoneId: timeZoneId,
-      recurrence: {
-        freq: 'WEEKLY',
-        byDay: ["MO", "TU", "FR"],
-        startDateTime:  new Date().toISOString(),
-        endDateTime: endDateTime.toISOString(),
-      },
-    };
-    reminderRequest.alertInfo = {
-      spokenInfo: {
-        content: [{ locale: "es-ES", text: reminderText }],
-      },
-    };
-    reminderRequest.pushNotification = {
-      status: "ENABLED",
-    };
 
-    console.log('reminderRequest:', reminderRequest);
+    const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
+
+    const reminderRequest = {
+      requestTime: new Date().toISOString(),
+      trigger: {
+        type: 'SCHEDULED_ABSOLUTE',
+        timeZoneId: timeZoneId,
+        scheduledTime: formattedStartDateTime, // Correct field for trigger start time
+        recurrence: {
+          freq: 'WEEKLY',
+          byDay: ["MO", "TU", "FR"],
+          startDateTime: formattedStartDateTime,  // Corrected startDateTime format
+          endDateTime: formattedEndDateTime,      // Corrected endDateTime format
+        },
+      },
+      alertInfo: {
+        spokenInfo: {
+          content: [{ locale: "es-ES", text: reminderText }],
+        },
+      },
+      pushNotification: {
+        status: "ENABLED",
+      },
+    };
 
     try {
-      console.log('TRY OK:');
       const reminderResponse = await reminderClient.createReminder(reminderRequest);
       const speechText = 'Okay, I have set a recurring reminder for you.';
       return responseBuilder.speak(speechText).getResponse();
