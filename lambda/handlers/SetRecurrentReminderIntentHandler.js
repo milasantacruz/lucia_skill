@@ -38,10 +38,9 @@ const SetRecurringReminderIntentHandler = {
       type: 'SCHEDULED_ABSOLUTE',
       timeZoneId: timeZoneId,
       recurrence: {
-        startDateTime: startDateTime.toISOString(),
-        endDateTime: endDateTime.toISOString(),
-        recurrenceRules: recurrenceRules,
-      },
+      freq: 'WEEKLY',
+      byDay: ["MO","TU","FR"],
+    },
     };
     reminderRequest.alertInfo = {
       spokenInfo: {
