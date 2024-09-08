@@ -30,7 +30,7 @@ const SetRecurringReminderIntentHandler = {
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });  // Updated format
 
     const recurrenceRules = [
-      "FREQ=WEEKLY;BYDAY=SA;BYHOUR=22;BYMINUTE=55"
+      "FREQ=WEEKLY;BYDAY=SA;BYHOUR=23;BYMINUTE=0"
     ];
 
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
