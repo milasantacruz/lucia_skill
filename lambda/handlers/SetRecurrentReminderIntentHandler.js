@@ -19,7 +19,7 @@ const SetRecurringReminderIntentHandler = {
     }
 
     const reminderText = 'This is a recurring reminder';
-    const timeZoneId = 'America/Los_Angeles';
+    const timeZoneId = 'America/Argentina/Buenos_Aires';
 
     // Set the startDateTime to the next upcoming Monday at 9:00 AM in the correct time zone
     const startDateTime = utcToZonedTime(getNextWeekday(new Date(), 1), timeZoneId);
