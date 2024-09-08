@@ -43,7 +43,7 @@ const SetRecurringReminderIntentHandler = {
       recurrence: {
         freq: 'WEEKLY',
         byDay: ["MO", "TU", "FR"],
-        startDateTime: startDateTime.toISOString(),
+        startDateTime:  new Date().toISOString(),
         endDateTime: endDateTime.toISOString(),
       },
     };
