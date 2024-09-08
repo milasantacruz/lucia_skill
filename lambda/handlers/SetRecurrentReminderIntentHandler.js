@@ -20,8 +20,11 @@ const SetRecurringReminderIntentHandler = {
     console.log('Has consent token');
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Los_Angeles';
-    const startDateTime = utcToZonedTime(formatISO(new Date(), { representation: 'date' }) + 'T06:00:00Z', timeZoneId);
-    const endDateTime = utcToZonedTime('2023-12-01T17:00:00Z', timeZoneId);
+    // Set the startDateTime to the next upcoming Monday at 9:00 AM
+    const startDateTime = utcToZonedTime(formatISO(getNextWeekday(new Date(), 1), { representation: 'date' }) + 'T09:00:00Z', timeZoneId);
+
+    // Set the endDateTime to 52 weeks (1 year) from the startDateTime
+    const endDateTime = addWeeks(startDateTime, 52);
 
     console.log('Start:', startDateTime);
     console.log('End:', endDateTime);
@@ -38,9 +41,11 @@ const SetRecurringReminderIntentHandler = {
       type: 'SCHEDULED_ABSOLUTE',
       timeZoneId: timeZoneId,
       recurrence: {
-      freq: 'WEEKLY',
-      byDay: ["MO","TU","FR"],
-    },
+        freq: 'WEEKLY',
+        byDay: ["MO", "TU", "FR"],
+        startDateTime: startDateTime.toISOString(),
+        endDateTime: endDateTime.toISOString(),
+      },
     };
     reminderRequest.alertInfo = {
       spokenInfo: {
