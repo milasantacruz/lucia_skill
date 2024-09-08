@@ -23,11 +23,11 @@ const SetRecurringReminderIntentHandler = {
 
     // Set the startDateTime to the next upcoming Monday at 9:00 AM in the correct time zone
     const startDateTime = utcToZonedTime(getNextWeekday(new Date(), 1), timeZoneId);
-    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", { timeZone: timeZoneId });
+    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });  // Updated format
 
     // Set the endDateTime to 52 weeks (1 year) from the startDateTime
     const endDateTime = addWeeks(startDateTime, 52);
-    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", { timeZone: timeZoneId });
+    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });  // Updated format
 
     const recurrenceRules = [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,FR"
@@ -40,7 +40,7 @@ const SetRecurringReminderIntentHandler = {
       trigger: {
         type: 'SCHEDULED_ABSOLUTE',
         timeZoneId: timeZoneId,
-        scheduledTime: formattedStartDateTime, // Correct field for trigger start time
+        scheduledTime: formattedStartDateTime,  // Correct field for trigger start time
         recurrence: {
           freq: 'WEEKLY',
           byDay: ["MO", "TU", "FR"],
