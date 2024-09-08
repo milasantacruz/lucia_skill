@@ -42,10 +42,9 @@ const SetRecurringReminderIntentHandler = {
         timeZoneId: timeZoneId,
         scheduledTime: formattedStartDateTime,  // Correct field for trigger start time
         recurrence: {
-          freq: 'WEEKLY',
-          byDay: ["MO", "TU", "FR"],
           startDateTime: formattedStartDateTime,  // Corrected startDateTime format
           endDateTime: formattedEndDateTime,      // Corrected endDateTime format
+          recurrenceRules : recurrenceRules
         },
       },
       alertInfo: {
