@@ -21,16 +21,17 @@ const SetRecurringReminderIntentHandler = {
     const reminderText = 'This is a recurring reminder';
     const timeZoneId = 'America/Argentina/Buenos_Aires';
 
-    // Set the startDateTime to the next upcoming Monday at 9:00 AM in the correct time zone
-    const startDateTime = utcToZonedTime(getNextWeekday(new Date(), 1), timeZoneId);
-    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });  // Updated format
+    // Usar la fecha y hora actual en la zona horaria de Buenos Aires
+    const now = new Date();
+    const startDateTime = utcToZonedTime(now, timeZoneId);
+    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
 
     // Set the endDateTime to 52 weeks (1 year) from the startDateTime
     const endDateTime = addWeeks(startDateTime, 52);
-    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });  // Updated format
+    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
 
     const recurrenceRules = [
-      "FREQ=WEEKLY;BYDAY=SA;BYHOUR=23;BYMINUTE=35"
+      "FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=00;BYMINUTE=35"
     ];
 
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
@@ -40,11 +41,11 @@ const SetRecurringReminderIntentHandler = {
       trigger: {
         type: 'SCHEDULED_ABSOLUTE',
         timeZoneId: timeZoneId,
-        scheduledTime: formattedStartDateTime,  // Correct field for trigger start time
+        scheduledTime: formattedStartDateTime,  // Hora actual como fecha de inicio
         recurrence: {
-          startDateTime: formattedStartDateTime,  // Corrected startDateTime format
-          endDateTime: formattedEndDateTime,      // Corrected endDateTime format
-          recurrenceRules : recurrenceRules
+          startDateTime: formattedStartDateTime,  // Formato correcto para startDateTime
+          endDateTime: formattedEndDateTime,      // Formato correcto para endDateTime
+          recurrenceRules: recurrenceRules
         },
       },
       alertInfo: {
@@ -68,11 +69,5 @@ const SetRecurringReminderIntentHandler = {
     }
   },
 };
-
-// Helper function to get the next upcoming weekday
-function getNextWeekday(date, dayOfWeek) {
-  const daysUntilNextWeekday = (7 + dayOfWeek - date.getDay()) % 7;
-  return new Date(date.getTime() + daysUntilNextWeekday * 24 * 60 * 60 * 1000);
-}
 
 module.exports = SetRecurringReminderIntentHandler;
