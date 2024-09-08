@@ -31,7 +31,7 @@ const SetRecurringReminderIntentHandler = {
     console.log('recurrenceRules:', recurrenceRules);
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
     console.log('reminderClient ok');
-
+ 
     const reminderRequest = {};
     reminderRequest.requestTime = new Date().toISOString();
     reminderRequest.trigger = {
