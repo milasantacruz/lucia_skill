@@ -28,7 +28,8 @@ const SetRemindersFromLuciaIntentHandler = {
       const userReminders = await getUserReminders(consentToken);
       if (userReminders.length > 0) {
         //const speechText = `You have ${userReminders.length} reminder set`;
-        const speechText = parseReminders(userReminders,serviceClientFactory).join(', ');
+        const speechTexts = await parseReminders(userReminders, serviceClientFactory);
+        const speechText = speechTexts.join(', ');
         return responseBuilder.speak(speechText).getResponse();
       } else {
         const speechText = 'You have no reminders set. Would you like to set a new reminder?';
