@@ -48,8 +48,9 @@ function parseReminders(reminders) {
 
     const reminderText = reminder.title;
     const timeZoneId = 'America/Argentina/Buenos_Aires';
-    const startDateTime = reminder.start_date;
-    const endDateTime = reminder.end_date;
+    console.log("Antes de formatear fechas todo OK");
+    const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
+    const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
     const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const recurrenceRule = reminder.recurrence.match(/RRULE:(.*)/)[1];
