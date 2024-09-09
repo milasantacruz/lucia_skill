@@ -3,7 +3,7 @@ const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
 
 
-const SetReminderIntentHandler = {
+const SetRemindersFromLuciaIntentHandler = {
   canHandle(handlerInput) {
     const { request } = handlerInput.requestEnvelope;
     return request.type === 'IntentRequest' && request.intent.name === 'SetReminderIntent';
@@ -66,4 +66,4 @@ async function getUserRemineders(accessToken) {
     }
 }
 
-module.exports = SetReminderIntentHandler;
+module.exports = SetRemindersFromLuciaIntentHandler;
