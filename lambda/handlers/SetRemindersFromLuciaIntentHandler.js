@@ -28,7 +28,7 @@ const SetRemindersFromLuciaIntentHandler = {
       const userReminders = await getUserReminders(consentToken);
       if (userReminders.length > 0) {
         //const speechText = `You have ${userReminders.length} reminder set`;
-        const speechText = parseReminders(userReminders).join(', ');
+        const speechText = parseReminders(userReminders,serviceClientFactory).join(', ');
         return responseBuilder.speak(speechText).getResponse();
       } else {
         const speechText = 'You have no reminders set. Would you like to set a new reminder?';
@@ -41,23 +41,57 @@ const SetRemindersFromLuciaIntentHandler = {
   }
 };
 
-function parseReminders(reminders) {
-  return reminders.map((reminder, index) => {
-    //const reminderTime = utcToZonedTime(reminder.trigger.scheduledTime, reminder.trigger.timeZoneId);
-   // const formattedTime = format(reminderTime, 'h:mm a');
+async function parseReminders(reminders, serviceClientFactory) {
+  const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
+  const timeZoneId = 'America/Argentina/Buenos_Aires';
 
+  const reminderPromises = reminders.map(async (reminder, index) => {
     const reminderText = reminder.title;
-    const timeZoneId = 'America/Argentina/Buenos_Aires';
-    console.log("Antes de formatear fechas todo OK");
     const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
     const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
     const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const recurrenceRule = reminder.recurrence.match(/RRULE:(.*)/)[1];
-    console.log("recurrence rule: ", recurrenceRule);
-    return `Reminder ${index + 1} with title:${reminderText} is set for ${formattedStartDateTime}`;
+
+    const reminderRequest = {
+      requestTime: new Date().toISOString(),
+      trigger: {
+        type: 'SCHEDULED_ABSOLUTE',
+        timeZoneId: timeZoneId,
+        scheduledTime: formattedStartDateTime,
+        recurrence: {
+          startDateTime: formattedStartDateTime,
+          endDateTime: formattedEndDateTime,
+          recurrenceRules: recurrenceRule
+        },
+      },
+      alertInfo: {
+        spokenInfo: {
+          content: [{ locale: "es-ES", text: reminderText }],
+        },
+      },
+      pushNotification: {
+        status: "ENABLED",
+      },
+    };
+
+    try {
+      const reminderResponse = await reminderClient.createReminder(reminderRequest);
+      return `Okay, I have set a recurring reminder for you: with title:${reminderText} is set for ${formattedStartDateTime}`;
+    } catch (error) {
+      console.error('Error creating reminder:', error);
+      if (error.name === 'ServiceException') {
+        return `Sorry, I had trouble setting the reminder for "${reminderText}". Please try again later.`;
+      } else {
+        return `Sorry, an unexpected error occurred while setting the reminder for "${reminderText}". Please try again later.`;
+      }
+    }
   });
+
+  const speechTexts = await Promise.all(reminderPromises);
+  return speechTexts;
 }
+
 
 module.exports = SetRemindersFromLuciaIntentHandler;
 
