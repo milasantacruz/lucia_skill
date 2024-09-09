@@ -40,3 +40,5 @@ const SetRemindersFromLuciaIntentHandler = {
   }
 };
 
+module.exports = SetRemindersFromLuciaIntentHandler;
+
