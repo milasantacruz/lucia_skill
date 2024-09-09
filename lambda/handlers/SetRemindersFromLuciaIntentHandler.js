@@ -54,7 +54,7 @@ async function parseReminders(reminders, serviceClientFactory) {
     const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
     const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-    const recurrenceRule = reminder.recurrence.match(/RRULE:(.*)/)[1];
+    const recurrenceRule = reminder.recurrence.match(/RRULE:(.*?);?"]/)[1];
     console.log("recurrenceRule:", recurrenceRule);
     const reminderRequest = {
       requestTime: new Date().toISOString(),
