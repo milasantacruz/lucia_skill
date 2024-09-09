@@ -27,7 +27,8 @@ const SetRemindersFromLuciaIntentHandler = {
       console.log('inside try');
       const userReminders = await getUserReminders(consentToken);
       if (userReminders.length > 0) {
-        const speechText = `You have ${userReminders.length} reminder set`;
+        //const speechText = `You have ${userReminders.length} reminder set`;
+        const speechText = parseReminders(userReminders).join(', ');
         return responseBuilder.speak(speechText).getResponse();
       } else {
         const speechText = 'You have no reminders set. Would you like to set a new reminder?';
@@ -39,6 +40,23 @@ const SetRemindersFromLuciaIntentHandler = {
     
   }
 };
+
+function parseReminders(reminders) {
+  return reminders.map((reminder, index) => {
+    //const reminderTime = utcToZonedTime(reminder.trigger.scheduledTime, reminder.trigger.timeZoneId);
+   // const formattedTime = format(reminderTime, 'h:mm a');
+
+    const reminderText = reminder.title;
+    const timeZoneId = 'America/Argentina/Buenos_Aires';
+    const startDateTime = reminder.start_date;
+    const endDateTime = reminder.end_date;
+    const formattedStartDateTime = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+    const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+    const recurrenceRule = reminder.recurrence.match(/RRULE:(.*)/)[1];
+    console.log("recurrence rule: ", recurrenceRule);
+    return `Reminder ${index + 1} with title:${reminderText} is set for ${formattedStartDateTime}`;
+  });
+}
 
 module.exports = SetRemindersFromLuciaIntentHandler;
 
