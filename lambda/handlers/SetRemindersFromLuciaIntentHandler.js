@@ -58,9 +58,11 @@ async function parseReminders(reminders, serviceClientFactory) {
     var recurrenceRule = '';
     console.log("recurrenceRule Antes:", recurrenceRuleMatch);
     if (recurrenceRuleMatch) {
-      recurrenceRule = recurrenceRuleMatch[1].replace(/INTERVAL=\d+;/g, '');
-        console.log("recurrenceRule into IF:", recurrenceRule );
-    }
+      recurrenceRule = recurrenceRuleMatch[1];
+      console.log("recurrenceRule antes de eliminar INTERVAL:", recurrenceRule);
+      recurrenceRule = recurrenceRule.replace(/INTERVAL=\d+;?/g, '');
+      console.log("recurrenceRule después de eliminar INTERVAL:", recurrenceRule);
+  }
 
     console.log("recurrenceRule despues:", recurrenceRule);
     const reminderRequest = {
