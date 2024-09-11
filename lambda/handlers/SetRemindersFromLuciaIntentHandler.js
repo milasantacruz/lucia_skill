@@ -54,17 +54,13 @@ async function parseReminders(reminders, serviceClientFactory) {
     const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
     const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-    var recurrenceRuleMatch = reminder.recurrence.match(/RRULE:(.*?);?"]/);
-    var recurrenceRule = '';
-    console.log("recurrenceRule Antes:", recurrenceRuleMatch);
-    if (recurrenceRuleMatch) {
-      recurrenceRule = recurrenceRuleMatch[1];
-      console.log("recurrenceRule antes de eliminar INTERVAL:", recurrenceRule);
-      recurrenceRule = recurrenceRule.replace(/INTERVAL=\d+;?/g, '');
-      console.log("recurrenceRule después de eliminar INTERVAL:", recurrenceRule);
-  }
+    const recurrence = reminder.recurrence;
+    const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
 
-    console.log("recurrenceRule despues:", recurrenceRule);
+    const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "").replace(/INTERVAL=\d+;?/g, ''));
+
+
+    console.log("recurrenceRule despues:", cleanedRruleArray);
     const reminderRequest = {
       requestTime: new Date().toISOString(),
       trigger: {
@@ -74,7 +70,7 @@ async function parseReminders(reminders, serviceClientFactory) {
         recurrence: {
           startDateTime: formattedStartDateTime,
           endDateTime: formattedEndDateTime,
-          recurrenceRules: [recurrenceRule],    
+          recurrenceRules: cleanedRruleArray,    
         },
       },
       alertInfo: {
