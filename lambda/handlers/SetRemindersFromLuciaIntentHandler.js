@@ -1,6 +1,7 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
+const Alexa = require('ask-sdk-model');
 const { getUserReminders, handleGetRemindersError } = require('../reminders_helpers');
 
 
@@ -54,38 +55,45 @@ async function parseReminders(reminders, serviceClientFactory) {
     const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
     const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
     const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-    var recurrenceRuleMatch = reminder.recurrence.match(/RRULE:(.*?);?"]/);
+    var recurrenceRuleMatch = reminder.recurrence.match(/RRULE:(.*?);?"/);
     var recurrenceRule = '';
-    console.log("recurrenceRule Antes:", recurrenceRuleMatch);
     if (recurrenceRuleMatch) {
       recurrenceRule = recurrenceRuleMatch[1];
-      console.log("recurrenceRule antes de eliminar INTERVAL:", recurrenceRule);
       recurrenceRule = recurrenceRule.replace(/INTERVAL=\d+;?/g, '');
-      console.log("recurrenceRule después de eliminar INTERVAL:", recurrenceRule);
-  }
+    }
 
-    console.log("recurrenceRule despues:", recurrenceRule);
-    const reminderRequest = {
+    const recurrenceRules = [
+      new Alexa.services.reminderManagement.RecurrenceRule({
+        recurrenceRule,
+      }),
+    ];
+
+    const reminderRequest = new Alexa.services.reminderManagement.ReminderRequest({
       requestTime: new Date().toISOString(),
-      trigger: {
-        type: 'SCHEDULED_ABSOLUTE',
-        timeZoneId: timeZoneId,
+      trigger: new Alexa.services.reminderManagement.Trigger({
+        type: Alexa.services.reminderManagement.TriggerType.SCHEDULED_ABSOLUTE,
+        timeZoneId,
         scheduledTime: formattedStartDateTime,
-        recurrence: {
+        recurrence: new Alexa.services.reminderManagement.Recurrence({
           startDateTime: formattedStartDateTime,
           endDateTime: formattedEndDateTime,
-          recurrenceRules: [recurrenceRule],    
-        },
-      },
-      alertInfo: {
-        spokenInfo: {
-          content: [{ locale: "es-ES", text: reminderText }],
-        },
-      },
-      pushNotification: {
-        status: "ENABLED",
-      },
-    };
+          recurrenceRules,
+        }),
+      }),
+      alertInfo: new Alexa.services.reminderManagement.AlertInfo({
+        spokenInfo: new Alexa.services.reminderManagement.SpokenInfo({
+          content: [
+            new Alexa.services.reminderManagement.Content({
+              locale: 'es-ES',
+              text: reminderText,
+            }),
+          ],
+        }),
+      }),
+      pushNotification: new Alexa.services.reminderManagement.PushNotification({
+        status: Alexa.services.reminderManagement.PushNotificationStatus.ENABLED,
+      }),
+    });
 
     try {
       const reminderResponse = await reminderClient.createReminder(reminderRequest);
