@@ -16,7 +16,7 @@ const SetRemindersFromLuciaIntentHandler = {
     if (!consentToken) {
       console.log('NO Consent Token');
       return responseBuilder
-        .speak('Please enable Reminder permissions in the Amazon Alexa app.')
+        .speak('Por favor , Habilite los permisos de Recordatorio en la aplicación Amazon Alexa..')
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
     }
