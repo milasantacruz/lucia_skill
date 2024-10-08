@@ -26,7 +26,7 @@ async function getUserReminders(accessToken) {
   }
 }
 
-function handleGetRemindersError(error, responseBuilder) {
+  function handleGetRemindersError(error, responseBuilder) {
   if (error.response) {
     console.error('Server response error:', error.response.data);
     console.error('Status code:', error.response.status);
@@ -42,7 +42,7 @@ function handleGetRemindersError(error, responseBuilder) {
   return responseBuilder.speak(speechText).getResponse();
 }
 
-async function parseReminders(reminders, serviceClientFactory) {
+  async function parseReminders(reminders, serviceClientFactory) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
 
@@ -100,7 +100,7 @@ async function parseReminders(reminders, serviceClientFactory) {
   return speechTexts;
 }
 
-async function processReminders(handlerInput) {
+  async function processReminders(handlerInput) {
     const { serviceClientFactory, responseBuilder } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
 
