@@ -107,9 +107,9 @@ async function processReminders(handlerInput) {
     const userReminders = await getUserReminders(consentToken);
     
     if (userReminders.length > 0) {
-      return await this.handleExistingReminders(userReminders, serviceClientFactory, responseBuilder);
+      return await handleExistingReminders(userReminders, serviceClientFactory, responseBuilder);
     } else {
-      return this.handleNoReminders(responseBuilder);
+      return handleNoReminders(responseBuilder);
     }
   }
 
