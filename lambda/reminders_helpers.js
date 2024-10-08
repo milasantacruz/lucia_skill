@@ -1,3 +1,5 @@
+const { format, addMinutes } = require("date-fns");
+const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
 
@@ -109,13 +111,13 @@ async function processReminders(handlerInput) {
     } else {
       return this.handleNoReminders(responseBuilder);
     }
-  };
+  }
 
   async function handleExistingReminders(userReminders, serviceClientFactory, responseBuilder) {
     const speechTexts = await parseReminders(userReminders, serviceClientFactory);
     const speechText = speechTexts.join(', ');
     return responseBuilder.speak(speechText).getResponse();
-  };
+  }
 
   function handleNoReminders(responseBuilder) {
     const speechText = 'You have no reminders set. Would you like to set a new reminder?';
@@ -123,14 +125,11 @@ async function processReminders(handlerInput) {
       .speak(speechText)
       .reprompt(speechText)
       .getResponse();
-  };
+  }
   
 
 
 module.exports = { getUserReminders, 
   handleGetRemindersError, 
-  parseReminders ,
-  handleNoReminders,
-  handleExistingReminders,
   processReminders
 };

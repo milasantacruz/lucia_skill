@@ -1,14 +1,5 @@
-const { format, addMinutes } = require("date-fns");
-const { utcToZonedTime } = require("date-fns-tz");
-const axios = require('axios');
-const { getUserReminders, 
-  handleGetRemindersError, 
-  parseReminders ,
-  handleNoReminders,
-  handleExistingReminders,
-  processReminders
 
-} = require('../reminders_helpers');
+const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
 
 
 
@@ -32,7 +23,7 @@ const SetRemindersFromLuciaIntentHandler = {
     console.log('Consent Token ok');
     try {
       console.log('inside try');
-      return await this.processReminders(handlerInput);
+      return await processReminders(handlerInput);
     } catch (error) {
       return handleGetRemindersError(error, handlerInput.responseBuilder);
     }
