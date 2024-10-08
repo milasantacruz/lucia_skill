@@ -1,5 +1,56 @@
 {
   "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "es-ES": {
+          "summary": "Asistente para adultos mayores",
+          "examplePhrases": [
+            "Alexa, Abre lucia te cuida",
+            "Lucia te cuida"
+          ],
+          "keywords": [],
+          "name": "Lucia te cuida",
+          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
+          "smallIconUri": "file://assets/images/es-ES_smallIconUri.png",
+          "largeIconUri": "file://assets/images/es-ES_largeIconUri.png"
+        },
+        "es-US": {
+          "summary": "Asistente para adultos mayores",
+          "examplePhrases": [
+            "Alexa, Abre lucia te cuida",
+            "Lucia te cuida"
+          ],
+          "keywords": [],
+          "name": "Lucia te cuida",
+          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
+          "smallIconUri": "file://assets/images/es-US_smallIconUri.png",
+          "largeIconUri": "file://assets/images/es-US_largeIconUri.png"
+        },
+        "es-MX": {
+          "summary": "Asistente para adultos mayores",
+          "examplePhrases": [
+            "Alexa, Abre lucia te cuida",
+            "Lucia te cuida"
+          ],
+          "keywords": [],
+          "name": "Lucia te cuida",
+          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
+          "smallIconUri": "file://assets/images/es-MX_smallIconUri.png",
+          "largeIconUri": "file://assets/images/es-MX_largeIconUri.png"
+        }
+      },
+      "isAvailableWorldwide": true,
+      "testingInstructions": "{\"ask_dist_username\":\"camila.s@chameleon-agile.cl\",\"ask_dist_password\":\"Camila92.\",\"ask_dist_testing_instructions\":\"Sample Testing Instructions.\"}",
+      "category": "HEALTH_TRACKERS_AND_REMINDERS",
+      "automaticClonedLocale": {
+        "locales": [
+          {
+            "source": "es-ES"
+          }
+        ]
+      },
+      "distributionCountries": []
+    },
     "apis": {
       "custom": {
         "endpoint": {
@@ -12,84 +63,84 @@
           {
             "supportedViewports": [
               {
-                "maxHeight": 540,
-                "maxWidth": 960,
                 "minHeight": 540,
-                "minWidth": 960,
                 "mode": "TV",
-                "shape": "RECTANGLE"
+                "shape": "RECTANGLE",
+                "maxHeight": 540,
+                "minWidth": 960,
+                "maxWidth": 960
               },
               {
-                "maxHeight": 599,
-                "maxWidth": 599,
                 "minHeight": 100,
+                "mode": "HUB",
+                "shape": "ROUND",
+                "maxHeight": 599,
                 "minWidth": 100,
-                "mode": "HUB",
-                "shape": "ROUND"
+                "maxWidth": 599
               },
               {
+                "minHeight": 600,
+                "mode": "HUB",
+                "shape": "RECTANGLE",
                 "maxHeight": 959,
-                "maxWidth": 1279,
-                "minHeight": 600,
                 "minWidth": 960,
-                "mode": "HUB",
-                "shape": "RECTANGLE"
+                "maxWidth": 1279
               },
               {
-                "maxHeight": 1279,
-                "maxWidth": 1920,
                 "minHeight": 600,
-                "minWidth": 1280,
                 "mode": "HUB",
-                "shape": "RECTANGLE"
+                "shape": "RECTANGLE",
+                "maxHeight": 1279,
+                "minWidth": 1280,
+                "maxWidth": 1920
               },
               {
-                "maxHeight": 599,
-                "maxWidth": 1279,
                 "minHeight": 100,
-                "minWidth": 960,
                 "mode": "HUB",
-                "shape": "RECTANGLE"
+                "shape": "RECTANGLE",
+                "maxHeight": 599,
+                "minWidth": 960,
+                "maxWidth": 1279
               },
               {
-                "maxHeight": 1279,
-                "maxWidth": 2560,
                 "minHeight": 960,
+                "mode": "HUB",
+                "shape": "RECTANGLE",
+                "maxHeight": 1279,
                 "minWidth": 1920,
-                "mode": "HUB",
-                "shape": "RECTANGLE"
+                "maxWidth": 2560
               },
               {
-                "maxHeight": 2560,
-                "maxWidth": 1279,
                 "minHeight": 1920,
-                "minWidth": 960,
                 "mode": "HUB",
-                "shape": "RECTANGLE"
-              },
-              {
-                "maxHeight": 1920,
-                "maxWidth": 959,
-                "minHeight": 320,
-                "minWidth": 600,
-                "mode": "MOBILE",
-                "shape": "RECTANGLE"
-              },
-              {
-                "maxHeight": 1920,
-                "maxWidth": 1279,
-                "minHeight": 320,
+                "shape": "RECTANGLE",
+                "maxHeight": 2560,
                 "minWidth": 960,
-                "mode": "MOBILE",
-                "shape": "RECTANGLE"
+                "maxWidth": 1279
               },
               {
-                "maxHeight": 1920,
-                "maxWidth": 1920,
                 "minHeight": 320,
-                "minWidth": 1280,
                 "mode": "MOBILE",
-                "shape": "RECTANGLE"
+                "shape": "RECTANGLE",
+                "maxHeight": 1920,
+                "minWidth": 600,
+                "maxWidth": 959
+              },
+              {
+                "minHeight": 320,
+                "mode": "MOBILE",
+                "shape": "RECTANGLE",
+                "maxHeight": 1920,
+                "minWidth": 960,
+                "maxWidth": 1279
+              },
+              {
+                "minHeight": 320,
+                "mode": "MOBILE",
+                "shape": "RECTANGLE",
+                "maxHeight": 1920,
+                "minWidth": 1280,
+                "maxWidth": 1920
               }
             ],
             "type": "ALEXA_PRESENTATION_APL"
@@ -123,75 +174,24 @@
     ],
     "privacyAndCompliance": {
       "allowsPurchases": false,
+      "locales": {
+        "es-ES": {
+          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones",
+          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad"
+        },
+        "es-US": {
+          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones",
+          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad"
+        },
+        "es-MX": {
+          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones",
+          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad"
+        }
+      },
       "containsAds": false,
-      "isChildDirected": false,
       "isExportCompliant": true,
-      "locales": {
-        "es-ES": {
-          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad",
-          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones"
-        },
-        "es-US": {
-          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad",
-          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones"
-        },
-        "es-MX": {
-          "privacyPolicyUrl": "https://luc-ia.com/politicas-de-privacidad",
-          "termsOfUseUrl": "https://luc-ia.com/terminos-y-condiciones"
-        }
-      },
+      "isChildDirected": false,
       "usesPersonalInfo": false
-    },
-    "publishingInformation": {
-      "automaticClonedLocale": {
-        "locales": [
-          {
-            "source": "es-ES"
-          }
-        ]
-      },
-      "category": "HEALTH_TRACKERS_AND_REMINDERS",
-      "distributionCountries": [],
-      "isAvailableWorldwide": true,
-      "locales": {
-        "es-ES": {
-          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
-          "examplePhrases": [
-            "Alexa, Abre lucia te cuida",
-            "Lucia te cuida"
-          ],
-          "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=246785eea25c9fb4959931281dd54c9d45345713ffdf0c93563d31f79d9965a7",
-          "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=ed21898830da12f48f5ef1b8aefefcc061419fbcba164840475dd1a6ffb677d9",
-          "summary": "Asistente para adultos mayores"
-        },
-        "es-US": {
-          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
-          "examplePhrases": [
-            "Alexa, Abre lucia te cuida",
-            "Lucia te cuida"
-          ],
-          "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=246785eea25c9fb4959931281dd54c9d45345713ffdf0c93563d31f79d9965a7",
-          "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=ed21898830da12f48f5ef1b8aefefcc061419fbcba164840475dd1a6ffb677d9",
-          "summary": "Asistente para adultos mayores"
-        },
-        "es-MX": {
-          "description": "Con esta habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida.",
-          "examplePhrases": [
-            "Alexa, Abre lucia te cuida",
-            "Lucia te cuida"
-          ],
-          "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=246785eea25c9fb4959931281dd54c9d45345713ffdf0c93563d31f79d9965a7",
-          "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240907T222856Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QIAJPS3KR%2F20240907%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=ed21898830da12f48f5ef1b8aefefcc061419fbcba164840475dd1a6ffb677d9",
-          "summary": "Asistente para adultos mayores"
-        }
-      },
-      "testingInstructions": "{\"ask_dist_username\":\"camila.s@chameleon-agile.cl\",\"ask_dist_password\":\"Camila92.\",\"ask_dist_testing_instructions\":\"Sample Testing Instructions.\"}"
     }
   }
 }

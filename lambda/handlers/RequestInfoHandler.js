@@ -15,7 +15,7 @@ const RequestInfoHandler = {
         if (!accessToken) {
             console.log('NO access token or ID token');
             return handlerInput.responseBuilder
-                .speak('Please link your account to use this skill.')
+                .speak('Por favor vincula tu cuenta desde la app de Alexa para usar esta funcionalidad.')
                 .withLinkAccountCard()
                 .getResponse();
         }
@@ -31,7 +31,7 @@ const RequestInfoHandler = {
                 .getResponse();
         } catch (error) {
             return handlerInput.responseBuilder
-                .speak('There was an error fetching your profile information.')
+                .speak('Se produjo un error al obtener la información de su perfil.')
                 .getResponse();
         }
     }

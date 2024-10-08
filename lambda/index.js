@@ -148,7 +148,7 @@ exports.handler = Alexa.SkillBuilders.custom()
             RequestInterceptor,
             ResponseInterceptor,
             LocalizationInterceptor,
-            CheckAccountLinkedInterceptor,
+           // CheckAccountLinkedInterceptor,
         ).addRequestHandlers(
         RecordarMedicamentosIntentHandler,
         AyudaIntentHandler,
