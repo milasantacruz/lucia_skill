@@ -61,15 +61,18 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   console.log("reminder_type:",reminderTypes);
   console.log("reminder_type length:",reminderTypes.length);
   if(reminder_type == null){
-    return [`Maria tiene recordatorios de  ${remindersCategorys} Por favor, especifique el tipo de recordatorios que desea configurar`];
+    console.log("1");
+    return [`Maria tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
   }else if(reminderTypes.length > 1){
+    console.log("2");
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
 
     const speechTexts = await Promise.all(reminderPromises);
     return speechTexts;
 
   }else if(reminderTypes[0] == "recordatorios"){
-    return [`Maria tiene recordatorios de  ${remindersCategorys} Por favor, especifique el tipo de recordatorios que desea configurar`];
+    console.log("3");
+    return [`Maria tiene recordatorios de  ${remindersCategorys}. Por favor especifique el tipo de recordatorios que desea configurar`];
 
   }else{
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
