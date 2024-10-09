@@ -80,6 +80,18 @@
             "Configurar  {reminder_type} y {reminder_type} para {seniorName}",
             "Quiero Configurar  {reminder_type} de {seniorName}"
           ]
+        },
+        {
+          "slots": [],
+          "name": "ConfirmIntent",
+          "samples": [
+            "confirmar",
+            "no ahora",
+            "no",
+            "de acuerdo",
+            "ok",
+            "si"
+          ]
         }
       ],
       "types": [
