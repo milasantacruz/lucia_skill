@@ -22,8 +22,10 @@ const SetRemindersFromLuciaIntentHandler = {
         .getResponse();
     } 
     console.log('Consent Token ok');
-    console.log(Alexa.getSlotValue(requestEnvelope.request.intent.slots));
-    console.log(Alexa.getSlot(requestEnvelope.request.intent.slots));
+    var slotValue = Alexa.getSlotValue(requestEnvelope.request.intent.slots);
+    console.log('slotvalue:',slot);
+    var slot = Alexa.getSlot(requestEnvelope.request.intent.slots);
+    console.log('slot:',slot);
    /* try {
       console.log('inside try');
       return await processReminders(handlerInput);
