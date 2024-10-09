@@ -42,7 +42,7 @@ async function getUserReminders(accessToken) {
   return speechText;
 }
 
-async function parseReminders(reminders, serviceClientFactory,reminder_type) {
+async function parseReminders(reminders, serviceClientFactory,reminder_type,seniorName) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
   var remindersCategorys = new Set();
@@ -60,6 +60,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   const reminderTypes = reminder_type.split(" ");
   console.log("reminder_type:",reminderTypes);
   console.log("reminder_type length:",reminderTypes.length);
+  console.log("seniorName: ", seniorName)
   if(reminder_type == null){
     console.log("if:", "1");
     return [`Maria tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
@@ -133,21 +134,21 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
   }
 }
 
-  async function processReminders(handlerInput,reminder_type) {
+  async function processReminders(handlerInput,reminder_type,seniorName) {
     const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
 
     const userReminders = await getUserReminders(consentToken);
     
     if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory,reminder_type);
+      return await handleExistingReminders(userReminders, serviceClientFactory,reminder_type,seniorName);
     } else {
       return handleNoReminders();
     }
   }
 
-  async function handleExistingReminders(userReminders, serviceClientFactory,reminder_type) {
-    const speechTexts = await parseReminders(userReminders, serviceClientFactory,reminder_type);
+  async function handleExistingReminders(userReminders, serviceClientFactory,reminder_type,seniorName) {
+    const speechTexts = await parseReminders(userReminders, serviceClientFactory,reminder_type,seniorName);
     const speechText = speechTexts.join(', ');
     return speechText;
   }
