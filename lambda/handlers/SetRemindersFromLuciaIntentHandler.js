@@ -41,7 +41,7 @@ const SetRemindersFromLuciaIntentHandler = {
 
      //if reminder_type == null
     //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
-    if(seniorName!=null){
+    if(seniorName!==null){
         // Save the senior name in session attributes
     handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
     }
@@ -52,7 +52,7 @@ const SetRemindersFromLuciaIntentHandler = {
     console.log(sessionAttributes.currentSeniorName);
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';
-    if(currentSeniorName == null){
+    if(currentSeniorName === null){
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }else{
      
