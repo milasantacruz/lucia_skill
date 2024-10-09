@@ -15,7 +15,8 @@ const ConfirmRemindersIntentHandler = {
       const seniorName = sessionAttributes.seniorName;
       
       const userResponse = Alexa.getSlotValue(handlerInput.requestEnvelope, 'confirmacion');
-  
+      console.log("handlerInput.requestEnvelope");
+      console.log(handlerInput.requestEnvelope);
       if(currentService === 'recordatorios') {
         console.log("Confirm recordatorios", userResponse);
         if (userResponse === 'si') {
