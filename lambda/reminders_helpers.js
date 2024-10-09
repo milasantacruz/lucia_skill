@@ -26,7 +26,7 @@ async function getUserReminders(accessToken) {
   }
 }
 
-  function handleGetRemindersError(error, responseBuilder) {
+  function handleGetRemindersError(error) {
   if (error.response) {
     console.error('Server response error:', error.response.data);
     console.error('Status code:', error.response.status);
@@ -39,7 +39,7 @@ async function getUserReminders(accessToken) {
   console.error('Config:', error.config);
 
   const speechText = 'Sorry, there was an error fetching your reminders. Please try again later.';
-  return responseBuilder.speak(speechText).getResponse();
+  return speechText;
 }
 
   async function parseReminders(reminders, serviceClientFactory) {
@@ -101,30 +101,27 @@ async function getUserReminders(accessToken) {
 }
 
   async function processReminders(handlerInput) {
-    const { serviceClientFactory, responseBuilder } = handlerInput;
+    const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
 
     const userReminders = await getUserReminders(consentToken);
     
     if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory, responseBuilder);
+      return await handleExistingReminders(userReminders, serviceClientFactory);
     } else {
-      return handleNoReminders(responseBuilder);
+      return handleNoReminders();
     }
   }
 
-  async function handleExistingReminders(userReminders, serviceClientFactory, responseBuilder) {
+  async function handleExistingReminders(userReminders, serviceClientFactory) {
     const speechTexts = await parseReminders(userReminders, serviceClientFactory);
     const speechText = speechTexts.join(', ');
-    return responseBuilder.speak(speechText).getResponse();
+    return speechText;
   }
 
-  function handleNoReminders(responseBuilder) {
+  function handleNoReminders() {
     const speechText = 'You have no reminders set. Would you like to set a new reminder?';
-    return responseBuilder
-      .speak(speechText)
-      .reprompt(speechText)
-      .getResponse();
+    return speechText;
   }
   
 

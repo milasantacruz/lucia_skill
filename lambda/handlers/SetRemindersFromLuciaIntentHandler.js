@@ -22,22 +22,44 @@ const SetRemindersFromLuciaIntentHandler = {
         .getResponse();
     } 
     console.log('Consent Token ok');
-    // Assuming 'FamilyMemberName' is your slot name
-    const slotValue = Alexa.getSlotValue(requestEnvelope, 'seniorName');
-    console.log('slotvalue:', slotValue);
+
+    const seniorName = Alexa.getSlotValue(requestEnvelope, 'seniorName');
+    console.log('slotvalue:', seniorName);
     
-    const slot = Alexa.getSlot(requestEnvelope, 'reminder_type');
-    console.log('slot:', slot);
+    const reminder_type = Alexa.getSlotValue(requestEnvelope, 'reminder_type');
+    console.log('slot:', reminder_type);
+    var selectedCategorys = [];
+
+   
+    //switch(reminder_type)
+    //case citamedica/cumpleaños/examenes
+    //{selectedCategorys.push(citas medicas, cumpleaños, examenes)}
+    //case medicamento
+    //{selectedCategorys.push(medicamentos)}
+    //case sessiones/terapias
+    //{selectedCategorys.push(sessiones/terapias)}
+    //case ejercicios
+    //{selectedCategorys.push(ejercicios)}
+
+     //if reminder_type == null
+    //{return responseBuilder.speak('Por favor, especifique el tipo de recordatorio').getResponse();}
+    
+    var speechText = '';
+    
+      try {
+      console.log('inside try');
+      speechText = await processReminders(handlerInput);
+    } catch (error) {
+      speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+    }
+
+
 
     return responseBuilder
-      .speak('slotvalue: ' + slotValue)
+      .speak('speechText: ' + speechText)
       .getResponse();
-   /* try {
-      console.log('inside try');
-      return await processReminders(handlerInput);
-    } catch (error) {
-      return handleGetRemindersError(error, handlerInput.responseBuilder);
-    }*/
+
+  
     
   }
 };
