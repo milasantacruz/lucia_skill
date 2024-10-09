@@ -42,17 +42,21 @@ const SetRemindersFromLuciaIntentHandler = {
     //{selectedCategorys.push(ejercicios)}
 
      //if reminder_type == null
-    //{return responseBuilder.speak('Por favor, especifique el tipo de recordatorio').getResponse();}
+    //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
     
     var speechText = '';
-    
-      try {
+    try {
       console.log('inside try');
       speechText = await processReminders(handlerInput);
     } catch (error) {
       speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
     }
-
+    /*  try {
+      console.log('inside try');
+      speechText = await processReminders(handlerInput);
+    } catch (error) {
+      speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+    }*/
 
 
     return responseBuilder
