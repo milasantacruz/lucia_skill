@@ -72,7 +72,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
 
   }else if(reminderTypes[0] == "recordatorios"){
     console.log("if:", "3");
-    return [`Maria tiene recordatorios de  ${remindersCategorys}. Por favor especifique el tipo de recordatorios que desea configurar`];
+    return [`Maria tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
 
   }else{
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));

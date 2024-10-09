@@ -28,8 +28,6 @@ const SetRemindersFromLuciaIntentHandler = {
     
     const reminder_type = Alexa.getSlotValue(requestEnvelope, 'reminder_type');
     console.log('slot:', reminder_type);
-    var selectedCategorys = [];
-
    
     //switch(reminder_type)
     //case citamedica/cumpleaños/examenes
@@ -45,11 +43,15 @@ const SetRemindersFromLuciaIntentHandler = {
     //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
     
     var speechText = '';
-    try {
-      console.log('inside try');
-      speechText = await processReminders(handlerInput,reminder_type);
-    } catch (error) {
-      speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+    if(seniorName == null){
+      speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
+    }else{
+      try {
+        console.log('inside try');
+        speechText = await processReminders(handlerInput,reminder_type);
+      } catch (error) {
+        speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+      }
     }
     /*  try {
       console.log('inside try');
