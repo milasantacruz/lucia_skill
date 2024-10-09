@@ -82,9 +82,15 @@
           ]
         },
         {
-          "slots": [],
+          "slots": [
+            {
+              "name": "confirmacion",
+              "type": "confirmacion"
+            }
+          ],
           "name": "ConfirmIntent",
           "samples": [
+            "{confirmacion}",
             "confirmar",
             "no ahora",
             "no",
@@ -181,6 +187,36 @@
             }
           ],
           "name": "reminder_type"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "value": "negativo"
+              }
+            },
+            {
+              "name": {
+                "value": "confirmo"
+              }
+            },
+            {
+              "name": {
+                "value": "claro"
+              }
+            },
+            {
+              "name": {
+                "value": "no"
+              }
+            },
+            {
+              "name": {
+                "value": "si"
+              }
+            }
+          ],
+          "name": "confirmacion"
         }
       ],
       "invocationName": "lucia te cuida"
