@@ -55,6 +55,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   remindersCategorys = Array.from(remindersCategorys);
 
   //verificar si el usuario especifico un tipo de recordatorio
+  print("reminder_type:",reminder_type);
   if(reminder_type == null){
     return `Maria tiene ${remindersCategorys} Por favor, especifique el tipo de recordatorios que desea configurar`;
   }else{
