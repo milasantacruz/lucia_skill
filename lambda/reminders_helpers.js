@@ -59,6 +59,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
     return `Maria tiene ${remindersCategorys} Por favor, especifique el tipo de recordatorios que desea configurar`;
   }else{
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
+
     const speechTexts = await Promise.all(reminderPromises);
     return speechTexts;
   }
@@ -124,8 +125,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     if (userReminders.length > 0) {
       return await handleExistingReminders(userReminders, serviceClientFactory);
     } else {
-      //return handleNoReminders();
-      return await handleExistingReminders(userReminders, serviceClientFactory);
+      return handleNoReminders();
     }
   }
 
