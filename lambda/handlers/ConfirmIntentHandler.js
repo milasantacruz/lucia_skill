@@ -16,7 +16,9 @@ const ConfirmRemindersIntentHandler = {
       const userResponse = handlerInput.requestEnvelope.request.intent.slots.confirmation.value;
   
       if(currentService === 'recordatorios') {
+        console.log("Confirm recordatorios");
         if (userResponse === 'si') {
+            console.log("Confirm: Si");
             // User confirmed, so configure all reminders
             const serviceClientFactory = handlerInput.serviceClientFactory;
             const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
@@ -30,12 +32,15 @@ const ConfirmRemindersIntentHandler = {
               .speak(speechText)
               .getResponse();
           } else {
+            console.log("Confirm: NO");
             // User declined
             const speechText = `Okay, I won't configure the reminders for ${seniorName} now. Let me know if you need anything else.`;
             return handlerInput.responseBuilder
               .speak(speechText)
               .getResponse();
           }
+      }else{
+        console.log("currentService:" , currentService);
       }
     }
   };
