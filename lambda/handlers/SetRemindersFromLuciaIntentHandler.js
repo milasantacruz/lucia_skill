@@ -20,7 +20,7 @@ const SetRemindersFromLuciaIntentHandler = {
         .speak('Por favor , Habilite los permisos de Recordatorio en la aplicación Amazon Alexa..')
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
-    }
+    } 
     console.log('Consent Token ok');
     console.log(Alexa.getSlotValue(requestEnvelope.request.intent.slots));
     console.log(Alexa.getSlot(requestEnvelope.request.intent.slots));
