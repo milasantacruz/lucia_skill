@@ -26,6 +26,9 @@ const SetRemindersFromLuciaIntentHandler = {
     console.log('slotvalue:',slot);
     var slot = Alexa.getSlot(requestEnvelope.request.intent.slots);
     console.log('slot:',slot);
+    return responseBuilder
+      .speak('slotvalue: ' + slotValue)
+      .getResponse();
    /* try {
       console.log('inside try');
       return await processReminders(handlerInput);
