@@ -126,7 +126,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const userReminders = await getUserReminders(consentToken);
     
     if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory);
+      return await handleExistingReminders(userReminders, serviceClientFactory,reminder_type);
     } else {
       return handleNoReminders();
     }
