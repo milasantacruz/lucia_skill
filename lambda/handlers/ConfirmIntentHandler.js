@@ -1,4 +1,5 @@
 const { format, addMinutes } = require("date-fns");
+const Alexa = require('ask-sdk-core');
 const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
 
@@ -13,7 +14,7 @@ const ConfirmRemindersIntentHandler = {
       const currentService = sessionAttributes.currentService;
       const seniorName = sessionAttributes.seniorName;
       
-      const userResponse = handlerInput.requestEnvelope.request.intent.slots.confirmation.value;
+      const userResponse = Alexa.getSlotValue(handlerInput.requestEnvelope);
   
       if(currentService === 'recordatorios') {
         console.log("Confirm recordatorios");
