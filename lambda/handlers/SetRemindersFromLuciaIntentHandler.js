@@ -54,9 +54,7 @@ const SetRemindersFromLuciaIntentHandler = {
     console.log(sessionAttributes.currentSeniorName);
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';
-    if(currentSeniorName === null){
-      speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
-    }else{
+    if(currentSeniorName){
      
       try {
         console.log('inside try');
@@ -64,6 +62,8 @@ const SetRemindersFromLuciaIntentHandler = {
       } catch (error) {
         speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
       }
+    }else{
+      speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }
     /*  try {
       console.log('inside try');
