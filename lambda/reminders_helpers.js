@@ -48,7 +48,8 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   var remindersCategorys = new Set();
   reminders.map(reminder => {
     var currentCategory = reminder.category;
-    console.log("remindes map category", currentCategory);
+    console.log("remindes map category", reminder);
+    console.log("remindes map category", reminder.category);
     remindersCategorys.add(currentCategory);
   });
 
