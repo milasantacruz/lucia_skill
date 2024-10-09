@@ -46,7 +46,8 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
   var remindersCategorys = new Set();
-  const reminderPromises = reminders.map(reminder => {
+  reminders.map(reminder => {
+    console.log("remindes map category");
     var currentCategory = reminder.category;
     remindersCategorys.add(currentCategory);
   });
@@ -55,7 +56,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   remindersCategorys = Array.from(remindersCategorys);
 
   //verificar si el usuario especifico un tipo de recordatorio
-  print("reminder_type:",reminder_type);
+  console.log("reminder_type:",reminder_type);
   if(reminder_type == null){
     return `Maria tiene ${remindersCategorys} Por favor, especifique el tipo de recordatorios que desea configurar`;
   }else{
