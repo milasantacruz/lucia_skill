@@ -47,8 +47,8 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type) {
   const timeZoneId = 'America/Argentina/Buenos_Aires';
   var remindersCategorys = new Set();
   reminders.map(reminder => {
-    console.log("remindes map category");
     var currentCategory = reminder.category;
+    console.log("remindes map category", currentCategory);
     remindersCategorys.add(currentCategory);
   });
 
