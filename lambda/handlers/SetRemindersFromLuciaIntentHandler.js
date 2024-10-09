@@ -46,6 +46,7 @@ const SetRemindersFromLuciaIntentHandler = {
     handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
     }
 
+    handlerInput.attributesManager.setSessionAttributes({ currentService: "recordatorios" });
     const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';

@@ -42,10 +42,11 @@ async function getUserReminders(accessToken) {
   return speechText;
 }
 
-async function parseReminders(reminders, serviceClientFactory,reminder_type, seniorName) {
+async function parseReminders(reminders, serviceClientFactory,attributesManager,reminder_type, seniorName) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
   var remindersCategorys = new Set();
+  attributesManager.setSessionAttributes({ reminders: reminders });
   reminders.map(reminder => {
     var currentCategory = reminder.category;
     console.log("remindes map category", reminder);
@@ -66,25 +67,24 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type, sen
     return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
   }else if(reminderTypes.length > 1){
     console.log("if:", "2");
-    const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
-
-    const speechTexts = await Promise.all(reminderPromises);
-    return speechTexts;
+  
 
   }else if(reminderTypes[0] == "recordatorios"){
     console.log("if:", "3");
     return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
 
   }else{
-    const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
+    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
+
+    /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
 
     const speechTexts = await Promise.all(reminderPromises);
-    return speechTexts;
+    return speechTexts;*/
   }
 
   
 }
-
+/*
 async function createReminder(reminder, reminderClient, timeZoneId) {
   const reminderText = reminder.title;
   const now = new Date();
@@ -132,24 +132,24 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
       return `Sorry, an unexpected error occurred while setting the reminder for "${reminderText}". Please try again later.`;
     }
   }
-}
+}*/
 
   async function processReminders(handlerInput,reminder_type,seniorName) {
     const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
-    
+    const attributesManager = handlerInput.attributesManager;
 
     const userReminders = await getUserReminders(consentToken);
     
     if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory,reminder_type, seniorName);
+      return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName);
     } else {
       return handleNoReminders();
     }
   }
 
-  async function handleExistingReminders(userReminders, serviceClientFactory,reminder_type, seniorName) {
-    const speechTexts = await parseReminders(userReminders, serviceClientFactory,reminder_type, seniorName);
+  async function handleExistingReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName) {
+    const speechTexts = await parseReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName);
     const speechText = speechTexts.join(', ');
     return speechText;
   }
