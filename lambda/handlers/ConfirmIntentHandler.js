@@ -17,7 +17,7 @@ const ConfirmRemindersIntentHandler = {
       const userResponse = Alexa.getSlotValue(handlerInput.requestEnvelope);
   
       if(currentService === 'recordatorios') {
-        console.log("Confirm recordatorios");
+        console.log("Confirm recordatorios", userResponse);
         if (userResponse === 'si') {
             console.log("Confirm: Si");
             // User confirmed, so configure all reminders
