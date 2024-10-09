@@ -63,10 +63,22 @@
           ]
         },
         {
-          "slots": [],
+          "slots": [
+            {
+              "name": "seniorName",
+              "type": "AMAZON.FirstName"
+            },
+            {
+              "name": "reminder_type",
+              "type": "reminder_type"
+            }
+          ],
           "name": "SetReminderIntent",
           "samples": [
-            "agregar recordatorio"
+            "recordarle a {seniorName} sus {reminder_type} y {reminder_type}",
+            "quiero recordarle a {seniorName} sus {reminder_type}",
+            "Configurar  {reminder_type} y {reminder_type} para {seniorName}",
+            "Quiero Configurar  {reminder_type} de {seniorName}"
           ]
         }
       ],
@@ -108,6 +120,50 @@
             }
           ],
           "name": "tiempo"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "value": "ejercicios"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "terapias"
+                ],
+                "value": "sesiones"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "cumple"
+                ],
+                "value": "cumpleaños"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "cita",
+                  "turno"
+                ],
+                "value": "citas medicas"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "medicina",
+                  "pastillas"
+                ],
+                "value": "medicamentos"
+              }
+            }
+          ],
+          "name": "reminder_type"
         }
       ],
       "invocationName": "lucia te cuida"

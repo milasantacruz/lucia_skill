@@ -1,3 +1,4 @@
+const Alexa = require('ask-sdk-core');
 
 const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
 
@@ -21,12 +22,14 @@ const SetRemindersFromLuciaIntentHandler = {
         .getResponse();
     }
     console.log('Consent Token ok');
-    try {
+    console.log(getSlotValue(requestEnvelope.request.intent.slots));
+    console.log(getSlot(requestEnvelope.request.intent.slots));
+   /* try {
       console.log('inside try');
       return await processReminders(handlerInput);
     } catch (error) {
       return handleGetRemindersError(error, handlerInput.responseBuilder);
-    }
+    }*/
     
   }
 };
