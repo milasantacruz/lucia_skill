@@ -41,11 +41,11 @@ const SetRemindersFromLuciaIntentHandler = {
 
      //if reminder_type == null
     //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
-    if(seniorName!==null){
+    if(seniorName!==null || seniorName!==undefined){
         // Save the senior name in session attributes
         console.log("senior name not null;");
         console.log(seniorName);
-    handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
+        handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
     }
 
     handlerInput.attributesManager.setSessionAttributes({ currentService: "recordatorios" });
