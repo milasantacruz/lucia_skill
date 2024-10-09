@@ -47,7 +47,7 @@ const SetRemindersFromLuciaIntentHandler = {
     var speechText = '';
     try {
       console.log('inside try');
-      speechText = await processReminders(handlerInput);
+      speechText = await processReminders(handlerInput,reminder_type);
     } catch (error) {
       speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
     }
