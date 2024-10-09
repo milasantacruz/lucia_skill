@@ -47,7 +47,7 @@ const SetRemindersFromLuciaIntentHandler = {
     }
 
     const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-    const currentSeniorName = sessionAttributes.currentSeniorName || 'Unknown';
+    const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';
     if(currentSeniorName == null){
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
