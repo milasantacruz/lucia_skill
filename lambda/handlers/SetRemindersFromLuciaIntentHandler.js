@@ -41,17 +41,26 @@ const SetRemindersFromLuciaIntentHandler = {
 
      //if reminder_type == null
     //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
+    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+
     if(seniorName!==null || seniorName!==undefined){
         // Save the senior name in session attributes
         console.log("senior name not null;");
         console.log(seniorName);
-        handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
-    }
+        sessionAttributes.currentSeniorName = seniorName;
+    
+        // Set the updated attributes back
+        handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+        console.log("sessionAttributes.currentSeniorName");
+        console.log(sessionAttributes.currentSeniorName);
+      }
 
-    handlerInput.attributesManager.setSessionAttributes({ currentService: "recordatorios" });
-    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-    console.log("sessionAttributes.currentSeniorName");
-    console.log(sessionAttributes.currentSeniorName);
+    sessionAttributes.currentService = "recordatorios";
+    
+   // Set the updated attributes back
+   handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+    console.log("sessionAttributes.currentService");
+    console.log(sessionAttributes.currentService);
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';
     if(currentSeniorName){

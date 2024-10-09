@@ -46,7 +46,9 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
   var remindersCategorys = new Set();
-  attributesManager.setSessionAttributes({ reminders: reminders });
+  var sessionAttributes = attributesManager.getSessionAttributes();
+  sessionAttributes.reminders = reminders;
+  attributesManager.setSessionAttributes(sessionAttributes);
   reminders.map(reminder => {
     var currentCategory = reminder.category;
     console.log("remindes map category", reminder);
