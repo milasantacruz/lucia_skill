@@ -41,16 +41,21 @@ const SetRemindersFromLuciaIntentHandler = {
 
      //if reminder_type == null
     //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
-    
+    if(seniorName!=null){
+        // Save the senior name in session attributes
+    handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
+    }
+
+    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+    const currentSeniorName = sessionAttributes.currentSeniorName || 'Unknown';
     var speechText = '';
-    if(seniorName == null){
+    if(currentSeniorName == null){
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }else{
-       // Save the senior name in session attributes
-    handlerInput.attributesManager.setSessionAttributes({ currentSeniorName: seniorName });
+     
       try {
         console.log('inside try');
-        speechText = await processReminders(handlerInput,reminder_type);
+        speechText = await processReminders(handlerInput,reminder_type, currentSeniorName);
       } catch (error) {
         speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
       }

@@ -63,7 +63,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type, sen
   console.log("senior name: " , seniorName);
   if(reminder_type == null){
     console.log("if:", "1");
-    return [`Maria tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
+    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
   }else if(reminderTypes.length > 1){
     console.log("if:", "2");
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
@@ -73,7 +73,7 @@ async function parseReminders(reminders, serviceClientFactory,reminder_type, sen
 
   }else if(reminderTypes[0] == "recordatorios"){
     console.log("if:", "3");
-    return [`Maria tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
+    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
 
   }else{
     const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
@@ -134,11 +134,10 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
   }
 }
 
-  async function processReminders(handlerInput,reminder_type) {
+  async function processReminders(handlerInput,reminder_type,seniorName) {
     const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
-    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-    const seniorName = sessionAttributes.currentSeniorName || 'Unknown';
+    
 
     const userReminders = await getUserReminders(consentToken);
     
