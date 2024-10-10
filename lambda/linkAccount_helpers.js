@@ -30,10 +30,12 @@ async function getUserData(accessToken, handlerInput) {
   function setProfileAttributes(handlerInput, userData){
     const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
     sessionAttributes.userProfile = {
-        name: userData.firstname,
-        email: userData.email
+        name: userData[0].firstname,
+        email: userData[0].email
     };
     handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+    console.log("sessionAttributes.userProfil");
+    console.log(sessionAttributes.userProfile);
 
   }
 
