@@ -4,7 +4,7 @@
  * session persistence, api calls, and more.
  * */
 const Alexa = require('ask-sdk-core');
-
+const { getUserData } = require('./linkAccount_helpers');
 const RequestInterceptor = require('./interceptors/RequestInterceptor');
 const ResponseInterceptor = require('./interceptors/ResponseInterceptor');
 const CheckAccountLinkedInterceptor = require('./interceptors/CheckAccountLinkedInterceptor');
@@ -15,6 +15,7 @@ const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicament
 //const SetReminderIntentHandler = require('./handlers/SetReminderIntentHandler');
 const SetRemindersFromLuciaIntentHandler = require('./handlers/SetRemindersFromLuciaIntentHandler');
 const ConfirmIntentHandler = require('./handlers/ConfirmIntentHandler');
+const { get } = require('request-promise');
 //const SetRecurrentRemindersFromLuciaIntentHandler = require('./handlers/SetRecurrentReminderIntentHandler');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
@@ -24,19 +25,20 @@ const LaunchRequestHandler = {
     canHandle(handlerInput) {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
     },
-    handle(handlerInput) {
-        const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-        var name = "";
+    async handle(handlerInput) {
+        const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
         var speakOutput = "";
-        if( sessionAttributes.userProfile && sessionAttributes.userProfile.name){
-            name = sessionAttributes.userProfile.name;
-             //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
-             speakOutput = `¡Hola ${name}"! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje medico?`;
-
+        if(accessToken){
+            await getUserData(accessToken, handlerInput);
+            const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+            const name = sessionAttributes.userProfile.name;
+              //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
+              speakOutput = `¡Hola ${name}"! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje medico?`;
+    
         }else{
+            
             speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad puedes configurar los recordatorios y medicamentos de tus adultos mayores y realizar triaje medico, ¿Cómo puedo asistirte hoy?';
-
-        }
+         }
        
         return handlerInput.responseBuilder
             .speak(speakOutput)
