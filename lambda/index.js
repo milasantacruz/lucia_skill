@@ -25,9 +25,19 @@ const LaunchRequestHandler = {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
     },
     handle(handlerInput) {
-        //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
-        const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad puedes configurar los recordatorios y medicamentos de tus adultos mayores y realizar triaje medico, ¿Cómo puedo asistirte hoy?';
+        const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+        var name = "";
+        var speakOutput = "";
+        if( sessionAttributes.userProfile && sessionAttributes.userProfile.name){
+            name = sessionAttributes.userProfile.name;
+             //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
+             speakOutput = `¡Hola ${name}"! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje medico?`;
 
+        }else{
+            speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad puedes configurar los recordatorios y medicamentos de tus adultos mayores y realizar triaje medico, ¿Cómo puedo asistirte hoy?';
+
+        }
+       
         return handlerInput.responseBuilder
             .speak(speakOutput)
             .reprompt(speakOutput)
