@@ -28,9 +28,9 @@ const ConfirmRemindersIntentHandler = {
             const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
             const speechTexts = await Promise.all(reminderPromises);
       
-            const speechText = `Great! I've configured all reminders for ${seniorName}. ${speechTexts.join(' ')}`;
+           // const speechText = `Great! I've configured all reminders for ${seniorName}. ${speechTexts.join(' ')}`;
             return handlerInput.responseBuilder
-              .speak(speechText)
+              .speak(speechTexts)
    
           /*else {
             console.log("Confirm: NO");
