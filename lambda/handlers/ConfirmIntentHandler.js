@@ -84,6 +84,7 @@ const ConfirmRemindersIntentHandler = {
   
     try {
       const reminderResponse = await reminderClient.createReminder(reminderRequest);
+      console.log("reminderResponse:", reminderResponse);
       return `Okay, I have set a recurring reminder for you: with title:${reminderText} is set for ${formattedStartDateTime}`;
     } catch (error) {
       console.error('Error creating reminder:', error);
