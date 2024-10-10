@@ -12,7 +12,7 @@ const ConfirmRemindersIntentHandler = {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
         const reminders = sessionAttributes.reminders; // TODO
         const currentService = sessionAttributes.currentService;
-        const seniorName = sessionAttributes.seniorName;
+        const seniorName = sessionAttributes.currentSeniorName;
 
         console.log("handlerInput.requestEnvelope");
         console.log(handlerInput.requestEnvelope);

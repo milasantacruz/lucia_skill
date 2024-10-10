@@ -75,6 +75,9 @@
           ],
           "name": "SetReminderIntent",
           "samples": [
+            "recuerdale a {seniorName} sus {reminder_type}",
+            "para {seniorName}",
+            "{reminder_type} de {seniorName}",
             "recordarle a {seniorName} sus {reminder_type} y {reminder_type}",
             "quiero recordarle a {seniorName} sus {reminder_type}",
             "Configurar  {reminder_type} y {reminder_type} para {seniorName}",
