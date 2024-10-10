@@ -84,6 +84,8 @@ const SetRemindersFromLuciaIntentHandler = {
 
     return responseBuilder
       .speak('speechText: ' + speechText)
+      .reprompt('¿Hay algo más en lo que pueda ayudarte?')
+      .withShouldEndSession(false)
       .getResponse();
 
   
