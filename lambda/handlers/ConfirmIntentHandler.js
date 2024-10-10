@@ -6,7 +6,7 @@ const axios = require('axios');
 const ConfirmRemindersIntentHandler = {
     canHandle(handlerInput) {
       return handlerInput.requestEnvelope.request.type === 'IntentRequest'
-        && handlerInput.requestEnvelope.request.intent.name === 'ConfirmIntent';
+        && handlerInput.requestEnvelope.request.intent.name === 'AMAZON.YesIntent';
     },
     async handle(handlerInput) {
       const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
@@ -14,12 +14,11 @@ const ConfirmRemindersIntentHandler = {
       const currentService = sessionAttributes.currentService;
       const seniorName = sessionAttributes.seniorName;
       
-      const userResponse = Alexa.getSlotValue(handlerInput.requestEnvelope, 'confirmacion');
+     // const userResponse = Alexa.getSlotValue(handlerInput.requestEnvelope, 'confirmacion');
       console.log("handlerInput.requestEnvelope");
       console.log(handlerInput.requestEnvelope);
       if(currentService === 'recordatorios') {
-        console.log("Confirm recordatorios", userResponse);
-        if (userResponse === 'si') {
+  
             console.log("Confirm: Si");
             // User confirmed, so configure all reminders
             const serviceClientFactory = handlerInput.serviceClientFactory;
@@ -32,15 +31,15 @@ const ConfirmRemindersIntentHandler = {
             const speechText = `Great! I've configured all reminders for ${seniorName}. ${speechTexts.join(' ')}`;
             return handlerInput.responseBuilder
               .speak(speechText)
-              .getResponse();
-          } else {
+   
+          /*else {
             console.log("Confirm: NO");
             // User declined
             const speechText = `Okay, I won't configure the reminders for ${seniorName} now. Let me know if you need anything else.`;
             return handlerInput.responseBuilder
               .speak(speechText)
               .getResponse();
-          }
+          }*/
       }else{
         console.log("currentService:" , currentService);
       }

@@ -82,22 +82,19 @@
           ]
         },
         {
-          "slots": [
-            {
-              "name": "confirmacion",
-              "type": "confirmacion"
-            }
-          ],
-          "name": "ConfirmIntent",
+          "name": "AMAZON.YesIntent",
           "samples": [
-            "confirmar",
-            "negativo",
-            "no",
-            "afirmativo",
             "de acuerdo",
             "claro",
-            "si",
-            "{confirmacion}"
+            "ok",
+            "si"
+          ]
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": [
+            "negativo",
+            "no"
           ]
         }
       ],
@@ -188,36 +185,6 @@
             }
           ],
           "name": "reminder_type"
-        },
-        {
-          "values": [
-            {
-              "name": {
-                "value": "negativo"
-              }
-            },
-            {
-              "name": {
-                "value": "claro"
-              }
-            },
-            {
-              "name": {
-                "value": "de acuerdo"
-              }
-            },
-            {
-              "name": {
-                "value": "no"
-              }
-            },
-            {
-              "name": {
-                "value": "si"
-              }
-            }
-          ],
-          "name": "confirmacion"
         }
       ],
       "invocationName": "lucia te cuida"
