@@ -90,13 +90,14 @@
           ],
           "name": "ConfirmIntent",
           "samples": [
-            "{confirmacion}",
             "confirmar",
-            "no ahora",
+            "negativo",
             "no",
+            "afirmativo",
             "de acuerdo",
-            "ok",
-            "si"
+            "claro",
+            "si",
+            "{confirmacion}"
           ]
         }
       ],
@@ -197,12 +198,12 @@
             },
             {
               "name": {
-                "value": "confirmo"
+                "value": "claro"
               }
             },
             {
               "name": {
-                "value": "claro"
+                "value": "de acuerdo"
               }
             },
             {
