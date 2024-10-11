@@ -15,7 +15,6 @@ const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicament
 //const SetReminderIntentHandler = require('./handlers/SetReminderIntentHandler');
 const SetRemindersFromLuciaIntentHandler = require('./handlers/SetRemindersFromLuciaIntentHandler');
 const ConfirmIntentHandler = require('./handlers/ConfirmIntentHandler');
-const { get } = require('request-promise');
 //const SetRecurrentRemindersFromLuciaIntentHandler = require('./handlers/SetRecurrentReminderIntentHandler');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
@@ -28,17 +27,19 @@ const LaunchRequestHandler = {
     async handle(handlerInput) {
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
         var speakOutput = "";
-        if(accessToken){
-            await getUserData(accessToken, handlerInput);
-            const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-            const name = sessionAttributes.userProfile.name;
-              //const speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad, puedes administrar y programar recordatorios para tus medicamentos, citas médicas, y cumpleaños importantes. Además, puedes realizar un triaje médico para obtener recomendaciones y ayuda rápida. ¡Estoy aquí para ayudarte a cuidar de tu salud y la de tus seres queridos! ¿Cómo puedo asistirte hoy?';
-              speakOutput = `¡Hola ${name}"! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje medico?`;
-    
-        }else{
-            
-            speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad puedes configurar los recordatorios y medicamentos de tus adultos mayores y realizar triaje medico, ¿Cómo puedo asistirte hoy?';
-         }
+        if (accessToken) {
+            try {
+                await getUserData(accessToken, handlerInput);
+                const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+                const name = sessionAttributes.userProfile.name;
+                speakOutput = `¡Hola ${name}! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje médico?`;
+            } catch (error) {
+                console.error('Error in getUserData:', error);
+                speakOutput = 'Lo siento, hubo un problema al obtener tus datos de usuario. Por favor, inténtalo de nuevo más tarde.';
+            }
+        } else {
+            speakOutput = '¡Bienvenido a "Lucia Te Cuida"! Con mi habilidad puedes configurar los recordatorios y medicamentos de tus adultos mayores y realizar triaje médico, ¿Cómo puedo asistirte hoy?';
+        }
        
         return handlerInput.responseBuilder
             .speak(speakOutput)
