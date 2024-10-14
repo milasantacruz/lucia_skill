@@ -77,6 +77,8 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
     if(currentReminderType[0] == "recordatorios"){
       console.log("if:", "3");
+      sessionAttributes.currentReminderType = remindersCategorys;
+      attributesManager.setSessionAttributes(sessionAttributes);
       return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
   
     }else{
@@ -111,7 +113,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       reminder.title.toLowerCase().includes(type.toLowerCase())
     );
     
-    
+
     if (!titleMatches) {
       console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
       return null; // or return early if it doesn't match
