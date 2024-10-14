@@ -22,3 +22,5 @@ const NegateIntentHandler = {
             .getResponse();
     }
 }
+
+module.exports = NegateIntentHandler;

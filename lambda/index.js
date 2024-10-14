@@ -15,6 +15,7 @@ const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicament
 //const SetReminderIntentHandler = require('./handlers/SetReminderIntentHandler');
 const SetRemindersFromLuciaIntentHandler = require('./handlers/SetRemindersFromLuciaIntentHandler');
 const ConfirmIntentHandler = require('./handlers/ConfirmIntentHandler');
+const NegateIntentHandler = require('./handlers/NegateIntentHandler');
 //const SetRecurrentRemindersFromLuciaIntentHandler = require('./handlers/SetRecurrentReminderIntentHandler');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
@@ -166,6 +167,7 @@ exports.handler = Alexa.SkillBuilders.custom()
             CheckAccountLinkedInterceptor,
         ).addRequestHandlers(
         ConfirmIntentHandler,
+        NegateIntentHandler,
         RecordarMedicamentosIntentHandler,
         AyudaIntentHandler,
         LaunchRequestHandler,
