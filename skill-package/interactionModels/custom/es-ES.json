@@ -144,6 +144,11 @@
           "values": [
             {
               "name": {
+                "value": "recordatorios"
+              }
+            },
+            {
+              "name": {
                 "value": "todos"
               }
             },
