@@ -42,11 +42,13 @@ async function getUserReminders(accessToken, seniorId) {
   return speechText;
 }
 
-async function parseReminders(reminders, serviceClientFactory,attributesManager,reminder_type, seniorName) {
+async function parseReminders(reminders, serviceClientFactory,attributesManager, seniorName) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
+  var reminder_type = '';
   var remindersCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
+  reminder_type = sessionAttributes.currentReminderType;
   sessionAttributes.reminders = reminders;
   attributesManager.setSessionAttributes(sessionAttributes);
   reminders.map(reminder => {
@@ -61,29 +63,32 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
   //verificar si el usuario especifico un tipo de recordatorio
   console.log("reminder_type:",reminder_type);
-  const reminderTypes = reminder_type.split(" ");
-  console.log("reminder_type:",reminderTypes);
-  console.log("reminderTypes:",reminderTypes);
-  console.log("reminderTypes length:",reminderTypes.length);
-  console.log("senior name: " , seniorName);
+  var reminderTypes = [];
   if(reminder_type == null){
     console.log("if:", "1");
     return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
-  }else if(reminderTypes.length > 1){
-    console.log("if:", "2");
-  
-
-  }else if(reminderTypes[0] == "recordatorios"){
-    console.log("if:", "3");
-    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
-
   }else{
-    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
-
-    /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
-
-    const speechTexts = await Promise.all(reminderPromises);
-    return speechTexts;*/
+    reminderTypes = reminder_type.split(" ");
+    console.log("reminder_type:",reminderTypes);
+    console.log("reminderTypes:",reminderTypes);
+    console.log("reminderTypes length:",reminderTypes.length);
+    console.log("senior name: " , seniorName);
+    if(reminderTypes.length > 1){
+      console.log("if:", "2");
+      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
+  
+    }else if(reminderTypes[0] == "recordatorios"){
+      console.log("if:", "3");
+      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
+  
+    }else{
+      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
+  
+      /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
+  
+      const speechTexts = await Promise.all(reminderPromises);
+      return speechTexts;*/
+    }
   }
 
   
@@ -138,7 +143,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
   }
 }*/
 
-  async function processReminders(handlerInput,reminder_type,seniorName) {
+  async function processReminders(handlerInput,seniorName) {
     const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
     const attributesManager = handlerInput.attributesManager;
@@ -149,14 +154,14 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const userReminders = await getUserReminders(consentToken, seniorId);
     
     if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName);
+      return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
     } else {
       return handleNoReminders();
     }
   }
 
-  async function handleExistingReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName) {
-    const speechTexts = await parseReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName);
+  async function handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName) {
+    const speechTexts = await parseReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
     const speechText = speechTexts.join(', ');
     return speechText;
   }

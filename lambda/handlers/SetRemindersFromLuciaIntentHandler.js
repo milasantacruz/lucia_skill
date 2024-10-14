@@ -54,6 +54,17 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("sessionAttributes.currentSeniorName");
         console.log(sessionAttributes.currentSeniorName);
       }
+      if(reminder_type!==null || reminder_type!==undefined){
+        // Save the senior name in session attributes
+        console.log("reminder_type name not null;");
+        console.log(reminder_type);
+        sessionAttributes.currentReminderType = reminder_type;
+    
+        // Set the updated attributes back
+        handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+        console.log("sessionAttributes.currentReminderType");
+        console.log(sessionAttributes.currentReminderType);
+      }
 
     sessionAttributes.currentService = "recordatorios";
     
@@ -68,7 +79,7 @@ const SetRemindersFromLuciaIntentHandler = {
      
       try {
         console.log('inside try');
-        speechText = await processReminders(handlerInput,reminder_type, currentSeniorName);
+        speechText = await processReminders(handlerInput,currentSeniorName);
       } catch (error) {
         speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
       }
@@ -76,7 +87,7 @@ const SetRemindersFromLuciaIntentHandler = {
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }
 
-    if(speechText == 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
+    if(speechText === 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
       shouldEndSession = true;
     }
     return responseBuilder
