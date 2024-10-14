@@ -1,11 +1,8 @@
-const { format, addMinutes } = require("date-fns");
-const Alexa = require('ask-sdk-core');
-const { utcToZonedTime } = require("date-fns-tz");
-const axios = require('axios');
+
 const { createReminder } = require('../reminders_helpers');
 
 
-const ConfirmRemindersIntentHandler = {
+const ConfirmIntentHandler = {
     canHandle(handlerInput) {
         return handlerInput.requestEnvelope.request.type === 'IntentRequest'
             && handlerInput.requestEnvelope.request.intent.name === 'AMAZON.YesIntent';
@@ -55,4 +52,4 @@ const ConfirmRemindersIntentHandler = {
 };
 
 
-module.exports = ConfirmRemindersIntentHandler;
+module.exports = ConfirmIntentHandler;

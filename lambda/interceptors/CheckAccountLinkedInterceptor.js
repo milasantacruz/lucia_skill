@@ -1,4 +1,4 @@
-const { v4: uuidv4 } = require('uuid');
+
 const log = require('../lib/log')
  
 /*
@@ -22,10 +22,7 @@ const CheckAccountLinkedInterceptor = {
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
 
         if (!accessToken) {
-            const token = uuidv4();
-            const userPoolId ="us-east-1_MHOLeGbES"; // Replace with your user pool ID
-            const clientId = "odrahfu5lgbutk3p6p18e8bgu"
-            log.info("CheckAccountLinkedInterceptor:::NOTOKEN", token);
+            
             //DOCS:
             //http://ask-sdk-node-typedoc.s3-website-us-east-1.amazonaws.com/index.html#directive
             //http://ask-sdk-node-typedoc.s3-website-us-east-1.amazonaws.com/interfaces/interfaces.connections.sendrequestdirective.html

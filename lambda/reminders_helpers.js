@@ -67,6 +67,9 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
   if(currentReminderType == null || currentReminderType == undefined){
     console.log("if:", "1");
+    sessionAttributes.currentReminderType = remindersCategorys;
+      attributesManager.setSessionAttributes(sessionAttributes);
+      console.log("sessionAttributes.currentReminderType", sessionAttributes.currentReminderType);
     return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, dime, cual de estas categorias deseas configurar`];
   }else{
   
