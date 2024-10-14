@@ -151,7 +151,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     var seniorId = '';
     console.log("patients:",patients);
     console.log("seniorName:",seniorName);
-    var senior = patients.find(patient => patient.firstname === seniorName);
+    var senior = patients.find(patient => patient.firstname.toLowerCase() === seniorName.toLowerCase());
 
     if (senior) {
        seniorId = senior.id;
@@ -184,7 +184,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
   }
 
   function handleNoSenior() {
-    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, registralo desde la aplicacion de Lucia';
+    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicacion de Lucia';
     return speechText;
   }
   
