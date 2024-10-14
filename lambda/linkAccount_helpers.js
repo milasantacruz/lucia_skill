@@ -20,8 +20,8 @@ async function getUserData(accessToken, handlerInput) {
     setProfileAttributes(handlerInput, response.data);
     
     // Get the user ID from the profile and set patients
-    const userId = response.data[0].id;
-    await setPatients(handlerInput, accessToken, userId);
+    //const userId = response.data[0].id;
+    await setPatients(handlerInput, accessToken);
     
     return response.data;
   } catch (error) {
@@ -44,9 +44,9 @@ async function getUserData(accessToken, handlerInput) {
 
   }
 
-  async function setPatients(handlerInput, accessToken, userId) {
+  async function setPatients(handlerInput, accessToken) {
     try {
-      const patientsData = await getAdultosMayores(accessToken, userId);
+      const patientsData = await getAdultosMayores(accessToken);
       const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
       
       sessionAttributes.patients = patientsData;
@@ -61,13 +61,13 @@ async function getUserData(accessToken, handlerInput) {
   }
   
 
-  async function getAdultosMayores(accessToken, userId) {
+  async function getAdultosMayores(accessToken) {
     console.log('getAdultosMayores triggered');
     const config = {
       method: 'get',
       maxBodyLength: Infinity,
       //url: `${API_ENDPOINT}/reminders?patient_id=${PATIENT_ID}`,
-      url:`https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/user?user_id=${userId}`,
+      url:`https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda/patient`,
       headers: {
         'Accept': '*/*',
         'Authorization': `Bearer ${accessToken}`
