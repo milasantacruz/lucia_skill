@@ -88,8 +88,10 @@ const SetRemindersFromLuciaIntentHandler = {
     }
 
     if(speechText === 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
+      
       shouldEndSession = true;
     }
+    console.log("END SESSION", shouldEndSession);
     return responseBuilder
       .speak('speechText: ' + speechText)
       .reprompt('¿Hay algo más en lo que pueda ayudarte?')
