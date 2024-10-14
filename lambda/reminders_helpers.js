@@ -150,6 +150,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     var patients = attributesManager.getSessionAttributes().patients;
     var seniorId = '';
     console.log("patients:",patients);
+    console.log("seniorName:",seniorName);
     var senior = patients.find(patient => patient.firstname === seniorName);
 
     if (senior) {
