@@ -74,14 +74,6 @@ const SetRemindersFromLuciaIntentHandler = {
     }else{
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }
-    /*  try {
-      console.log('inside try');
-      speechText = await processReminders(handlerInput);
-    } catch (error) {
-      speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
-    }*/
-
-
     return responseBuilder
       .speak('speechText: ' + speechText)
       .reprompt('¿Hay algo más en lo que pueda ayudarte?')
