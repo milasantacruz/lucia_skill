@@ -35,7 +35,7 @@ const CheckAccountLinkedInterceptor = {
             .withLinkAccountCard()
             .getResponse();
         }
-        return handlerInput.responseBuilder.getResponse();
+       // return handlerInput.responseBuilder.getResponse();
     }
 };
 
