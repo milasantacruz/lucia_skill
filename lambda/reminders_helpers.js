@@ -148,6 +148,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
     const attributesManager = handlerInput.attributesManager;
     var patients = attributesManager.getSessionAttributes().patients;
+    console.log("patients:",patients);
     var seniorId = patients["seniorId"].id;
     console.log("seniorId:",seniorId);
 
