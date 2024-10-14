@@ -111,6 +111,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       reminder.title.toLowerCase().includes(type.toLowerCase())
     );
     
+    
     if (!titleMatches) {
       console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
       return null; // or return early if it doesn't match
