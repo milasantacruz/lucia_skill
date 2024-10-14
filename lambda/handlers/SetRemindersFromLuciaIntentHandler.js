@@ -63,6 +63,7 @@ const SetRemindersFromLuciaIntentHandler = {
     console.log(sessionAttributes.currentService);
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var speechText = '';
+    var shouldEndSession = false;
     if(currentSeniorName){
      
       try {
@@ -74,10 +75,14 @@ const SetRemindersFromLuciaIntentHandler = {
     }else{
       speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios';
     }
+
+    if(speechText == 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
+      shouldEndSession = true;
+    }
     return responseBuilder
       .speak('speechText: ' + speechText)
       .reprompt('¿Hay algo más en lo que pueda ayudarte?')
-      .withShouldEndSession(false)
+      .withShouldEndSession(shouldEndSession)
       .getResponse();
 
   

@@ -38,7 +38,7 @@ async function getUserReminders(accessToken) {
   }
   console.error('Config:', error.config);
 
-  const speechText = 'Sorry, there was an error fetching your reminders. Please try again later.';
+  const speechText = 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..';
   return speechText;
 }
 
@@ -62,7 +62,8 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
   //verificar si el usuario especifico un tipo de recordatorio
   const reminderTypes = reminder_type.split(" ");
   console.log("reminder_type:",reminderTypes);
-  console.log("reminder_type length:",reminderTypes.length);
+  console.log("reminderTypes:",reminderTypes);
+  console.log("reminderTypes length:",reminderTypes.length);
   console.log("senior name: " , seniorName);
   if(reminder_type == null){
     console.log("if:", "1");
