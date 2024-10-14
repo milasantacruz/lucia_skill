@@ -45,10 +45,10 @@ async function getUserReminders(accessToken, seniorId) {
 async function parseReminders(reminders, serviceClientFactory,attributesManager, seniorName) {
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
   const timeZoneId = 'America/Argentina/Buenos_Aires';
-  var reminder_type = '';
+  var currentReminderType = '';
   var remindersCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
-  reminder_type = sessionAttributes.currentReminderType;
+  currentReminderType = sessionAttributes.currentReminderType;
   sessionAttributes.reminders = reminders;
   attributesManager.setSessionAttributes(sessionAttributes);
   reminders.map(reminder => {
@@ -62,28 +62,26 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
   remindersCategorys = Array.from(remindersCategorys);
 
   //verificar si el usuario especifico un tipo de recordatorio
-  console.log("reminder_type:",reminder_type);
-  var reminderTypes = [];
-  if(reminder_type == null){
-    console.log("if:", "1");
-    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Por favor especifique el tipo de recordatorios que desea configurar`];
-  }else{
-    reminderTypes = reminder_type.split(" ");
-    console.log("reminder_type:",reminderTypes);
-    console.log("reminderTypes:",reminderTypes);
-    console.log("reminderTypes length:",reminderTypes.length);
-    console.log("senior name: " , seniorName);
-    if(reminderTypes.length > 1){
-      console.log("if:", "2");
-      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
+  console.log("reminder_type:",currentReminderType);
   
-    }else if(reminderTypes[0] == "recordatorios"){
+
+  if(currentReminderType == null || currentReminderType == undefined){
+    console.log("if:", "1");
+    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, dime, cual de estas categorias deseas configurar`];
+  }else{
+  
+    console.log("reminder_type:",currentReminderType);
+    console.log("reminderTypes:",currentReminderType);
+    console.log("reminderTypes length:",currentReminderType.length);
+    console.log("senior name: " , seniorName);
+
+    if(currentReminderType[0] == "recordatorios"){
       console.log("if:", "3");
       return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
   
     }else{
-      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
-  
+      //return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
+      return [`Voy a configurar ${currentReminderType.join(', ')} para ${seniorName} , ¿Estas de acuerdo?`];
       /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
   
       const speechTexts = await Promise.all(reminderPromises);
@@ -93,8 +91,7 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
   
 }
-/*
-async function createReminder(reminder, reminderClient, timeZoneId) {
+async function createReminder(reminder, reminderClient, timeZoneId, currentReminderType) {
   const reminderText = reminder.title;
   const now = new Date();
   const startDateTimeNow = utcToZonedTime(now, timeZoneId);
@@ -106,42 +103,59 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
   const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
 
   const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "").replace(/INTERVAL=\d+;?/g, ''));
-
   console.log("recurrenceRule despues:", cleanedRruleArray);
-  const reminderRequest = {
-    requestTime: new Date().toISOString(),
-    trigger: {
-      type: 'SCHEDULED_ABSOLUTE',
-      timeZoneId: timeZoneId,
-      scheduledTime: formattedStartDateTime,
-      recurrence: {
-        startDateTime: formattedStartDateTime,
-        endDateTime: formattedEndDateTime,
-        recurrenceRules: cleanedRruleArray,    
-      },
-    },
-    alertInfo: {
-      spokenInfo: {
-        content: [{ locale: "es-ES", text: reminderText }],
-      },
-    },
-    pushNotification: {
-      status: "ENABLED",
-    },
-  };
+  //TODO: SI CURRENTREMINDERTYPE CONTAINS REMINDER.CATEGORY, CREAR REMINDER
 
-  try {
-    const reminderResponse = await reminderClient.createReminder(reminderRequest);
-    return `Okay, I have set a recurring reminder for you: with title:${reminderText} is set for ${formattedStartDateTime}`;
-  } catch (error) {
-    console.error('Error creating reminder:', error);
-    if (error.name === 'ServiceException') {
-      return `Sorry, I had trouble setting the reminder for "${reminderText}". Please try again later.`;
-    } else {
-      return `Sorry, an unexpected error occurred while setting the reminder for "${reminderText}". Please try again later.`;
+  if (currentReminderType && Array.isArray(currentReminderType)) {
+    const titleMatches = currentReminderType.some(type => 
+      reminder.title.toLowerCase().includes(type.toLowerCase())
+    );
+    
+    if (!titleMatches) {
+      console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
+      return null; // or return early if it doesn't match
+    }else{
+      const reminderRequest = {
+        requestTime: new Date().toISOString(),
+        trigger: {
+            type: 'SCHEDULED_ABSOLUTE',
+            timeZoneId: timeZoneId,
+            scheduledTime: formattedStartDateTime,
+            recurrence: {
+                startDateTime: formattedStartDateTime,
+                endDateTime: formattedEndDateTime,
+                recurrenceRules: cleanedRruleArray,
+            },
+        },
+        alertInfo: {
+            spokenInfo: {
+                content: [{ locale: "es-ES", text: reminderText }],
+            },
+        },
+        pushNotification: {
+            status: "ENABLED",
+        },
+    };
+  
+    try {
+        const reminderResponse = await reminderClient.createReminder(reminderRequest);
+        console.log("reminderResponse:", reminderResponse);
+        return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
+    } catch (error) {
+        console.error('Error creating reminder:', error);
+        if (error.name === 'ServiceException') {
+            return `Lo siento, tuve problemas al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
+        } else {
+            return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
+        }
+    }
     }
   }
-}*/
+
+  
+  
+}
+
 
   async function processReminders(handlerInput,seniorName) {
     const { serviceClientFactory } = handlerInput;
@@ -192,5 +206,6 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
 
 module.exports = { getUserReminders, 
   handleGetRemindersError, 
+  createReminder,
   processReminders
 };

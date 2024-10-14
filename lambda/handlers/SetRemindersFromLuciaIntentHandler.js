@@ -29,19 +29,7 @@ const SetRemindersFromLuciaIntentHandler = {
     const reminder_type = Alexa.getSlotValue(requestEnvelope, 'reminder_type');
     console.log('slot:', reminder_type);
    
-    //switch(reminder_type)
-    //case citamedica/cumpleaños/examenes
-    //{selectedCategorys.push(citas medicas, cumpleaños, examenes)}
-    //case medicamento
-    //{selectedCategorys.push(medicamentos)}
-    //case sessiones/terapias
-    //{selectedCategorys.push(sessiones/terapias)}
-    //case ejercicios
-    //{selectedCategorys.push(ejercicios)}
-
-     //if reminder_type == null
-    //{return 'Por favor, especifique el tipo de recordatorios que desea configurar'}
-    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+   const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
 
     if(seniorName!==null || seniorName!==undefined){
         // Save the senior name in session attributes
@@ -58,7 +46,9 @@ const SetRemindersFromLuciaIntentHandler = {
         // Save the senior name in session attributes
         console.log("reminder_type name not null;");
         console.log(reminder_type);
-        sessionAttributes.currentReminderType = reminder_type;
+        var reminderTypes = [];
+        reminderTypes = reminder_type.split(" ");
+        sessionAttributes.currentReminderType = reminderTypes;
     
         // Set the updated attributes back
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
