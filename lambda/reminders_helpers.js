@@ -3,14 +3,14 @@ const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
 
-async function getUserReminders(accessToken) {
+async function getUserReminders(accessToken, seniorId) {
   console.log('getUserReminders triggered');
 
   const config = {
     method: 'get',
     maxBodyLength: Infinity,
     //url: `${API_ENDPOINT}/reminders?patient_id=${PATIENT_ID}`,
-    url:'https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/reminders?patient_id=3',
+    url:`https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/reminders?patient_id=${seniorId}`,
     headers: {
       'Accept': '*/*',
       // 'Authorization': `Bearer ${accessToken}`
@@ -141,8 +141,11 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const { serviceClientFactory } = handlerInput;
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
     const attributesManager = handlerInput.attributesManager;
+    var patients = attributesManager.getSessionAttributes().patients;
+    var seniorId = patients["seniorId"].id;
+    console.log("seniorId:",seniorId);
 
-    const userReminders = await getUserReminders(consentToken);
+    const userReminders = await getUserReminders(consentToken, seniorId);
     
     if (userReminders.length > 0) {
       return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager,reminder_type, seniorName);
