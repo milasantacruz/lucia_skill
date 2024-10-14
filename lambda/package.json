@@ -23,7 +23,6 @@
     "i18next": "^10.5.0",
     "i18next-sprintf-postprocessor": "^0.2.2",
     "jsonwebtoken": "^9.0.2",
-    "lucia": "file:",
     "request-promise": "^4.2.6",
     "uuidv4": "^6.2.13"
   }
