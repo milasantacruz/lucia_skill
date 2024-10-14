@@ -13,6 +13,7 @@ const ConfirmRemindersIntentHandler = {
         const reminders = sessionAttributes.reminders; // TODO
         const currentService = sessionAttributes.currentService;
         const seniorName = sessionAttributes.currentSeniorName;
+        const currentReminderType = sessionAttributes.currentReminderType;
 
         console.log("handlerInput.requestEnvelope");
         console.log(handlerInput.requestEnvelope);
@@ -63,7 +64,7 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
 
     const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "").replace(/INTERVAL=\d+;?/g, ''));
-
+//TODO: SI CURRENTREMINDERTYPE CONTAINS REMINDER.CATEGORY, CREAR REMINDER
     console.log("recurrenceRule despues:", cleanedRruleArray);
     const reminderRequest = {
         requestTime: new Date().toISOString(),
