@@ -148,17 +148,27 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
     const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
     const attributesManager = handlerInput.attributesManager;
     var patients = attributesManager.getSessionAttributes().patients;
+    var seniorId = '';
     console.log("patients:",patients);
-    var seniorId = patients["seniorId"].id;
-    console.log("seniorId:",seniorId);
+    var senior = patients.find(patient => patient.firstname === seniorName);
 
-    const userReminders = await getUserReminders(consentToken, seniorId);
+    if (senior) {
+       seniorId = senior.id;
+        console.log("seniorId:", seniorId);
+
+        const userReminders = await getUserReminders(consentToken, seniorId);
     
-    if (userReminders.length > 0) {
-      return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
+        if (userReminders.length > 0) {
+          return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
+        } else {
+          return handleNoReminders();
+        }
+
     } else {
-      return handleNoReminders();
+        return handleNoSenior();
     }
+
+    
   }
 
   async function handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName) {
@@ -169,6 +179,11 @@ async function createReminder(reminder, reminderClient, timeZoneId) {
 
   function handleNoReminders() {
     const speechText = 'You have no reminders set. Would you like to set a new reminder?';
+    return speechText;
+  }
+
+  function handleNoSenior() {
+    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, registralo desde la aplicacion de Lucia';
     return speechText;
   }
   
