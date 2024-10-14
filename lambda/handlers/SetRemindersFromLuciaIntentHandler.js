@@ -31,7 +31,7 @@ const SetRemindersFromLuciaIntentHandler = {
    
    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
 
-    if(seniorName!==null || seniorName!==undefined){
+    if(seniorName!==null && seniorName!==undefined){
         // Save the senior name in session attributes
         console.log("senior name not null;");
         console.log(seniorName);
@@ -42,7 +42,7 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("sessionAttributes.currentSeniorName");
         console.log(sessionAttributes.currentSeniorName);
       }
-      if(reminder_type!==null || reminder_type!==undefined){
+      if(reminder_type!==null && reminder_type!==undefined){
         // Save the senior name in session attributes
         console.log("reminder_type name not null;");
         console.log(reminder_type);
@@ -88,8 +88,6 @@ const SetRemindersFromLuciaIntentHandler = {
       .withShouldEndSession(false)
       .getResponse();
 
-  
-    
   }
 };
 
