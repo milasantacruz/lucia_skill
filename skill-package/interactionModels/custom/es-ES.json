@@ -75,6 +75,7 @@
           ],
           "name": "SetReminderIntent",
           "samples": [
+            "{reminder_type}",
             "recuerdale a {seniorName} sus {reminder_type}",
             "para {seniorName}",
             "{reminder_type} de {seniorName}",
@@ -87,6 +88,7 @@
         {
           "name": "AMAZON.YesIntent",
           "samples": [
+            "perfecto",
             "de acuerdo",
             "claro",
             "ok",
