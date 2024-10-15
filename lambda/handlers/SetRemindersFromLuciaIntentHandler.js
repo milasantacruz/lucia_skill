@@ -77,7 +77,15 @@ const SetRemindersFromLuciaIntentHandler = {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }
       } else {
-          console.log(`Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`);
+
+        if(currentSeniorName === "abuelos" || currentSeniorName === "abuela" || currentSeniorName === "abuelo"){
+          const lastNombre = nombres.pop();
+          speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
+        }else{
+          speechText =`Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`;
+        }
+        
+      
       }
 
     }else{
