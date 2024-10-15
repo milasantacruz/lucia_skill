@@ -200,12 +200,12 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
   }
 
   function handleNoReminders() {
-    const speechText = 'You have no reminders set. Would you like to set a new reminder?';
+    const speechText = 'No tienes recordatorios configurados. ¿Quieres configurar un nuevo recordatorio?';
     return speechText;
   }
 
   function handleNoSenior() {
-    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicacion de Lucia';
+    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicación de Lucia.';
     return speechText;
   }
   

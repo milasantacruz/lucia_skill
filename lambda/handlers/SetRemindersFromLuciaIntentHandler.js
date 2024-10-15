@@ -65,18 +65,23 @@ const SetRemindersFromLuciaIntentHandler = {
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var adultos = sessionAttributes.patients;
     var speechText = '';
-    
+    var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
     var shouldEndSession = false;
     if(currentSeniorName){
      
-      try {
-        console.log('inside try');
-        speechText = await processReminders(handlerInput,currentSeniorName);
-      } catch (error) {
-        speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+        if (nombres.includes(currentSeniorName.toLowerCase())) {
+          try {
+            console.log('inside try');
+            speechText = await processReminders(handlerInput,currentSeniorName.toLowerCase());
+          } catch (error) {
+            speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
+          }
+      } else {
+          console.log(`Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`);
       }
+
     }else{
-      var nombres = adultos.map(adulto => adulto.firstname);
+      
         if (nombres.length > 1) {
           const lastNombre = nombres.pop();
           speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
@@ -105,7 +110,7 @@ const SetRemindersFromLuciaIntentHandler = {
     }
     console.log("END SESSION", handlerInput.responseBuilder.getResponse().shouldEndSession);
     return responseBuilder
-      .speak('speechText: ' + speechText)
+      .speak(speechText)
       .reprompt('¿Hay algo más en lo que pueda ayudarte?')
       .withShouldEndSession(false)
       .getResponse();
