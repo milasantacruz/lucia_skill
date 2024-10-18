@@ -143,6 +143,8 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             status: "ENABLED",
         },
     };
+
+    console.log(reminderRequest);
   
     try {
         const reminderResponse = await reminderClient.createReminder(reminderRequest);
