@@ -12,6 +12,7 @@ const RequestInfoHandler = require('./handlers/RequestInfoHandler');
 const LocalizationInterceptor = require('./interceptors/LocalizationInterceptor');
 const AyudaIntentHandler = require('./handlers/AyudaIntentHandler');
 const RecordarMedicamentosIntentHandler = require('./handlers/RecordarMedicamentosIntentHandler');
+
 //const SetReminderIntentHandler = require('./handlers/SetReminderIntentHandler');
 const SetRemindersFromLuciaIntentHandler = require('./handlers/SetRemindersFromLuciaIntentHandler');
 const ConfirmIntentHandler = require('./handlers/ConfirmIntentHandler');
