@@ -34,7 +34,7 @@ const LaunchRequestHandler = {
                 await getUserData(accessToken, handlerInput);
                 const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
                 const name = sessionAttributes.userProfile.name;
-                speakOutput = `¡Hola ${name}! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje médico?`;
+                speakOutput = `¡Hola nuevamente ${name}! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje médico?`;
             } catch (error) {
                 console.error('Error in getUserData:', error);
                 speakOutput = 'Lo siento, hubo un problema al obtener tus datos de usuario. Por favor, inténtalo de nuevo más tarde.';
