@@ -1,6 +1,6 @@
 const Alexa = require('ask-sdk-core');
 
-const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
+const { handleGetRemindersError, processReminders, isAccountLinked } = require('../reminders_helpers');
 
 
 
@@ -21,6 +21,14 @@ const SetRemindersFromLuciaIntentHandler = {
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
     } 
+
+    if (!isAccountLinked(handlerInput)) {
+      return handlerInput.responseBuilder
+      .speak("Para usar esta habilidad, primero debes vincular tu cuenta de Amazon con la aplicación de Lucia. Te he enviado una notificación a tu dispositivo con un enlace para vincular tu cuenta. Por favor, sigue las instrucciones en la notificación o en la aplicación de Alexa.")
+      .withLinkAccountCard()
+      .getResponse();
+    }
+
     console.log('Consent Token ok');
 
     const seniorName = Alexa.getSlotValue(requestEnvelope, 'seniorName');

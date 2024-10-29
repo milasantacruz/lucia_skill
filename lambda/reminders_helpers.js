@@ -2,6 +2,10 @@ const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
 const axios = require('axios');
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
+function isAccountLinked(handlerInput) {
+  const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
+  return accessToken !== undefined;
+}
 
 async function getUserReminders(accessToken, seniorId) {
   console.log('getUserReminders triggered');
@@ -10,10 +14,11 @@ async function getUserReminders(accessToken, seniorId) {
     method: 'get',
     maxBodyLength: Infinity,
     //url: `${API_ENDPOINT}/reminders?patient_id=${PATIENT_ID}`,
-    url:`https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/reminders?patient_id=${seniorId}`,
+    //url:`https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/reminders?patient_id=${seniorId}`,
+    url: `https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda/reminders?patient_id=${seniorId}`,
     headers: {
       'Accept': '*/*',
-      // 'Authorization': `Bearer ${accessToken}`
+       'Authorization': `Bearer ${accessToken}`
     }
   };
 
@@ -65,7 +70,7 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
   console.log("reminder_type:",currentReminderType);
   
 
-  if(currentReminderType == null || currentReminderType == undefined){
+  if(currentReminderType === null || currentReminderType === undefined){
     console.log("if:", "1");
     sessionAttributes.currentReminderType = remindersCategorys;
       attributesManager.setSessionAttributes(sessionAttributes);
@@ -160,8 +165,6 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
     }
     }
   }
-
-  
   
 }
 
@@ -216,5 +219,6 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
 module.exports = { getUserReminders, 
   handleGetRemindersError, 
   createReminder,
-  processReminders
+  processReminders,
+  isAccountLinked
 };
