@@ -132,7 +132,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
         trigger: {
             type: 'SCHEDULED_ABSOLUTE',
             timeZoneId: timeZoneId,
-            scheduledTime: formattedStartDateTime,
+            //scheduledTime: formattedStartDateTime,
             recurrence: {
                 startDateTime: formattedStartDateTime,
                 endDateTime: formattedEndDateTime,
