@@ -113,7 +113,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
   const recurrence = reminder.recurrence;
   const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
 
-  const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "").replace(/INTERVAL=\d+;?/g, ''));
+  const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
   console.log("recurrenceRule despues:", cleanedRruleArray);
   //TODO: SI CURRENTREMINDERTYPE CONTAINS REMINDER.CATEGORY, CREAR REMINDER
 
