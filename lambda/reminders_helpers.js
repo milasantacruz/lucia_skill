@@ -135,7 +135,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             //scheduledTime: formattedStartDateTime,
             recurrence: {
                 startDateTime: formattedStartDateTime,
-                endDateTime: formattedEndDateTime,
+                //endDateTime: formattedEndDateTime,
                 recurrenceRules: cleanedRruleArray,
             },
         },
