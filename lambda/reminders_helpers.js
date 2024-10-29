@@ -171,7 +171,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
 
   async function processReminders(handlerInput,seniorName) {
     const { serviceClientFactory } = handlerInput;
-    const consentToken = handlerInput.requestEnvelope.context.System.user.permissions.consentToken;
+    const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
     const attributesManager = handlerInput.attributesManager;
     var patients = attributesManager.getSessionAttributes().patients;
     var seniorId = '';
@@ -183,7 +183,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
        seniorId = senior.id;
         console.log("seniorId:", seniorId);
 
-        const userReminders = await getUserReminders(consentToken, seniorId);
+        const userReminders = await getUserReminders(accessToken, seniorId);
     
         if (userReminders.length > 0) {
           return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
