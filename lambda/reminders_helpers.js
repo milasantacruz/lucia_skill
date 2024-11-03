@@ -102,20 +102,40 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
   
 }
-async function createReminder(reminder, reminderClient, timeZoneId, currentReminderType) {
-  const reminderText = reminder.title;
-  const now = new Date();
-  const startDateTimeNow = utcToZonedTime(now, timeZoneId);
-  const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
-  const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
-  const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-  const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-  const recurrence = reminder.recurrence;
-  const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
 
-  const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
-  console.log("recurrenceRule despues:", cleanedRruleArray);
-  //TODO: SI CURRENTREMINDERTYPE CONTAINS REMINDER.CATEGORY, CREAR REMINDER
+
+function parseRRuleToObject(rruleString) {
+  // Eliminar el prefijo "RRULE:"
+  const rrule = rruleString.replace("RRULE:", "");
+
+  // Dividir la cadena en partes usando el delimitador ";"
+  const parts = rrule.split(";");
+
+  // Crear un objeto para almacenar los componentes
+  const rruleObject = {};
+
+  // Iterar sobre cada parte y dividir en clave y valor
+  parts.forEach(part => {
+      const [key, value] = part.split("=");
+
+      // Si el valor contiene comas, convertirlo en un array
+      if (value.includes(",")) {
+          rruleObject[key] = value.split(",");
+      } else if (!isNaN(value)) {
+          // Si el valor es un número, convertirlo a número
+          rruleObject[key] = Number(value);
+      } else {
+          // De lo contrario, mantenerlo como cadena
+          rruleObject[key] = value;
+      }
+  });
+
+  return rruleObject;
+}
+
+
+async function createReminder(reminder, reminderClient, timeZoneId, currentReminderType) {
+
 
   if (currentReminderType && Array.isArray(currentReminderType)) {
     const categoryMatches = currentReminderType.some(type => 
@@ -124,9 +144,24 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
     
 
     if (!categoryMatches) {
-      console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
+     // console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
       return null; // or return early if it doesn't match
     }else{
+      const reminderText = reminder.title;
+      const now = new Date();
+      const startDateTimeNow = utcToZonedTime(now, timeZoneId);
+      const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
+      const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
+      const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+      const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+      const recurrence = reminder.recurrence;
+      const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
+    
+      const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
+      const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
+      console.log("rRuleObject:", rRuleObject);
+      
+      //Switch categorias
       const reminderRequest = {
         requestTime: new Date().toISOString(),
         trigger: {
@@ -149,7 +184,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
         },
     };
 
-    console.log(reminderRequest);
+   // console.log(reminderRequest);
   
     try {
         const reminderResponse = await reminderClient.createReminder(reminderRequest);
