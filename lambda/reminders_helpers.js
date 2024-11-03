@@ -160,9 +160,11 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
       const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
       console.log("rRuleObject:", rRuleObject);
+
+      var reminderRequest = {};
       
       //Switch categorias
-      const reminderRequest = {
+      reminderRequest = {
         requestTime: new Date().toISOString(),
         trigger: {
             type: 'SCHEDULED_ABSOLUTE',
