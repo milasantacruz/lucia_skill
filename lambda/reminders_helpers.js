@@ -271,10 +271,10 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 const timeSplit = time.split(":");
                 const hour = timeSplit[0];
                 const minute = timeSplit[1];
-                const second = timeSplit[2];
+               // const second = timeSplit[2];
                 currentRule.BYHOUR = hour;
                 currentRule.BYMINUTE = minute;
-                currentRule.BYSECOND = second;
+                //currentRule.BYSECOND = second;
                 finalRrules.push(objectToRRule(currentRule));
               }
               reminderRequest = {
@@ -305,10 +305,10 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 const timeSplitMonthly = timeMonthly.split(":");
                 const hourMonthly = timeSplitMonthly[0];
                 const minuteMonthly = timeSplitMonthly[1];
-                const secondMonthly = timeSplitMonthly[2];
+                //const secondMonthly = timeSplitMonthly[2];
                 currentRuleMonthly.BYHOUR = hourMonthly;
                 currentRuleMonthly.BYMINUTE = minuteMonthly;
-                currentRuleMonthly.BYSECOND = secondMonthly;
+                //currentRuleMonthly.BYSECOND = secondMonthly;
                 finalRrules.push(objectToRRule(currentRuleMonthly));
               reminderRequest = {
                 requestTime: formattedStartDateTime,
@@ -338,10 +338,10 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 const timeSplitYearly = timeYearly.split(":");
                 const hourYearly = timeSplitYearly[0];
                 const minuteYearly = timeSplitYearly[1];
-                const secondYearly = timeSplitYearly[2];
+                //const secondYearly = timeSplitYearly[2];
                 currentRuleYearly.BYHOUR = hourYearly;
                 currentRuleYearly.BYMINUTE = minuteYearly;
-                currentRuleYearly.BYSECOND = secondYearly;
+                //currentRuleYearly.BYSECOND = secondYearly;
                 currentRuleYearly.INTERVAL = 1;
                 finalRrules.push(objectToRRule(currentRuleYearly));
               reminderRequest = {
