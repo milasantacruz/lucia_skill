@@ -386,6 +386,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       }
 
       console.log(reminderRequest);
+      console.log(finalRrules);
       
         try {
             const reminderResponse = await reminderClient.createReminder(reminderRequest);
