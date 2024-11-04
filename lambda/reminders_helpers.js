@@ -218,6 +218,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
 
         const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
         console.log("rRuleObject:", rRuleObject);
+        console.log("timearray:", timeArray);
 
       
           switch(rRuleObject.FREQ){
@@ -227,6 +228,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 const currentRule = rRuleObject;
                 const time = timeElement;
                 const timeSplit = time.split(":");
+                console.log("timearray split:", timeSplit);
                 const hour = timeSplit[0];
                 const minute = timeSplit[1];
                 const second = timeSplit[2];
