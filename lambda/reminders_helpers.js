@@ -118,6 +118,8 @@ function parseRRuleToObject(rruleString) {
   parts.forEach(part => {
       const [key, value] = part.split("=");
 console.log(part),
+console.log(key),
+console.log(value),
       // Si el valor contiene comas, convertirlo en un array
       if (value.includes(",")) {
           rruleObject[key] = value.split(",");
