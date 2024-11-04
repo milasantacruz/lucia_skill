@@ -191,15 +191,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
     
       const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
       console.log("cleanedRruleArray:", cleanedRruleArray);
-      const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
-      console.log("rRuleObject:", rRuleObject);
-
       
       //Switch categorias
       var reminderRequest = {};
       var finalRrules = [];
 
       if(cleanedRruleArray[0] && cleanedRruleArray[0].trim() == ""){
+        console.log("cleanedArray EMPTY")
         reminderRequest = {
           requestTime: new Date().toISOString(), //
           trigger: {
@@ -217,6 +215,11 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
         },
       };
       }else{
+
+        const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
+        console.log("rRuleObject:", rRuleObject);
+
+      
           switch(rRuleObject.FREQ){
             case "DAILY":
               //si es diario: iterar sobre timearray y crear un rrule x cada hora
