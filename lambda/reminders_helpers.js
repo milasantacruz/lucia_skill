@@ -133,6 +133,28 @@ function parseRRuleToObject(rruleString) {
   return rruleObject;
 }
 
+function objectToRRule(rruleObject) {
+  // Crear un array para almacenar las partes del RRule
+  const parts = [];
+
+  // Iterar sobre las claves del objeto
+  for (const key in rruleObject) {
+      if (rruleObject.hasOwnProperty(key)) {
+          const value = rruleObject[key];
+          // Si el valor es un array, unir los elementos con comas
+          if (Array.isArray(value)) {
+              parts.push(`${key}=${value.join(",")}`);
+          } else {
+              // De lo contrario, añadir la clave y el valor tal cual
+              parts.push(`${key}=${value}`);
+          }
+      }
+  }
+
+  // Unir todas las partes con ";" y añadir el prefijo "RRULE:"
+  //return `RRULE:${parts.join(";")}`;
+  return parts.join(";");
+}
 
 async function createReminder(reminder, reminderClient, timeZoneId, currentReminderType) {
 
@@ -148,6 +170,11 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       return null; // or return early if it doesn't match
     }else{
       const reminderText = reminder.title;
+
+      //HOURS
+      const timeArray = reminder.hours.replace(/\\"/g, '"');
+      
+      //DATES
       const now = new Date();
       const startDateTimeNow = utcToZonedTime(now, timeZoneId);
       const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
@@ -162,31 +189,177 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       console.log("rRuleObject:", rRuleObject);
 
       var reminderRequest = {};
-      
-      //Switch categorias
-      reminderRequest = {
-        requestTime: new Date().toISOString(),
-        trigger: {
-            type: 'SCHEDULED_ABSOLUTE',
-            timeZoneId: timeZoneId,
-            //scheduledTime: formattedStartDateTime,
-            recurrence: {
-                startDateTime: formattedStartDateTime,
-                //endDateTime: formattedEndDateTime,
-                recurrenceRules: cleanedRruleArray,
-            },
-        },
-        alertInfo: {
-            spokenInfo: {
-                content: [{ locale: "es-ES", text: reminderText }],
-            },
-        },
-        pushNotification: {
-            status: "ENABLED",
-        },
-    };
 
-   // console.log(reminderRequest);
+      //Switch categorias
+
+      var finalRrules = [];
+      switch(rRuleObject.FREQ){
+        case "DAILY":
+          //si es diario: iterar sobre timearray y crear un rrule x cada hora
+          for (const timeElement of timeArray) {
+            const currentRule = rRuleObject;
+            const time = timeElement;
+            const timeSplit = time.split(":");
+            const hour = timeSplit[0];
+            const minute = timeSplit[1];
+            const second = timeSplit[2];
+            currentRule.BYHOUR = hour;
+            currentRule.BYMINUTE = minute;
+            currentRule.BYSECOND = second;
+            finalRrules.push(objectToRRule(currentRule));
+          }
+
+          reminderRequest = {
+            requestTime: new Date().toISOString(), //
+            trigger: {
+                type: 'SCHEDULED_ABSOLUTE',
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                //startDateTime: formattedStartDateTime,
+                //endDateTime: formattedEndDateTime,
+                recurrenceRules: finalRrules,
+            }
+            },
+            alertInfo: {
+              spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+              },
+          },
+          pushNotification: {
+              status: "ENABLED",
+          },
+        };
+        break;
+        case "WEEKLY":
+          //iterar sobre BYDAY y crear un rrule x cada dia
+          for (const dayElement of rRuleObject.BYDAY) {
+            const currentRule = rRuleObject;
+            currentRule.BYDAY = dayElement;
+
+            const time = timeArray[0];
+            const timeSplit = time.split(":");
+            const hour = timeSplit[0];
+            const minute = timeSplit[1];
+            const second = timeSplit[2];
+            currentRule.BYHOUR = hour;
+            currentRule.BYMINUTE = minute;
+            currentRule.BYSECOND = second;
+            finalRrules.push(objectToRRule(currentRule));
+          }
+          reminderRequest = {
+            requestTime: formattedStartDateTime,
+            trigger: {
+                type: 'SCHEDULED_ABSOLUTE',
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
+              }
+            },
+            alertInfo: {
+                spokenInfo: {
+                    content: [{
+                        locale: 'es-ES',
+                        text: reminderText
+                    }]
+                }
+            }
+        };
+        break;
+        case "MONTHLY":
+          const currentRuleMonthly = rRuleObject;
+          const timeMonthly = timeArray[0];
+            const timeSplitMonthly = timeMonthly.split(":");
+            const hourMonthly = timeSplitMonthly[0];
+            const minuteMonthly = timeSplitMonthly[1];
+            const secondMonthly = timeSplitMonthly[2];
+            currentRuleMonthly.BYHOUR = hourMonthly;
+            currentRuleMonthly.BYMINUTE = minuteMonthly;
+            currentRuleMonthly.BYSECOND = secondMonthly;
+            finalRrules.push(objectToRRule(currentRuleMonthly));
+          reminderRequest = {
+            requestTime: formattedStartDateTime,
+            trigger: {
+                type: 'SCHEDULED_ABSOLUTE',
+               // scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
+              }
+            },
+            alertInfo: {
+                spokenInfo: {
+                    content: [{
+                        locale: 'es-ES',
+                        text: reminderText
+                    }]
+                }
+            }
+        };
+        break;
+        case "YEARLY":
+          const currentRuleYearly = rRuleObject;
+          const timeYearly = timeArray[0];
+            const timeSplitYearly = timeYearly.split(":");
+            const hourYearly = timeSplitYearly[0];
+            const minuteYearly = timeSplitYearly[1];
+            const secondYearly = timeSplitYearly[2];
+            currentRuleYearly.BYHOUR = hourYearly;
+            currentRuleYearly.BYMINUTE = minuteYearly;
+            currentRuleYearly.BYSECOND = secondYearly;
+            currentRuleYearly.INTERVAL = 1;
+            finalRrules.push(objectToRRule(currentRuleYearly));
+          reminderRequest = {
+            requestTime: formattedStartDateTime,
+            trigger: {
+                type: 'SCHEDULED_ABSOLUTE',
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
+              }
+            },
+            alertInfo: {
+                spokenInfo: {
+                    content: [{
+                        locale: 'es-ES',
+                        text: reminderText
+                    }]
+                }
+            }
+        };
+        break;
+        default:
+          reminderRequest = {
+            requestTime: new Date().toISOString(),
+            trigger: {
+                type: 'SCHEDULED_ABSOLUTE',
+                timeZoneId: timeZoneId,
+                //scheduledTime: formattedStartDateTime,
+                recurrence: {
+                    startDateTime: formattedStartDateTime,
+                    //endDateTime: formattedEndDateTime,
+                    recurrenceRules: cleanedRruleArray,
+                },
+            },
+            alertInfo: {
+                spokenInfo: {
+                    content: [{ locale: "es-ES", text: reminderText }],
+                },
+            },
+            pushNotification: {
+                status: "ENABLED",
+            },
+        };
+
+    console.log(reminderRequest);
   
     try {
         const reminderResponse = await reminderClient.createReminder(reminderRequest);
@@ -203,6 +376,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
     }
   }
   
+}
 }
 
 
