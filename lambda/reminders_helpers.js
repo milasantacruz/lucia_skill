@@ -176,7 +176,8 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       const reminderText = reminder.title;
 
       //HOURS
-      const timeArray = reminder.hours.replace(/\\"/g, '"');
+      const hoursString = reminder.hours.replace(/\\"/g, '"');
+      const timeArray = JSON.parse(hoursString);
       
       //DATES
       const now = new Date();
