@@ -116,21 +116,23 @@ function parseRRuleToObject(rruleString) {
 
   // Iterar sobre cada parte y dividir en clave y valor
   parts.forEach(part => {
-      const [key, value] = part.split("=");
-console.log(part);
-console.log(key);
-console.log(value);
-      // Si el valor contiene comas, convertirlo en un array
-      if (value.includes(",")) {
-          rruleObject[key] = value.split(",");
-      } else if (!isNaN(value)) {
-          // Si el valor es un número, convertirlo a número
-          rruleObject[key] = Number(value);
-      } else {
-          // De lo contrario, mantenerlo como cadena
-          rruleObject[key] = value;
-      }
-  });
+    const [key, value] = part.split("=");
+
+    if (value !== undefined) {
+        // Si el valor contiene comas, convertirlo en un array
+        if (value.includes(",")) {
+            rruleObject[key] = value.split(",");
+        } else if (!isNaN(value)) {
+            // Si el valor es un número, convertirlo a número
+            rruleObject[key] = Number(value);
+        } else {
+            // De lo contrario, mantenerlo como cadena
+            rruleObject[key] = value;
+        }
+    } else {
+        console.warn(`El valor para la clave "${key}" es undefined.`);
+    }
+});
 
   return rruleObject;
 }
