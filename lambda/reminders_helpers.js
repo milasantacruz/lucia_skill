@@ -292,13 +292,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                   }
                 },
                 alertInfo: {
-                    spokenInfo: {
-                        content: [{
-                            locale: 'es-ES',
-                            text: reminderText
-                        }]
-                    }
-                }
+                  spokenInfo: {
+                      content: [{ locale: "es-ES", text: reminderText }],
+                  },
+              },
+              pushNotification: {
+                  status: "ENABLED",
+              },
             };
             break;
             case "MONTHLY":
@@ -326,13 +326,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                   }
                 },
                 alertInfo: {
-                    spokenInfo: {
-                        content: [{
-                            locale: 'es-ES',
-                            text: reminderText
-                        }]
-                    }
-                }
+                  spokenInfo: {
+                      content: [{ locale: "es-ES", text: reminderText }],
+                  },
+              },
+              pushNotification: {
+                  status: "ENABLED",
+              },
             };
             break;
             case "YEARLY":
@@ -361,13 +361,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                   }
                 },
                 alertInfo: {
-                    spokenInfo: {
-                        content: [{
-                            locale: 'es-ES',
-                            text: reminderText
-                        }]
-                    }
-                }
+                  spokenInfo: {
+                      content: [{ locale: "es-ES", text: reminderText }],
+                  },
+              },
+              pushNotification: {
+                  status: "ENABLED",
+              },
             };
             break;
             default:
@@ -385,13 +385,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     },
                 },
                 alertInfo: {
-                    spokenInfo: {
-                        content: [{ locale: "es-ES", text: reminderText }],
-                    },
-                },
-                pushNotification: {
-                    status: "ENABLED",
-                },
+                  spokenInfo: {
+                      content: [{ locale: "es-ES", text: reminderText }],
+                  },
+              },
+              pushNotification: {
+                  status: "ENABLED",
+              },
             };
        }
       }
