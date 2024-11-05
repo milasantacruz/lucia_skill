@@ -247,7 +247,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                    //startDateTime: formattedStartDateTime,
+                    startDateTime: formattedStartDateTime,
                     //endDateTime: formattedEndDateTime,
                     recurrenceRules: finalRrules,
                 }
@@ -286,7 +286,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      //startDateTime: formattedStartDateTime,
+                      startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
@@ -320,7 +320,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                   // scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      //startDateTime: formattedStartDateTime,
+                      startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
@@ -355,7 +355,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      //startDateTime: formattedStartDateTime,
+                      startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
