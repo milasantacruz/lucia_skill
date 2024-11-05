@@ -247,7 +247,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                    startDateTime: formattedStartDateTime,
+                    //startDateTime: formattedStartDateTime,
                     //endDateTime: formattedEndDateTime,
                     recurrenceRules: finalRrules,
                 }
@@ -280,13 +280,13 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 finalRrules.push(objectToRRule(currentRule));
               }
               reminderRequest = {
-                requestTime: new Date().toISOString(),
+                requestTime: startDateTimeNow,
                 trigger: {
                     type: 'SCHEDULED_ABSOLUTE',
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      startDateTime: formattedStartDateTime,
+                      //startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
@@ -320,7 +320,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                   // scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      startDateTime: formattedStartDateTime,
+                      //startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
@@ -355,7 +355,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                     //scheduledTime: formattedStartDateTime,
                     timeZoneId: timeZoneId,
                     recurrence: {
-                      startDateTime: formattedStartDateTime,
+                      //startDateTime: formattedStartDateTime,
                       //endDateTime: formattedEndDateTime,
                       recurrenceRules: finalRrules,
                   }
