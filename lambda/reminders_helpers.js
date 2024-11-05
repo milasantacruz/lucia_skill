@@ -197,7 +197,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       var reminderRequest = {};
       var finalRrules = [];
 
-      if(cleanedRruleArray[0] && cleanedRruleArray[0].trim() == ""){
+      if(cleanedRruleArray[0] == ""){
         console.log("cleanedArray EMPTY")
         reminderRequest = {
           requestTime: new Date().toISOString(), //
