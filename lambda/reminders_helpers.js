@@ -224,6 +224,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       
           switch(rRuleObject.FREQ){
             case "DAILY":
+              console.log("ISDAYLY:");
               //si es diario: iterar sobre timearray y crear un rrule x cada hora
               for (const timeElement of timeArray) {
                 const currentRule = rRuleObject;
@@ -262,6 +263,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             };
             break;
             case "WEEKLY":
+              console.log("ISWEEKLY:");
               //iterar sobre BYDAY y crear un rrule x cada dia
               for (const dayElement of rRuleObject.BYDAY) {
                 const currentRule = rRuleObject;
@@ -300,6 +302,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             };
             break;
             case "MONTHLY":
+              console.log("ISMONTHLY:");
               const currentRuleMonthly = rRuleObject;
               const timeMonthly = timeArray[0];
                 const timeSplitMonthly = timeMonthly.split(":");
@@ -333,6 +336,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             };
             break;
             case "YEARLY":
+              console.log("ISYEARLY:");
               const currentRuleYearly = rRuleObject;
               const timeYearly = timeArray[0];
                 const timeSplitYearly = timeYearly.split(":");
@@ -367,6 +371,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             };
             break;
             default:
+              console.log("ISDEFAULT:");
               reminderRequest = {
                 requestTime: new Date().toISOString(),
                 trigger: {
