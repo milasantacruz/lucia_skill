@@ -280,7 +280,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 finalRrules.push(objectToRRule(currentRule));
               }
               reminderRequest = {
-                requestTime: formattedStartDateTime,
+                requestTime: new Date().toISOString(),
                 trigger: {
                     type: 'SCHEDULED_ABSOLUTE',
                     //scheduledTime: formattedStartDateTime,
@@ -314,7 +314,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 //currentRuleMonthly.BYSECOND = secondMonthly;
                 finalRrules.push(objectToRRule(currentRuleMonthly));
               reminderRequest = {
-                requestTime: formattedStartDateTime,
+                requestTime: new Date().toISOString(),
                 trigger: {
                     type: 'SCHEDULED_ABSOLUTE',
                   // scheduledTime: formattedStartDateTime,
@@ -349,7 +349,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 currentRuleYearly.INTERVAL = 1;
                 finalRrules.push(objectToRRule(currentRuleYearly));
               reminderRequest = {
-                requestTime: formattedStartDateTime,
+                requestTime: new Date().toISOString(),
                 trigger: {
                     type: 'SCHEDULED_ABSOLUTE',
                     //scheduledTime: formattedStartDateTime,
