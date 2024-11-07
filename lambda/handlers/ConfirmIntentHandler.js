@@ -28,7 +28,8 @@ const ConfirmIntentHandler = {
                 const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId,currentReminderType));
                 const speechTextsArray = await Promise.all(reminderPromises);
                 const speechTexts = speechTextsArray.join(' ');
-
+                
+                console.log("speechTexts:", speechTextsArray);
                 console.log("speechTexts:", speechTexts);
                 const speechText = `¡Genial! He configurado todos los recordatorios para ${seniorName}. ${speechTexts}`;
                 return handlerInput.responseBuilder
