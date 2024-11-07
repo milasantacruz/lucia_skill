@@ -83,7 +83,7 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
     console.log("reminderTypes length:",currentReminderType.length);
     console.log("senior name: " , seniorName);
 
-    if(currentReminderType[0] == "recordatorios"){
+    if(currentReminderType[0] === "recordatorios"){
       console.log("if:", "3");
       sessionAttributes.currentReminderType = remindersCategorys;
       attributesManager.setSessionAttributes(sessionAttributes);
