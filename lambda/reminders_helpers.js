@@ -83,7 +83,7 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
     console.log("reminderTypes length:",currentReminderType.length);
     console.log("senior name: " , seniorName);
 
-    if(currentReminderType[0] == "recordatorios"){
+    if(currentReminderType[0] === "recordatorios"){
       console.log("if:", "3");
       sessionAttributes.currentReminderType = remindersCategorys;
       attributesManager.setSessionAttributes(sessionAttributes);
@@ -204,7 +204,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       var reminderRequest = {};
       var finalRrules = [];
 
-      if(cleanedRruleArray[0] == ""){
+      if(cleanedRruleArray.length === 0 || cleanedRruleArray[0].trim() === ""){
         console.log("cleanedArray EMPTY")
         reminderRequest = {
           requestTime: new Date().toISOString(), //
@@ -228,7 +228,10 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
         console.log("rRuleObject:", rRuleObject);
         console.log("timearray:", timeArray);
 
-      
+       // if (rRuleObject && Object.keys(rRuleObject).length > 0) {
+          // rRuleObject no está vacío
+          console.log("rRuleObject no está vacío:", rRuleObject);
+          // Continuar con el procesamiento
           switch(rRuleObject.FREQ){
             case "DAILY":
               console.log("ISDAYLY:");
@@ -441,6 +444,14 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
               },
             };
        }
+     /* } else {
+          // rRuleObject está vacío
+          console.warn("rRuleObject está vacío.");
+          // Manejar el caso en que rRuleObject está vacío
+      }*/
+
+      
+        
       }
 
       console.log(reminderRequest);
