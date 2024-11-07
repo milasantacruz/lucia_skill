@@ -106,7 +106,7 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
 function parseRRuleToObject(rruleString) {
   // Eliminar el prefijo "RRULE:"
-  const rrule = rruleString.replace("RRULE:", "");
+  let rrule = rruleString.includes("RRULE:") ? rruleString.replace("RRULE:", "") : rruleString; 
 
   // Dividir la cadena en partes usando el delimitador ";"
   const parts = rrule.split(";");
