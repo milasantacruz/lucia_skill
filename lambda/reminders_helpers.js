@@ -171,8 +171,8 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
 
   if (currentReminderType && Array.isArray(currentReminderType)) {
     const categoryMatches = currentReminderType.some(type => 
-      reminder.category.toLowerCase().includes(type.toLowerCase())
-    );
+      type.toLowerCase().includes(reminder.category.toLowerCase())
+  );
     
 
     if (!categoryMatches) {
@@ -473,6 +473,8 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
     
   }
   
+}else{
+  return `Lo siento, no he podido configurar el recordatorio para "${reminderText}". Las categorias no coinsiden.`;
 }
 }
 
