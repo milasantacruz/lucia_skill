@@ -179,10 +179,6 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       const hoursString = reminder.hours.replace(/\\"/g, '"');
       const timeArray = JSON.parse(hoursString);
 
-      //DAYS
-
-      const daysString = reminder.days.replace(/\\"/g, '"');
-      const daysArray = JSON.parse(daysString);
       
       //DATES
       const now = new Date();
@@ -279,9 +275,9 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             };
             break;
             case "WEEKLY":
-              console.log("ISWEEKLY:");
+              console.log("ISWEEKLY:", rRuleObject.BYDAY);
               //iterar sobre BYDAY y crear un rrule x cada dia
-              for (const dayElement of daysArray) {
+              for (const dayElement of rRuleObject.BYDAY) {
                 const currentRule = rRuleObject;
                 currentRule.BYDAY = dayElement;
     
