@@ -177,7 +177,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       console.log("//////");
       console.log(reminder.category.toLowerCase());
       console.log(type);
-      type.toLowerCase().includes(reminder.category.toLowerCase());
+      return  type.toLowerCase().includes(reminder.category.toLowerCase());
     }
     
 );
