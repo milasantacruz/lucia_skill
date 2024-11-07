@@ -1,25 +1,26 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const axios = require('axios');
+const axios = require("axios");
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
 function isAccountLinked(handlerInput) {
-  const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
+  const accessToken =
+    handlerInput.requestEnvelope.context.System.user.accessToken;
   return accessToken !== undefined;
 }
 
 async function getUserReminders(accessToken, seniorId) {
-  console.log('getUserReminders triggered');
+  console.log("getUserReminders triggered");
 
   const config = {
-    method: 'get',
+    method: "get",
     maxBodyLength: Infinity,
     //url: `${API_ENDPOINT}/reminders?patient_id=${PATIENT_ID}`,
     //url:`https://vvg0rrf1kl.execute-api.us-east-1.amazonaws.com/dev/reminders?patient_id=${seniorId}`,
     url: `https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda/reminders?patient_id=${seniorId}`,
     headers: {
-      'Accept': '*/*',
-       'Authorization': `Bearer ${accessToken}`
-    }
+      Accept: "*/*",
+      Authorization: `Bearer ${accessToken}`,
+    },
   };
 
   try {
@@ -31,32 +32,39 @@ async function getUserReminders(accessToken, seniorId) {
   }
 }
 
-  function handleGetRemindersError(error) {
+function handleGetRemindersError(error) {
   if (error.response) {
-    console.error('Server response error:', error.response.data);
-    console.error('Status code:', error.response.status);
-    console.error('Headers:', error.response.headers);
+    console.error("Server response error:", error.response.data);
+    console.error("Status code:", error.response.status);
+    console.error("Headers:", error.response.headers);
   } else if (error.request) {
-    console.error('No response received:', error.request);
+    console.error("No response received:", error.request);
   } else {
-    console.error('Error setting up the request:', error.message);
+    console.error("Error setting up the request:", error.message);
   }
-  console.error('Config:', error.config);
+  console.error("Config:", error.config);
 
-  const speechText = 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..';
+  const speechText =
+    "Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..";
   return speechText;
 }
 
-async function parseReminders(reminders, serviceClientFactory,attributesManager, seniorName) {
-  const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
-  const timeZoneId = 'America/Argentina/Buenos_Aires';
-  var currentReminderType = '';
+async function parseReminders(
+  reminders,
+  serviceClientFactory,
+  attributesManager,
+  seniorName
+) {
+  const reminderClient =
+    serviceClientFactory.getReminderManagementServiceClient();
+  const timeZoneId = "America/Argentina/Buenos_Aires";
+  var currentReminderType = "";
   var remindersCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
   currentReminderType = sessionAttributes.currentReminderType;
   sessionAttributes.reminders = reminders;
   attributesManager.setSessionAttributes(sessionAttributes);
-  reminders.map(reminder => {
+  reminders.map((reminder) => {
     var currentCategory = reminder.category;
     console.log("remindes map category", reminder);
     console.log("remindes map category", reminder.category);
@@ -67,52 +75,63 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
   remindersCategorys = Array.from(remindersCategorys);
 
   //verificar si el usuario especifico un tipo de recordatorio
-  console.log("reminder_type:",currentReminderType);
-  
+  console.log("reminder_type:", currentReminderType);
 
-  if(currentReminderType === null || currentReminderType === undefined){
+  if (currentReminderType === null || currentReminderType === undefined) {
     console.log("if:", "1");
     sessionAttributes.currentReminderType = remindersCategorys;
-      attributesManager.setSessionAttributes(sessionAttributes);
-      console.log("sessionAttributes.currentReminderType", sessionAttributes.currentReminderType);
-    return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, dime, cual de estas categorias deseas configurar`];
-  }else{
-  
-    console.log("reminder_type:",currentReminderType);
-    console.log("reminderTypes:",currentReminderType);
-    console.log("reminderTypes length:",currentReminderType.length);
-    console.log("senior name: " , seniorName);
+    attributesManager.setSessionAttributes(sessionAttributes);
+    console.log(
+      "sessionAttributes.currentReminderType",
+      sessionAttributes.currentReminderType
+    );
+    return [
+      `${seniorName} tiene recordatorios de  ${remindersCategorys}, dime, cual de estas categorias deseas configurar`,
+    ];
+  } else {
+    console.log("reminder_type:", currentReminderType);
+    console.log("reminderTypes:", currentReminderType);
+    console.log("reminderTypes length:", currentReminderType.length);
+    console.log("senior name: ", seniorName);
 
-    if(currentReminderType[0] === "recordatorios"){
+    if (currentReminderType[0] === "recordatorios") {
       console.log("if:", "3");
       sessionAttributes.currentReminderType = remindersCategorys;
       attributesManager.setSessionAttributes(sessionAttributes);
-      console.log("sessionAttributes.currentReminderType", sessionAttributes.currentReminderType);
-      return [`${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`];
-  
-    }else{
+      console.log(
+        "sessionAttributes.currentReminderType",
+        sessionAttributes.currentReminderType
+      );
+      return [
+        `${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`,
+      ];
+    } else {
       //return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
-      return [`Voy a configurar ${currentReminderType.join(', ')} para ${seniorName} , ¿Estas de acuerdo?`];
+      return [
+        `Voy a configurar ${currentReminderType.join(
+          ", "
+        )} para ${seniorName} , ¿Estas de acuerdo?`,
+      ];
       /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
   
       const speechTexts = await Promise.all(reminderPromises);
       return speechTexts;*/
     }
   }
-
-  
 }
-
 
 function parseRRuleToObject(rruleString) {
-
-  if (typeof rruleString !== 'string' || rruleString.trim() === '') {
-    console.error("rruleString es undefined, no es una cadena, o es una cadena vacía.");
+  if (typeof rruleString !== "string" || rruleString.trim() === "") {
+    console.error(
+      "rruleString es undefined, no es una cadena, o es una cadena vacía."
+    );
     return {};
-}
+  }
 
   // Eliminar el prefijo "RRULE:"
-  let rrule = rruleString.includes("RRULE:") ? rruleString.replace("RRULE:", "") : rruleString; 
+  let rrule = rruleString.includes("RRULE:")
+    ? rruleString.replace("RRULE:", "")
+    : rruleString;
 
   // Dividir la cadena en partes usando el delimitador ";"
   const parts = rrule.split(";");
@@ -121,24 +140,24 @@ function parseRRuleToObject(rruleString) {
   const rruleObject = {};
 
   // Iterar sobre cada parte y dividir en clave y valor
-  parts.forEach(part => {
+  parts.forEach((part) => {
     const [key, value] = part.split("=");
 
     if (value !== undefined) {
-        // Si el valor contiene comas, convertirlo en un array
-        if (value.includes(",")) {
-            rruleObject[key] = value.split(",");
-        } else if (!isNaN(value)) {
-            // Si el valor es un número, convertirlo a número
-            rruleObject[key] = Number(value);
-        } else {
-            // De lo contrario, mantenerlo como cadena
-            rruleObject[key] = value;
-        }
+      // Si el valor contiene comas, convertirlo en un array
+      if (value.includes(",")) {
+        rruleObject[key] = value.split(",");
+      } else if (!isNaN(value)) {
+        // Si el valor es un número, convertirlo a número
+        rruleObject[key] = Number(value);
+      } else {
+        // De lo contrario, mantenerlo como cadena
+        rruleObject[key] = value;
+      }
     } else {
-        console.warn(`El valor para la clave "${key}" es undefined.`);
+      console.warn(`El valor para la clave "${key}" es undefined.`);
     }
-});
+  });
 
   return rruleObject;
 }
@@ -149,16 +168,16 @@ function objectToRRule(rruleObject) {
 
   // Iterar sobre las claves del objeto
   for (const key in rruleObject) {
-      if (rruleObject.hasOwnProperty(key)) {
-          const value = rruleObject[key];
-          // Si el valor es un array, unir los elementos con comas
-          if (Array.isArray(value)) {
-              parts.push(`${key}=${value.join(",")}`);
-          } else {
-              // De lo contrario, añadir la clave y el valor tal cual
-              parts.push(`${key}=${value}`);
-          }
+    if (rruleObject.hasOwnProperty(key)) {
+      const value = rruleObject[key];
+      // Si el valor es un array, unir los elementos con comas
+      if (Array.isArray(value)) {
+        parts.push(`${key}=${value.join(",")}`);
+      } else {
+        // De lo contrario, añadir la clave y el valor tal cual
+        parts.push(`${key}=${value}`);
       }
+    }
   }
 
   // Unir todas las partes con ";" y añadir el prefijo "RRULE:"
@@ -166,385 +185,409 @@ function objectToRRule(rruleObject) {
   return parts.join(";");
 }
 
-async function createReminder(reminder, reminderClient, timeZoneId, currentReminderType) {
-
-
+async function createReminder(
+  reminder,
+  reminderClient,
+  timeZoneId,
+  currentReminderType
+) {
   if (currentReminderType && Array.isArray(currentReminderType)) {
-
-
     let categoryMatches = false;
 
-      for (let i = 0; i < currentReminderType.length; i++) {
-          const type = currentReminderType[i];
-          console.log("//////");
-          console.log("reminder.category:", reminder.category.toLowerCase());
-          console.log("type:", type.toLowerCase());
-          const result = type.toLowerCase().includes(reminder.category.toLowerCase());
-          console.log("result:", result);
-          if (result) {
-              categoryMatches = true;
-              break; // Salir del bucle si se encuentra una coincidencia
-          }
+    for (let i = 0; i < currentReminderType.length; i++) {
+      const type = currentReminderType[i];
+      console.log("//////");
+      console.log("reminder.category:", reminder.category.toLowerCase());
+      console.log("type:", type.toLowerCase());
+      const result =
+        type.toLowerCase().indexOf(reminder.category.toLowerCase()) !== -1;
+      console.log("result:", result);
+      if (result) {
+        categoryMatches = true;
+        break; // Salir del bucle si se encuentra una coincidencia
       }
+    }
 
-      console.log("categoryMatches:", categoryMatches);
-
-    
+    console.log("categoryMatches:", categoryMatches);
 
     if (!categoryMatches) {
-     // console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
+      // console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
       return null; // or return early if it doesn't match
-    }else{
+    } else {
       const reminderText = reminder.title;
 
       //HOURS
       const hoursString = reminder.hours.replace(/\\"/g, '"');
       const timeArray = JSON.parse(hoursString);
 
-      
       //DATES
       const now = new Date();
       const startDateTimeNow = utcToZonedTime(now, timeZoneId);
       const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
-      const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+      const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", {
+        timeZone: timeZoneId,
+      });
       const endDateTime = utcToZonedTime(reminder.end_date, timeZoneId);
-      const formattedStartDateTime = format(startDateTimeNow, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-      const formattedEndDateTime = format(endDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+      const formattedStartDateTime = format(
+        startDateTimeNow,
+        "yyyy-MM-dd'T'HH:mm:ss",
+        { timeZone: timeZoneId }
+      );
+      const formattedEndDateTime = format(
+        endDateTime,
+        "yyyy-MM-dd'T'HH:mm:ss",
+        { timeZone: timeZoneId }
+      );
       const recurrence = reminder.recurrence;
       const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
-    
-      const cleanedRruleArray = rruleArray.map(rule => rule.replace("RRULE:", "")); //.replace(/INTERVAL=\d+;?/g, '')
+
+      const cleanedRruleArray = rruleArray.map((rule) =>
+        rule.replace("RRULE:", "")
+      ); //.replace(/INTERVAL=\d+;?/g, '')
       console.log("cleanedRruleArray:", cleanedRruleArray);
-      
+
       //Switch categorias
       var reminderRequest = {};
       var finalRrules = [];
 
-      if(cleanedRruleArray.length === 0 || cleanedRruleArray[0].trim() === ""){
-        console.log("cleanedArray EMPTY")
+      if (
+        cleanedRruleArray.length === 0 ||
+        cleanedRruleArray[0].trim() === ""
+      ) {
+        console.log("cleanedArray EMPTY");
         reminderRequest = {
           requestTime: new Date().toISOString(), //
           trigger: {
-              type: 'SCHEDULED_ABSOLUTE',
-              scheduledTime: startDateTimeF,
-              timeZoneId: timeZoneId,
+            type: "SCHEDULED_ABSOLUTE",
+            scheduledTime: startDateTimeF,
+            timeZoneId: timeZoneId,
           },
           alertInfo: {
             spokenInfo: {
-                content: [{ locale: "es-ES", text: reminderText }],
+              content: [{ locale: "es-ES", text: reminderText }],
             },
-        },
-        pushNotification: {
+          },
+          pushNotification: {
             status: "ENABLED",
-        },
-      };
-      }else{
-
+          },
+        };
+      } else {
         const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
         console.log("rRuleObject:", rRuleObject);
         console.log("timearray:", timeArray);
 
-       // if (rRuleObject && Object.keys(rRuleObject).length > 0) {
-          // rRuleObject no está vacío
-          console.log("rRuleObject no está vacío:", rRuleObject);
-          // Continuar con el procesamiento
-          switch(rRuleObject.FREQ){
-            case "DAILY":
-              console.log("ISDAYLY:");
-              //si es diario: iterar sobre timearray y crear un rrule x cada hora
-              for (const timeElement of timeArray) {
-                const currentRule = rRuleObject;
-                const time = timeElement;
-                const timeSplit = time.split(":");
-                console.log("timearray split:", timeSplit);
-                const hour = timeSplit[0];
-                const minute = timeSplit[1];
-                const second = timeSplit[2];
-                currentRule.BYHOUR = hour;
-                currentRule.BYMINUTE = minute;
-                currentRule.BYSECOND = second;
-                currentRule.INTERVAL = 1;
-                // Eliminar las propiedades UNTIL y COUNT si existen
-                  if (currentRule.UNTIL) {
-                    delete currentRule.UNTIL;
-                  }
-                  if (currentRule.COUNT) {
-                      delete currentRule.COUNT;
-                  }
-                  if (currentRule.BYSETPOS) {
-                    delete currentRule.BYSETPOS;
-                }
-                finalRrules.push(objectToRRule(currentRule));
+        // if (rRuleObject && Object.keys(rRuleObject).length > 0) {
+        // rRuleObject no está vacío
+        console.log("rRuleObject no está vacío:", rRuleObject);
+        // Continuar con el procesamiento
+        switch (rRuleObject.FREQ) {
+          case "DAILY":
+            console.log("ISDAYLY:");
+            //si es diario: iterar sobre timearray y crear un rrule x cada hora
+            for (const timeElement of timeArray) {
+              const currentRule = rRuleObject;
+              const time = timeElement;
+              const timeSplit = time.split(":");
+              console.log("timearray split:", timeSplit);
+              const hour = timeSplit[0];
+              const minute = timeSplit[1];
+              const second = timeSplit[2];
+              currentRule.BYHOUR = hour;
+              currentRule.BYMINUTE = minute;
+              currentRule.BYSECOND = second;
+              currentRule.INTERVAL = 1;
+              // Eliminar las propiedades UNTIL y COUNT si existen
+              if (currentRule.UNTIL) {
+                delete currentRule.UNTIL;
               }
-    
-              reminderRequest = {
-                requestTime: new Date().toISOString(), //
-                trigger: {
-                    type: 'SCHEDULED_ABSOLUTE',
-                    //scheduledTime: formattedStartDateTime,
-                    timeZoneId: timeZoneId,
-                    recurrence: {
-                    //startDateTime: formattedStartDateTime,
-                    //endDateTime: formattedEndDateTime,
-                    recurrenceRules: finalRrules,
-                }
+              if (currentRule.COUNT) {
+                delete currentRule.COUNT;
+              }
+              if (currentRule.BYSETPOS) {
+                delete currentRule.BYSETPOS;
+              }
+              finalRrules.push(objectToRRule(currentRule));
+            }
+
+            reminderRequest = {
+              requestTime: new Date().toISOString(), //
+              trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
                 },
-                alertInfo: {
-                  spokenInfo: {
-                      content: [{ locale: "es-ES", text: reminderText }],
-                  },
+              },
+              alertInfo: {
+                spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+                },
               },
               pushNotification: {
-                  status: "ENABLED",
+                status: "ENABLED",
               },
             };
             break;
-            case "WEEKLY":
-              console.log("ISWEEKLY:", rRuleObject.BYDAY);
-              //iterar sobre BYDAY y crear un rrule x cada dia
-              for (const dayElement of rRuleObject.BYDAY) {
-                const currentRule = rRuleObject;
-                currentRule.BYDAY = dayElement;
-    
-                const time = timeArray[0];
-                const timeSplit = time.split(":");
-                const hour = timeSplit[0];
-                const minute = timeSplit[1];
-               // const second = timeSplit[2];
-                currentRule.BYHOUR = hour;
-                currentRule.BYMINUTE = minute;
-                currentRule.INTERVAL = 1;
-                //currentRule.BYSECOND = second;
-                if (currentRule.UNTIL) {
-                  delete currentRule.UNTIL;
-                }
-                if (currentRule.COUNT) {
-                    delete currentRule.COUNT;
-                }
-                if (currentRule.BYSETPOS) {
-                  delete currentRule.BYSETPOS;
+          case "WEEKLY":
+            console.log("ISWEEKLY:", rRuleObject.BYDAY);
+            //iterar sobre BYDAY y crear un rrule x cada dia
+            for (const dayElement of rRuleObject.BYDAY) {
+              const currentRule = rRuleObject;
+              currentRule.BYDAY = dayElement;
+
+              const time = timeArray[0];
+              const timeSplit = time.split(":");
+              const hour = timeSplit[0];
+              const minute = timeSplit[1];
+              // const second = timeSplit[2];
+              currentRule.BYHOUR = hour;
+              currentRule.BYMINUTE = minute;
+              currentRule.INTERVAL = 1;
+              //currentRule.BYSECOND = second;
+              if (currentRule.UNTIL) {
+                delete currentRule.UNTIL;
               }
-                finalRrules.push(objectToRRule(currentRule));
+              if (currentRule.COUNT) {
+                delete currentRule.COUNT;
               }
-              reminderRequest = {
-                requestTime: startDateTimeNow,
-                trigger: {
-                    type: 'SCHEDULED_ABSOLUTE',
-                    //scheduledTime: formattedStartDateTime,
-                    timeZoneId: timeZoneId,
-                    recurrence: {
-                      //startDateTime: formattedStartDateTime,
-                      //endDateTime: formattedEndDateTime,
-                      recurrenceRules: finalRrules,
-                  }
+              if (currentRule.BYSETPOS) {
+                delete currentRule.BYSETPOS;
+              }
+              finalRrules.push(objectToRRule(currentRule));
+            }
+            reminderRequest = {
+              requestTime: startDateTimeNow,
+              trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
                 },
-                alertInfo: {
-                  spokenInfo: {
-                      content: [{ locale: "es-ES", text: reminderText }],
-                  },
+              },
+              alertInfo: {
+                spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+                },
               },
               pushNotification: {
-                  status: "ENABLED",
+                status: "ENABLED",
               },
             };
             break;
-            case "MONTHLY":
-              console.log("ISMONTHLY:");
-              const currentRuleMonthly = rRuleObject;
-              const timeMonthly = timeArray[0];
-                const timeSplitMonthly = timeMonthly.split(":");
-                const hourMonthly = timeSplitMonthly[0];
-                const minuteMonthly = timeSplitMonthly[1];
-                //const secondMonthly = timeSplitMonthly[2];
-                currentRuleMonthly.BYHOUR = hourMonthly;
-                currentRuleMonthly.BYMINUTE = minuteMonthly;
-                currentRuleMonthly.INTERVAL = 1;
-                //currentRuleMonthly.BYSECOND = secondMonthly;
-                if (currentRuleMonthly.UNTIL) {
-                    delete currentRuleMonthly.UNTIL;
-                  }
-                  if (currentRuleMonthly.COUNT) {
-                      delete currentRuleMonthly.COUNT;
-                  }
-                  if (currentRuleMonthly.BYSETPOS) {
-                    delete currentRuleMonthly.BYSETPOS;
-                }
-                finalRrules.push(objectToRRule(currentRuleMonthly));
-              reminderRequest = {
-                requestTime: new Date().toISOString(),
-                trigger: {
-                    type: 'SCHEDULED_ABSOLUTE',
-                  // scheduledTime: formattedStartDateTime,
-                    timeZoneId: timeZoneId,
-                    recurrence: {
-                      //startDateTime: formattedStartDateTime,
-                      //endDateTime: formattedEndDateTime,
-                      recurrenceRules: finalRrules,
-                  }
+          case "MONTHLY":
+            console.log("ISMONTHLY:");
+            const currentRuleMonthly = rRuleObject;
+            const timeMonthly = timeArray[0];
+            const timeSplitMonthly = timeMonthly.split(":");
+            const hourMonthly = timeSplitMonthly[0];
+            const minuteMonthly = timeSplitMonthly[1];
+            //const secondMonthly = timeSplitMonthly[2];
+            currentRuleMonthly.BYHOUR = hourMonthly;
+            currentRuleMonthly.BYMINUTE = minuteMonthly;
+            currentRuleMonthly.INTERVAL = 1;
+            //currentRuleMonthly.BYSECOND = secondMonthly;
+            if (currentRuleMonthly.UNTIL) {
+              delete currentRuleMonthly.UNTIL;
+            }
+            if (currentRuleMonthly.COUNT) {
+              delete currentRuleMonthly.COUNT;
+            }
+            if (currentRuleMonthly.BYSETPOS) {
+              delete currentRuleMonthly.BYSETPOS;
+            }
+            finalRrules.push(objectToRRule(currentRuleMonthly));
+            reminderRequest = {
+              requestTime: new Date().toISOString(),
+              trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                // scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
                 },
-                alertInfo: {
-                  spokenInfo: {
-                      content: [{ locale: "es-ES", text: reminderText }],
-                  },
+              },
+              alertInfo: {
+                spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+                },
               },
               pushNotification: {
-                  status: "ENABLED",
+                status: "ENABLED",
               },
             };
             break;
-            case "YEARLY":
-              console.log("ISYEARLY:");
-              const currentRuleYearly = rRuleObject;
-              const timeYearly = timeArray[0];
-                const timeSplitYearly = timeYearly.split(":");
-                const hourYearly = timeSplitYearly[0];
-                const minuteYearly = timeSplitYearly[1];
-                //const secondYearly = timeSplitYearly[2];
-                currentRuleYearly.BYHOUR = hourYearly;
-                currentRuleYearly.BYMINUTE = minuteYearly;
-                //currentRuleYearly.BYSECOND = secondYearly;
-                currentRuleYearly.INTERVAL = 1;
-                if (currentRuleYearly.UNTIL) {
-                  delete currentRuleYearly.UNTIL;
-                }
-                if (currentRuleYearly.COUNT) {
-                    delete currentRuleYearly.COUNT;
-                }
-                if (currentRuleYearly.BYSETPOS) {
-                  delete currentRuleYearly.BYSETPOS;
-              }
-                finalRrules.push(objectToRRule(currentRuleYearly));
-              reminderRequest = {
-                requestTime: new Date().toISOString(),
-                trigger: {
-                    type: 'SCHEDULED_ABSOLUTE',
-                    //scheduledTime: formattedStartDateTime,
-                    timeZoneId: timeZoneId,
-                    recurrence: {
-                      //startDateTime: formattedStartDateTime,
-                      //endDateTime: formattedEndDateTime,
-                      recurrenceRules: finalRrules,
-                  }
+          case "YEARLY":
+            console.log("ISYEARLY:");
+            const currentRuleYearly = rRuleObject;
+            const timeYearly = timeArray[0];
+            const timeSplitYearly = timeYearly.split(":");
+            const hourYearly = timeSplitYearly[0];
+            const minuteYearly = timeSplitYearly[1];
+            //const secondYearly = timeSplitYearly[2];
+            currentRuleYearly.BYHOUR = hourYearly;
+            currentRuleYearly.BYMINUTE = minuteYearly;
+            //currentRuleYearly.BYSECOND = secondYearly;
+            currentRuleYearly.INTERVAL = 1;
+            if (currentRuleYearly.UNTIL) {
+              delete currentRuleYearly.UNTIL;
+            }
+            if (currentRuleYearly.COUNT) {
+              delete currentRuleYearly.COUNT;
+            }
+            if (currentRuleYearly.BYSETPOS) {
+              delete currentRuleYearly.BYSETPOS;
+            }
+            finalRrules.push(objectToRRule(currentRuleYearly));
+            reminderRequest = {
+              requestTime: new Date().toISOString(),
+              trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                //scheduledTime: formattedStartDateTime,
+                timeZoneId: timeZoneId,
+                recurrence: {
+                  //startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: finalRrules,
                 },
-                alertInfo: {
-                  spokenInfo: {
-                      content: [{ locale: "es-ES", text: reminderText }],
-                  },
+              },
+              alertInfo: {
+                spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+                },
               },
               pushNotification: {
-                  status: "ENABLED",
+                status: "ENABLED",
               },
             };
             break;
-            default:
-              console.log("ISDEFAULT:");
-              reminderRequest = {
-                requestTime: new Date().toISOString(),
-                trigger: {
-                    type: 'SCHEDULED_ABSOLUTE',
-                    timeZoneId: timeZoneId,
-                    //scheduledTime: formattedStartDateTime,
-                    recurrence: {
-                        startDateTime: formattedStartDateTime,
-                        //endDateTime: formattedEndDateTime,
-                        recurrenceRules: cleanedRruleArray,
-                    },
+          default:
+            console.log("ISDEFAULT:");
+            reminderRequest = {
+              requestTime: new Date().toISOString(),
+              trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                timeZoneId: timeZoneId,
+                //scheduledTime: formattedStartDateTime,
+                recurrence: {
+                  startDateTime: formattedStartDateTime,
+                  //endDateTime: formattedEndDateTime,
+                  recurrenceRules: cleanedRruleArray,
                 },
-                alertInfo: {
-                  spokenInfo: {
-                      content: [{ locale: "es-ES", text: reminderText }],
-                  },
+              },
+              alertInfo: {
+                spokenInfo: {
+                  content: [{ locale: "es-ES", text: reminderText }],
+                },
               },
               pushNotification: {
-                  status: "ENABLED",
+                status: "ENABLED",
               },
             };
-       }
-     /* } else {
+        }
+        /* } else {
           // rRuleObject está vacío
           console.warn("rRuleObject está vacío.");
           // Manejar el caso en que rRuleObject está vacío
       }*/
-
-      
-        
       }
 
       console.log(reminderRequest);
       console.log(finalRrules);
-      
-        try {
-            const reminderResponse = await reminderClient.createReminder(reminderRequest);
-            console.log("reminderResponse:", reminderResponse);
-            return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
-        } catch (error) {
-            console.error('Error creating reminder:', error);
-            if (error.name === 'ServiceException') {
-                return `Lo siento, tuve problemas al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
-            } else {
-                return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
-            }
-        }
 
-    
-  }
-  
-}else{
-  return `Lo siento, no he podido configurar el recordatorio . Las categorias no coinsiden.`;
-}
-}
-
-
-  async function processReminders(handlerInput,seniorName) {
-    const { serviceClientFactory } = handlerInput;
-    const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
-    const attributesManager = handlerInput.attributesManager;
-    var patients = attributesManager.getSessionAttributes().patients;
-    var seniorId = '';
-    console.log("patients:",patients);
-    console.log("seniorName:",seniorName);
-    var senior = patients.find(patient => patient.firstname.toLowerCase() === seniorName.toLowerCase());
-
-    if (senior) {
-       seniorId = senior.id;
-        console.log("seniorId:", seniorId);
-
-        const userReminders = await getUserReminders(accessToken, seniorId);
-    
-        if (userReminders.length > 0) {
-          return await handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
+      try {
+        const reminderResponse = await reminderClient.createReminder(
+          reminderRequest
+        );
+        console.log("reminderResponse:", reminderResponse);
+        return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
+      } catch (error) {
+        console.error("Error creating reminder:", error);
+        if (error.name === "ServiceException") {
+          return `Lo siento, tuve problemas al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         } else {
-          return handleNoReminders();
+          return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         }
-
-    } else {
-        return handleNoSenior();
+      }
     }
-
-    
+  } else {
+    return `Lo siento, no he podido configurar el recordatorio . Las categorias no coinsiden.`;
   }
+}
 
-  async function handleExistingReminders(userReminders, serviceClientFactory,attributesManager, seniorName) {
-    const speechTexts = await parseReminders(userReminders, serviceClientFactory,attributesManager, seniorName);
-    const speechText = speechTexts.join(', ');
-    return speechText;
+async function processReminders(handlerInput, seniorName) {
+  const { serviceClientFactory } = handlerInput;
+  const accessToken =
+    handlerInput.requestEnvelope.context.System.user.accessToken;
+  const attributesManager = handlerInput.attributesManager;
+  var patients = attributesManager.getSessionAttributes().patients;
+  var seniorId = "";
+  console.log("patients:", patients);
+  console.log("seniorName:", seniorName);
+  var senior = patients.find(
+    (patient) => patient.firstname.toLowerCase() === seniorName.toLowerCase()
+  );
+
+  if (senior) {
+    seniorId = senior.id;
+    console.log("seniorId:", seniorId);
+
+    const userReminders = await getUserReminders(accessToken, seniorId);
+
+    if (userReminders.length > 0) {
+      return await handleExistingReminders(
+        userReminders,
+        serviceClientFactory,
+        attributesManager,
+        seniorName
+      );
+    } else {
+      return handleNoReminders();
+    }
+  } else {
+    return handleNoSenior();
   }
+}
 
-  function handleNoReminders() {
-    const speechText = 'No tienes recordatorios configurados. ¿Quieres configurar un nuevo recordatorio?';
-    return speechText;
-  }
+async function handleExistingReminders(
+  userReminders,
+  serviceClientFactory,
+  attributesManager,
+  seniorName
+) {
+  const speechTexts = await parseReminders(
+    userReminders,
+    serviceClientFactory,
+    attributesManager,
+    seniorName
+  );
+  const speechText = speechTexts.join(", ");
+  return speechText;
+}
 
-  function handleNoSenior() {
-    const speechText = 'El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicación de Lucia.';
-    return speechText;
-  }
-  
+function handleNoReminders() {
+  const speechText =
+    "No tienes recordatorios configurados. ¿Quieres configurar un nuevo recordatorio?";
+  return speechText;
+}
 
+function handleNoSenior() {
+  const speechText =
+    "El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicación de Lucia.";
+  return speechText;
+}
 
-module.exports = { getUserReminders, 
-  handleGetRemindersError, 
+module.exports = {
+  getUserReminders,
+  handleGetRemindersError,
   createReminder,
   processReminders,
-  isAccountLinked
+  isAccountLinked,
 };
