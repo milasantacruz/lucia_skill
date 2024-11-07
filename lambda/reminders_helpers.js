@@ -474,7 +474,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
   }
   
 }else{
-  return `Lo siento, no he podido configurar el recordatorio para "${reminderText}". Las categorias no coinsiden.`;
+  return `Lo siento, no he podido configurar el recordatorio. Las categorias no coinsiden.`;
 }
 }
 
