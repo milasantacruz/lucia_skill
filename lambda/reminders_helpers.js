@@ -172,15 +172,22 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
   if (currentReminderType && Array.isArray(currentReminderType)) {
 
 
-    const categoryMatches = currentReminderType.some(type => {
-      console.log("//////");
-      console.log("reminder.category:", reminder.category.toLowerCase());
-      console.log("type:", type.toLowerCase());
-      const result = type.toLowerCase().includes(reminder.category.toLowerCase());
-      console.log("result:", result);
-      return result;
-  });
-  
+    let categoryMatches = false;
+
+      for (let i = 0; i < currentReminderType.length; i++) {
+          const type = currentReminderType[i];
+          console.log("//////");
+          console.log("reminder.category:", reminder.category.toLowerCase());
+          console.log("type:", type.toLowerCase());
+          const result = type.toLowerCase().includes(reminder.category.toLowerCase());
+          console.log("result:", result);
+          if (result) {
+              categoryMatches = true;
+              break; // Salir del bucle si se encuentra una coincidencia
+          }
+      }
+
+      console.log("categoryMatches:", categoryMatches);
 
     
 
