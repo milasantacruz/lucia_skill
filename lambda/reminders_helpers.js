@@ -341,6 +341,7 @@ async function createReminder(
               currentRule.BYDAY = dayElement;
 
               const time = timeArray[0];
+              console.log("TIME:", time);
               const timeSplit = time.split(":");
               const hour = timeSplit[0];
               const minute = timeSplit[1];
