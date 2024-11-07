@@ -146,6 +146,12 @@
           "values": [
             {
               "name": {
+                "synonyms": [
+                  "recordatorios de terapias",
+                  "recordatorios de cumpleaños",
+                  "recordatorios de terapias",
+                  "recordatorios de medicamentos"
+                ],
                 "value": "recordatorios"
               }
             },
