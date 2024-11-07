@@ -105,6 +105,12 @@ async function parseReminders(reminders, serviceClientFactory,attributesManager,
 
 
 function parseRRuleToObject(rruleString) {
+
+  if (typeof rruleString !== 'string' || rruleString.trim() === '') {
+    console.error("rruleString es undefined, no es una cadena, o es una cadena vacía.");
+    return {};
+}
+
   // Eliminar el prefijo "RRULE:"
   let rrule = rruleString.includes("RRULE:") ? rruleString.replace("RRULE:", "") : rruleString; 
 
