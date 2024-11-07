@@ -178,6 +178,11 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
       //HOURS
       const hoursString = reminder.hours.replace(/\\"/g, '"');
       const timeArray = JSON.parse(hoursString);
+
+      //DAYS
+
+      const daysString = reminder.days.replace(/\\"/g, '"');
+      const daysArray = JSON.parse(daysString);
       
       //DATES
       const now = new Date();
@@ -237,6 +242,17 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 currentRule.BYHOUR = hour;
                 currentRule.BYMINUTE = minute;
                 currentRule.BYSECOND = second;
+                currentRule.INTERVAL = 1;
+                // Eliminar las propiedades UNTIL y COUNT si existen
+                  if (currentRule.UNTIL) {
+                    delete currentRule.UNTIL;
+                  }
+                  if (currentRule.COUNT) {
+                      delete currentRule.COUNT;
+                  }
+                  if (currentRule.BYSETPOS) {
+                    delete currentRule.BYSETPOS;
+                }
                 finalRrules.push(objectToRRule(currentRule));
               }
     
@@ -265,7 +281,7 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
             case "WEEKLY":
               console.log("ISWEEKLY:");
               //iterar sobre BYDAY y crear un rrule x cada dia
-              for (const dayElement of rRuleObject.BYDAY) {
+              for (const dayElement of daysArray) {
                 const currentRule = rRuleObject;
                 currentRule.BYDAY = dayElement;
     
@@ -276,7 +292,17 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                // const second = timeSplit[2];
                 currentRule.BYHOUR = hour;
                 currentRule.BYMINUTE = minute;
+                currentRule.INTERVAL = 1;
                 //currentRule.BYSECOND = second;
+                if (currentRule.UNTIL) {
+                  delete currentRule.UNTIL;
+                }
+                if (currentRule.COUNT) {
+                    delete currentRule.COUNT;
+                }
+                if (currentRule.BYSETPOS) {
+                  delete currentRule.BYSETPOS;
+              }
                 finalRrules.push(objectToRRule(currentRule));
               }
               reminderRequest = {
@@ -311,7 +337,17 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 //const secondMonthly = timeSplitMonthly[2];
                 currentRuleMonthly.BYHOUR = hourMonthly;
                 currentRuleMonthly.BYMINUTE = minuteMonthly;
+                currentRuleMonthly.INTERVAL = 1;
                 //currentRuleMonthly.BYSECOND = secondMonthly;
+                if (currentRuleMonthly.UNTIL) {
+                    delete currentRuleMonthly.UNTIL;
+                  }
+                  if (currentRuleMonthly.COUNT) {
+                      delete currentRuleMonthly.COUNT;
+                  }
+                  if (currentRuleMonthly.BYSETPOS) {
+                    delete currentRuleMonthly.BYSETPOS;
+                }
                 finalRrules.push(objectToRRule(currentRuleMonthly));
               reminderRequest = {
                 requestTime: new Date().toISOString(),
@@ -347,6 +383,15 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
                 currentRuleYearly.BYMINUTE = minuteYearly;
                 //currentRuleYearly.BYSECOND = secondYearly;
                 currentRuleYearly.INTERVAL = 1;
+                if (currentRuleYearly.UNTIL) {
+                  delete currentRuleYearly.UNTIL;
+                }
+                if (currentRuleYearly.COUNT) {
+                    delete currentRuleYearly.COUNT;
+                }
+                if (currentRuleYearly.BYSETPOS) {
+                  delete currentRuleYearly.BYSETPOS;
+              }
                 finalRrules.push(objectToRRule(currentRuleYearly));
               reminderRequest = {
                 requestTime: new Date().toISOString(),
