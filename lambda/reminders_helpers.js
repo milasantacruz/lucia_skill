@@ -199,14 +199,16 @@ async function createReminder(
       console.log("//////");
       console.log("reminder.category:", reminder.category.toLowerCase());
       console.log("type:", type.toLowerCase());
-      const result =
-        type.toLowerCase().indexOf(reminder.category.toLowerCase()) !== -1;
+      
+      const result = reminder.category.toLowerCase().indexOf(type.toLowerCase()) !== -1;
       console.log("result:", result);
+      
       if (result) {
-        categoryMatches = true;
-        break; // Salir del bucle si se encuentra una coincidencia
+          categoryMatches = true;
+          break; // Salir del bucle si se encuentra una coincidencia
       }
-    }
+  }
+  
 
     console.log("categoryMatches:", categoryMatches);
 
