@@ -339,9 +339,8 @@ async function createReminder(
             for (const dayElement of rRuleObject.BYDAY) {
               const currentRule = rRuleObject;
               currentRule.BYDAY = dayElement;
-
-              const time = timeArray[0];
-              console.log("TIME:", time);
+              if (timeArray.length > 0){
+                const time = timeArray[0];
               const timeSplit = time.split(":");
               const hour = timeSplit[0];
               const minute = timeSplit[1];
@@ -349,6 +348,8 @@ async function createReminder(
               currentRule.BYHOUR = hour;
               currentRule.BYMINUTE = minute;
               currentRule.INTERVAL = 1;
+              }
+              
               //currentRule.BYSECOND = second;
               if (currentRule.UNTIL) {
                 delete currentRule.UNTIL;
