@@ -172,18 +172,15 @@ async function createReminder(reminder, reminderClient, timeZoneId, currentRemin
   if (currentReminderType && Array.isArray(currentReminderType)) {
 
 
-    const categoryMatches = currentReminderType.some(type => 
-    {
+    const categoryMatches = currentReminderType.some(type => {
       console.log("//////");
-      console.log(reminder.category.toLowerCase());
-      console.log(type);
-      return  type.toLowerCase().includes(reminder.category.toLowerCase());
-    }
-    
-);
-
-console.log("categoryMatches:", categoryMatches );
-
+      console.log("reminder.category:", reminder.category.toLowerCase());
+      console.log("type:", type.toLowerCase());
+      const result = type.toLowerCase().includes(reminder.category.toLowerCase());
+      console.log("result:", result);
+      return result;
+  });
+  
 
     
 
