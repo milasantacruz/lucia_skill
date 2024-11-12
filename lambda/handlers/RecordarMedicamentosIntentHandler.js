@@ -1,3 +1,127 @@
+const Alexa = require('ask-sdk-core');
+
+
+const { handleGetMedicamentosError, processMedicamentos, isAccountLinked } = require('../reminders_helpers');
+
+const RecordarMedicamentosIntentHandler = {
+    canHandle(handlerInput) {
+        return handlerInput.requestEnvelope.request.type === 'IntentRequest'
+            && handlerInput.requestEnvelope.request.intent.name === 'RecordarMedicamentosIntent';
+    },
+    async handle(handlerInput) {
+
+        const { requestEnvelope, serviceClientFactory, responseBuilder } = handlerInput;
+        const consentToken = requestEnvelope.context.System.user.permissions
+        && requestEnvelope.context.System.user.permissions.consentToken;
+
+        if (!consentToken) {
+        console.log('NO Consent Token');
+        return responseBuilder
+            .speak('Por favor , Habilite los permisos de Recordatorio en la aplicación Amazon Alexa..')
+            .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
+            .getResponse();
+        } 
+
+        if (!isAccountLinked(handlerInput)) {
+        return handlerInput.responseBuilder
+        .speak("Para usar esta habilidad, primero debes vincular tu cuenta de Amazon con la aplicación de Lucia. Te he enviado una notificación a tu dispositivo con un enlace para vincular tu cuenta. Por favor, sigue las instrucciones en la notificación o en la aplicación de Alexa.")
+        .withLinkAccountCard()
+        .getResponse();
+        }
+
+        const seniorName = Alexa.getSlotValue(requestEnvelope, 'seniorName');
+        console.log('slotvalue:', seniorName);
+        
+        const medicamentos = Alexa.getSlotValue(requestEnvelope, 'medicamentos');
+        console.log('slot:', medicamentos);
+
+        const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+
+
+        if(seniorName!==null && seniorName!==undefined){
+            // Save the senior name in session attributes
+            console.log("senior name not null;");
+            console.log(seniorName);
+            sessionAttributes.currentSeniorName = seniorName;
+        
+            // Set the updated attributes back
+            handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+            console.log("sessionAttributes.currentSeniorName");
+            console.log(sessionAttributes.currentSeniorName);
+          }
+          if(medicamentos!==null && medicamentos!==undefined){
+            // Save the senior name in session attributes
+            console.log("reminder_type name not null;");
+            console.log(medicamentos);
+            var currentMedicamento = [];
+            currentMedicamento = medicamentos.split(" ");
+            sessionAttributes.currentMedicamento = currentMedicamento;
+        
+            // Set the updated attributes back
+            handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+            console.log("sessionAttributes.currentMedicamento");
+            console.log(sessionAttributes.currentMedicamento);
+          }
+
+          sessionAttributes.currentService = "medicamentos";
+          handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+
+          const currentSeniorName = sessionAttributes.currentSeniorName || null;
+          let adultos = sessionAttributes.patients;
+          let speechText = '';
+          let nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
+    
+          if(currentSeniorName){
+     
+            if (nombres.includes(currentSeniorName.toLowerCase())) {
+              try {
+                console.log('inside try');
+                speechText = await processMedicamentos(handlerInput,currentSeniorName.toLowerCase());
+              } catch (error) {
+                speechText = handleGetMedicamentosError(error, handlerInput.responseBuilder);
+              }
+          } else {
+    
+            if(currentSeniorName === "abuelos" || currentSeniorName === "abuela" || currentSeniorName === "abuelo"){
+              const lastNombre = nombres.pop();
+              speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
+            }else{
+              speechText =`Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`;
+            }
+            
+          
+          }
+    
+        }else{
+          
+            if (nombres.length > 1) {
+              const lastNombre = nombres.pop();
+              speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
+          } else {
+              sessionAttributes.currentSeniorName = nombres[0];
+          
+              // Set the updated attributes back
+              handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+              try {
+                console.log('inside try', nombres[0]);
+                speechText = await processMedicamentos(handlerInput,nombres[0]);
+              } catch (error) {
+                speechText = handleGetMedicamentosError(error, handlerInput.responseBuilder);
+              }
+          }
+        }
+
+        return handlerInput.responseBuilder
+            .speak(speechText)
+            .getResponse();
+    }
+};
+
+module.exports = RecordarMedicamentosIntentHandler;
+
+
+
+/*
 const medicamentos = [
     {
         titulo: "Paracetamol",
@@ -60,7 +184,6 @@ const medicamentos = [
         horas: ["09:15", "15:15", "21:15"]
     }
 ];
-
 const RecordarMedicamentosIntentHandler = {
     canHandle(handlerInput) {
         return handlerInput.requestEnvelope.request.type === 'IntentRequest'
@@ -115,7 +238,6 @@ const RecordarMedicamentosIntentHandler = {
             .speak(speechText)
             .getResponse();
     }
-};
+};*/
 
 
-module.exports = RecordarMedicamentosIntentHandler;

@@ -52,14 +52,22 @@
         {
           "slots": [
             {
-              "name": "tiempo",
-              "type": "tiempo"
+              "name": "medicamentos",
+              "type": "medicamentos"
+            },
+            {
+              "name": "seniorName",
+              "type": "AMAZON.FirstName"
             }
           ],
           "name": "RecordarMedicamentosIntent",
           "samples": [
-            "que medicamentos debo tomar {tiempo}",
-            "mis medicamentos {tiempo}"
+            "recordar {medicamentos} para {seniorName}",
+            "agregar {medicamentos} para {seniorName}",
+            "configurar {medicamentos} para {seniorName}",
+            "agregar {medicamentos}",
+            "recordar {medicamentos}",
+            "configurar {medicamentos}"
           ]
         },
         {
@@ -189,18 +197,38 @@
                 ],
                 "value": "citas medicas"
               }
+            }
+          ],
+          "name": "reminder_type"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "synonyms": [
+                  "medicinas"
+                ],
+                "value": "medicina"
+              }
             },
             {
               "name": {
                 "synonyms": [
-                  "medicina",
-                  "pastillas"
+                  "remedios"
                 ],
-                "value": "medicamentos"
+                "value": "remedio"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "medicamentos"
+                ],
+                "value": "medicamento"
               }
             }
           ],
-          "name": "reminder_type"
+          "name": "medicamentos"
         }
       ],
       "invocationName": "lucia te cuida"

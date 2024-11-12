@@ -68,8 +68,7 @@ const SetRemindersFromLuciaIntentHandler = {
     
    // Set the updated attributes back
    handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
-    console.log("sessionAttributes.currentService");
-    console.log(sessionAttributes.currentService);
+
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var adultos = sessionAttributes.patients;
     var speechText = '';
@@ -112,12 +111,7 @@ const SetRemindersFromLuciaIntentHandler = {
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }
-         
       }
-      
-      //speechText = 'Por favor, especifique el nombre del Adulto para quien desea configurar los recordatorios.';
-      //speechText = `Deseas configurar los recordatorios para `;
-
     }
 
     if(speechText === 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
