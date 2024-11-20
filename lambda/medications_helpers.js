@@ -67,9 +67,14 @@ function splitRRules(rruleString) {
   // Dividir la cadena en partes usando el delimitador " RRULE:"
   const rruleArray = rruleString.split(" RRULE:");
 
-  // Añadir el prefijo "RRULE:" a cada parte excepto la primera
+  // Eliminar el prefijo "RRULE:" de la primera parte si existe
+  if (rruleArray[0].startsWith("RRULE:")) {
+      rruleArray[0] = rruleArray[0].substring(6);
+  }
+
+  // Añadir el prefijo "RRULE:" a cada parte excepto la primera y luego eliminarlo
   for (let i = 1; i < rruleArray.length; i++) {
-      rruleArray[i] = "RRULE:" + rruleArray[i];
+      rruleArray[i] = rruleArray[i];
   }
 
   return rruleArray;
