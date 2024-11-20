@@ -1,6 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
+const { handleGetMedicamentosError, processMedicamentos, getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
@@ -524,9 +524,9 @@ async function createReminder(
 async function processRequest(handlerInput, seniorName) {
   const { serviceClientFactory } = handlerInput;
   const accessToken =  handlerInput.requestEnvelope.context.System.user.accessToken;
-  const attributesManager = handlerInput.attributesManager.getSessionAttributes();
+  const attributesManager = handlerInput.attributesManager;
   const currentService = attributesManager.currentService ;
-  var patients = attributesManager.patients;
+  var patients = attributesManager.getSessionAttributes().patients;
   var seniorId = "";
   console.log("patients:", patients);
   console.log("seniorName:", seniorName);

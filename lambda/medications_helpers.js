@@ -38,7 +38,7 @@ async function parseMedicamentos(
 ) {
  // var currentMedicamento = "";
   var medicamentosCategorys = new Set();
-  var sessionAttributes = attributesManager;
+  var sessionAttributes = attributesManager.getSessionAttributes();
   //currentMedicamento = sessionAttributes.currentMedicamento;
   sessionAttributes.medicamentos = medicamentos;
   sessionAttributes.currentService = "medicamentos";
