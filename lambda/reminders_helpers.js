@@ -1,6 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const { handleGetMedicamentosError, processMedicamentos, getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
+const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
