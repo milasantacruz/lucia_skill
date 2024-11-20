@@ -59,8 +59,10 @@ const SetRemindersFromLuciaIntentHandler = {
         sessionAttributes.currentReminderType = reminderTypes;
 
         if(reminderTypes.includes("medicamentos")){
+          console.log("incluye medicamentos");
           sessionAttributes.currentService = "medicamentos";
         }else{
+          console.log("NOINCLUYE medicamentos");
           sessionAttributes.currentService = "recordatorios";
         }
     
