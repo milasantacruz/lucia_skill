@@ -525,7 +525,7 @@ async function processRequest(handlerInput, seniorName) {
   const { serviceClientFactory } = handlerInput;
   const accessToken =  handlerInput.requestEnvelope.context.System.user.accessToken;
   const attributesManager = handlerInput.attributesManager;
-  const currentService = attributesManager.currentService ;
+  const currentService = attributesManager.getSessionAttributes().currentService ;
   var patients = attributesManager.getSessionAttributes().patients;
   var seniorId = "";
   console.log("patients:", patients);
