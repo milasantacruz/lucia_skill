@@ -75,8 +75,9 @@ const SetRemindersFromLuciaIntentHandler = {
    
     
    // Set the updated attributes back
-   handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
-
+   //handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+   console.log("sessionAttributes.currentService");
+   console.log(sessionAttributes.currentService);
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var adultos = sessionAttributes.patients;
     var speechText = '';
