@@ -107,30 +107,50 @@ async function createMedication(
         "yyyy-MM-dd'T'HH:mm:ss",
         { timeZone: timeZoneId }
       );
-      const recurrence = medication.recurrence;
       
     
-      const reminderRequest = {
-        requestTime: new Date().toISOString(), //
-        trigger: {
-          type: "SCHEDULED_ABSOLUTE",
-          //scheduledTime: formattedStartDateTime,
-          timeZoneId: timeZoneId,
-          recurrence: {
-            startDateTime: formattedStartDateTime,
-            endDateTime: formattedEndDateTime,
-            recurrenceRules:finalRecurrencia ,
+      let reminderRequest = {};
+
+      if(recurrencia === ""){
+        reminderRequest = {
+          requestTime: new Date().toISOString(), //
+          trigger: {
+            type: "SCHEDULED_ABSOLUTE",
+            scheduledTime: startDateTimeF,
+            timeZoneId,
           },
-        },
-        alertInfo: {
-          spokenInfo: {
-            content: [{ locale: "es-ES", text: reminderText }],
+          alertInfo: {
+            spokenInfo: {
+              content: [{ locale: "es-ES", text: reminderText }],
+            },
           },
-        },
-        pushNotification: {
-          status: "ENABLED",
-        },
-      };
+          pushNotification: {
+            status: "ENABLED",
+          },
+        };
+
+      }else{
+        reminderRequest = {
+          requestTime: new Date().toISOString(), //
+          trigger: {
+            type: "SCHEDULED_ABSOLUTE",
+            timeZoneId,
+            recurrence: {
+              startDateTime: formattedStartDateTime,
+              endDateTime: formattedEndDateTime,
+              recurrenceRules:finalRecurrencia ,
+            },
+          },
+          alertInfo: {
+            spokenInfo: {
+              content: [{ locale: "es-ES", text: reminderText }],
+            },
+          },
+          pushNotification: {
+            status: "ENABLED",
+          },
+        };
+      }
 
       console.log(reminderRequest);
       console.log(finalRecurrencia);
