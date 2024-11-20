@@ -146,40 +146,7 @@ async function createMedication(
       }
 }
 
-async function processMedicamentos(handlerInput, seniorName) {
-  const { serviceClientFactory } = handlerInput;
-  const accessToken =
-    handlerInput.requestEnvelope.context.System.user.accessToken;
-  const attributesManager = handlerInput.attributesManager;
-  var patients = attributesManager.getSessionAttributes().patients;
-  var seniorId = "";
-  console.log("patients:", patients);
-  console.log("seniorName:", seniorName);
 
-  var senior = patients.find(
-    (patient) => patient.firstname.toLowerCase() === seniorName.toLowerCase()
-  );
-
-  if (senior) {
-    seniorId = senior.id;
-    console.log("seniorId:", seniorId);
-
-    const userMedications = await getMedicamentos(accessToken, seniorId);
-
-    if (userMedications.length > 0) {
-      return await handleExistingMedicamentos(
-        userMedications,
-        serviceClientFactory,
-        attributesManager,
-        seniorName
-      );
-    } else {
-      return handleNoMedicamentos();
-    }
-  } else {
-    return handleNoSenior();
-  }
-}
 
 async function handleExistingMedicamentos(
   userMedications,
@@ -231,7 +198,6 @@ module.exports = {
   isAccountLinked,
   getMedicamentos,
   parseMedicamentos,
-  processMedicamentos,
   createMedication,
   handleExistingMedicamentos,
   handleNoMedicamentos,
