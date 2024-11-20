@@ -539,6 +539,7 @@ async function processRequest(handlerInput, seniorName) {
     console.log("seniorId:", seniorId);
 
     if(currentService == "recordatorios"){
+      console.log("currentService:", currentService);
       const userReminders = await getUserReminders(accessToken, seniorId);
 
       if (userReminders.length > 0) {
@@ -552,6 +553,7 @@ async function processRequest(handlerInput, seniorName) {
         return handleNoReminders();
       }
     }else if(currentService =="medicamentos"){
+      console.log("currentService:", currentService);
       const userMedicamentos = await getMedicamentos(accessToken, seniorId);
 
       if (userMedicamentos.length > 0) {
@@ -564,7 +566,11 @@ async function processRequest(handlerInput, seniorName) {
       } else {
         return handleNoMedicamentos();
       }
+    }else{
+      console.log("currentService:", currentService);
+      return "Lo siento, no he podido configurar el recordatorio. Por favor, inténtalo de nuevo más tarde.";
     }
+    
   } else {
     return handleNoSenior();
   }
