@@ -524,9 +524,9 @@ async function createReminder(
 async function processRequest(handlerInput, seniorName) {
   const { serviceClientFactory } = handlerInput;
   const accessToken =  handlerInput.requestEnvelope.context.System.user.accessToken;
-  const attributesManager = handlerInput.attributesManager;
+  const attributesManager = handlerInput.attributesManager.getSessionAttributes();
   const currentService = attributesManager.currentService ;
-  var patients = attributesManager.getSessionAttributes().patients;
+  var patients = attributesManager.patients;
   var seniorId = "";
   console.log("patients:", patients);
   console.log("seniorName:", seniorName);
