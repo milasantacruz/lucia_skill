@@ -1,6 +1,6 @@
 const Alexa = require('ask-sdk-core');
 
-const { handleGetRemindersError, processReminders, isAccountLinked } = require('../reminders_helpers');
+const { handleGetRemindersError, processRequest, isAccountLinked } = require('../reminders_helpers');
 
 
 
@@ -57,6 +57,12 @@ const SetRemindersFromLuciaIntentHandler = {
         var reminderTypes = [];
         reminderTypes = reminder_type.split(" ");
         sessionAttributes.currentReminderType = reminderTypes;
+
+        if(reminderTypes.includes("medicamentos")){
+          sessionAttributes.currentService = "medicamentos";
+        }else{
+          sessionAttributes.currentService = "recordatorios";
+        }
     
         // Set the updated attributes back
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
@@ -64,7 +70,7 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log(sessionAttributes.currentReminderType);
       }
 
-    sessionAttributes.currentService = "recordatorios";
+   
     
    // Set the updated attributes back
    handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
@@ -79,7 +85,7 @@ const SetRemindersFromLuciaIntentHandler = {
         if (nombres.includes(currentSeniorName.toLowerCase())) {
           try {
             console.log('inside try');
-            speechText = await processReminders(handlerInput,currentSeniorName.toLowerCase());
+            speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }

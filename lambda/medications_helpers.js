@@ -36,13 +36,12 @@ async function parseMedicamentos(
   attributesManager,
   seniorName
 ) {
-  const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
-  const timeZoneId = "America/Argentina/Buenos_Aires";
-  var currentMedicamento = "";
+ // var currentMedicamento = "";
   var medicamentosCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
-  currentMedicamento = sessionAttributes.currentMedicamento;
+  //currentMedicamento = sessionAttributes.currentMedicamento;
   sessionAttributes.medicamentos = medicamentos;
+  sessionAttributes.currentService = "medicamentos";
   attributesManager.setSessionAttributes(sessionAttributes);
   medicamentos.map((medicamento) => {
     var currentCategory = medicamento.medication;
@@ -54,89 +53,45 @@ async function parseMedicamentos(
   // Convertir el conjunto de nuevo a un array
   medicamentosCategorys = Array.from(medicamentosCategorys);
 
-  //verificar si el usuario especifico un tipo de recordatorio
-  console.log("reminder_type:", currentMedicamento);
+  return [
+    `Voy a configurar ${medicamentosCategorys.join(
+      ", "
+    )} para ${seniorName} , ¿Estas de acuerdo?`,
+  ];
+}
 
-  if (currentMedicamento === null || currentMedicamento === undefined) {
-    console.log("if:", "1");
-    sessionAttributes.currentMedicamento = medicamentosCategorys;
-    attributesManager.setSessionAttributes(sessionAttributes);
-    console.log(
-      "sessionAttributes.currentMedicamento",
-      sessionAttributes.currentMedicamento
-    );
-    return [
-      `${seniorName} tiene medicamentos de  ${medicamentosCategorys}, dime, cual de estas categorias deseas configurar`,
-    ];
-  } else {
+function splitRRules(rruleString) {
+  // Eliminar espacios en blanco al principio y al final de la cadena
+  rruleString = rruleString.trim();
 
-    if (currentMedicamento[0] === "medicamentos") {
-      console.log("if:", "3");
-      sessionAttributes.currentMedicamento = medicamentosCategorys;
-      attributesManager.setSessionAttributes(sessionAttributes);
-      console.log(
-        "sessionAttributes.currentMedicamento",
-        sessionAttributes.currentMedicamento
-      );
-      return [
-        `${seniorName} tiene medicamentos de  ${medicamentosCategorys}. Deseas configurarlos todos?`,
-      ];
-    } else {
-      //return [`${seniorName} tiene medicamentos de  ${medicamentosCategorys}, Deseas configurarlos todos?`];
-      return [
-        `Voy a configurar ${currentMedicamento.join(
-          ", "
-        )} para ${seniorName} , ¿Estas de acuerdo?`,
-      ];
-    }
+  // Dividir la cadena en partes usando el delimitador " RRULE:"
+  const rruleArray = rruleString.split(" RRULE:");
+
+  // Añadir el prefijo "RRULE:" a cada parte excepto la primera
+  for (let i = 1; i < rruleArray.length; i++) {
+      rruleArray[i] = "RRULE:" + rruleArray[i];
   }
+
+  return rruleArray;
 }
 
 async function createMedication(
   medication,
   reminderClient,
-  timeZoneId,
-  currentMedicamento
+  timeZoneId
 ) {
-  if (currentMedicamento && Array.isArray(currentMedicamento)) {
-    let categoryMatches = false;
-
-    for (let i = 0; i < currentMedicamento.length; i++) {
-      const type = currentMedicamento[i];
-      console.log("//////");
-      console.log("medication.category:", medication.category.toLowerCase());
-      console.log("type:", type.toLowerCase());
-      
-      const result = medication.category.toLowerCase().indexOf(type.toLowerCase()) !== -1;
-      console.log("result:", result);
-      
-      if (result) {
-          categoryMatches = true;
-          break; // Salir del bucle si se encuentra una coincidencia
-      }
-  }
-  
-
-    console.log("categoryMatches:", categoryMatches);
-
-    if (!categoryMatches) {
-      // console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentMedicamento`);
-      return null; // or return early if it doesn't match
-    } else {
-      const reminderText = medication.title;
-
-      //HOURS
-      const hoursString = medication.hours.replace(/\\"/g, '"');
-      const timeArray = JSON.parse(hoursString);
+      const reminderText = medication.medication;
+      const recurrencia = medication.recurrency;
+      const finalRecurrencia = splitRRules(recurrencia);
 
       //DATES
       const now = new Date();
       const startDateTimeNow = utcToZonedTime(now, timeZoneId);
-      const startDateTime = utcToZonedTime(medication.start_date, timeZoneId);
+      const startDateTime = utcToZonedTime(medication.date_start, timeZoneId);
       const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", {
         timeZone: timeZoneId,
       });
-      const endDateTime = utcToZonedTime(medication.end_date, timeZoneId);
+      const endDateTime = utcToZonedTime(medication.date_end, timeZoneId);
       const formattedStartDateTime = format(
         startDateTimeNow,
         "yyyy-MM-dd'T'HH:mm:ss",
@@ -148,265 +103,32 @@ async function createMedication(
         { timeZone: timeZoneId }
       );
       const recurrence = medication.recurrence;
-      const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
-
-      const cleanedRruleArray = rruleArray.map((rule) =>
-        rule.replace("RRULE:", "")
-      ); //.replace(/INTERVAL=\d+;?/g, '')
-      console.log("cleanedRruleArray:", cleanedRruleArray);
-
-      //Switch categorias
-      var reminderRequest = {};
-      var finalRrules = [];
-
-      if (
-        cleanedRruleArray.length === 0 ||
-        cleanedRruleArray[0].trim() === ""
-      ) {
-        console.log("cleanedArray EMPTY");
-        reminderRequest = {
-          requestTime: new Date().toISOString(), //
-          trigger: {
-            type: "SCHEDULED_ABSOLUTE",
-            scheduledTime: startDateTimeF,
-            timeZoneId: timeZoneId,
+      
+    
+      const reminderRequest = {
+        requestTime: new Date().toISOString(), //
+        trigger: {
+          type: "SCHEDULED_ABSOLUTE",
+          //scheduledTime: formattedStartDateTime,
+          timeZoneId: timeZoneId,
+          recurrence: {
+            startDateTime: formattedStartDateTime,
+            endDateTime: formattedEndDateTime,
+            recurrenceRules:finalRecurrencia ,
           },
-          alertInfo: {
-            spokenInfo: {
-              content: [{ locale: "es-ES", text: reminderText }],
-            },
+        },
+        alertInfo: {
+          spokenInfo: {
+            content: [{ locale: "es-ES", text: reminderText }],
           },
-          pushNotification: {
-            status: "ENABLED",
-          },
-        };
-      } else {
-        const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
-        console.log("rRuleObject:", rRuleObject);
-        console.log("timearray:", timeArray);
-
-        // if (rRuleObject && Object.keys(rRuleObject).length > 0) {
-        // rRuleObject no está vacío
-        console.log("rRuleObject no está vacío:", rRuleObject);
-        // Continuar con el procesamiento
-        switch (rRuleObject.FREQ) {
-          case "DAILY":
-            console.log("ISDAYLY:");
-            //si es diario: iterar sobre timearray y crear un rrule x cada hora
-            for (const timeElement of timeArray) {
-              const currentRule = rRuleObject;
-              const time = timeElement;
-              const timeSplit = time.split(":");
-              console.log("timearray split:", timeSplit);
-              const hour = timeSplit[0];
-              const minute = timeSplit[1];
-              const second = timeSplit[2];
-              currentRule.BYHOUR = hour;
-              currentRule.BYMINUTE = minute;
-              currentRule.BYSECOND = second;
-              currentRule.INTERVAL = 1;
-              // Eliminar las propiedades UNTIL y COUNT si existen
-              if (currentRule.UNTIL) {
-                delete currentRule.UNTIL;
-              }
-              if (currentRule.COUNT) {
-                delete currentRule.COUNT;
-              }
-              if (currentRule.BYSETPOS) {
-                delete currentRule.BYSETPOS;
-              }
-              finalRrules.push(objectToRRule(currentRule));
-            }
-
-            reminderRequest = {
-              requestTime: new Date().toISOString(), //
-              trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                //scheduledTime: formattedStartDateTime,
-                timeZoneId: timeZoneId,
-                recurrence: {
-                  //startDateTime: formattedStartDateTime,
-                  //endDateTime: formattedEndDateTime,
-                  recurrenceRules: finalRrules,
-                },
-              },
-              alertInfo: {
-                spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
-                },
-              },
-              pushNotification: {
-                status: "ENABLED",
-              },
-            };
-            break;
-          case "WEEKLY":
-            console.log("ISWEEKLY:", rRuleObject.BYDAY);
-            //iterar sobre BYDAY y crear un rrule x cada dia
-            for (const dayElement of rRuleObject.BYDAY) {
-              const currentRule = rRuleObject;
-              currentRule.BYDAY = dayElement;
-              if (timeArray.length > 0){
-                const time = timeArray[0];
-              const timeSplit = time.split(":");
-              const hour = timeSplit[0];
-              const minute = timeSplit[1];
-              // const second = timeSplit[2];
-              currentRule.BYHOUR = hour;
-              currentRule.BYMINUTE = minute;
-              currentRule.INTERVAL = 1;
-              }
-              
-              //currentRule.BYSECOND = second;
-              if (currentRule.UNTIL) {
-                delete currentRule.UNTIL;
-              }
-              if (currentRule.COUNT) {
-                delete currentRule.COUNT;
-              }
-              if (currentRule.BYSETPOS) {
-                delete currentRule.BYSETPOS;
-              }
-              finalRrules.push(objectToRRule(currentRule));
-            }
-            reminderRequest = {
-              requestTime: startDateTimeNow,
-              trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                //scheduledTime: formattedStartDateTime,
-                timeZoneId: timeZoneId,
-                recurrence: {
-                  //startDateTime: formattedStartDateTime,
-                  //endDateTime: formattedEndDateTime,
-                  recurrenceRules: finalRrules,
-                },
-              },
-              alertInfo: {
-                spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
-                },
-              },
-              pushNotification: {
-                status: "ENABLED",
-              },
-            };
-            break;
-          case "MONTHLY":
-            console.log("ISMONTHLY:");
-            const currentRuleMonthly = rRuleObject;
-            const timeMonthly = timeArray[0];
-            const timeSplitMonthly = timeMonthly.split(":");
-            const hourMonthly = timeSplitMonthly[0];
-            const minuteMonthly = timeSplitMonthly[1];
-            //const secondMonthly = timeSplitMonthly[2];
-            currentRuleMonthly.BYHOUR = hourMonthly;
-            currentRuleMonthly.BYMINUTE = minuteMonthly;
-            currentRuleMonthly.INTERVAL = 1;
-            //currentRuleMonthly.BYSECOND = secondMonthly;
-            if (currentRuleMonthly.UNTIL) {
-              delete currentRuleMonthly.UNTIL;
-            }
-            if (currentRuleMonthly.COUNT) {
-              delete currentRuleMonthly.COUNT;
-            }
-            if (currentRuleMonthly.BYSETPOS) {
-              delete currentRuleMonthly.BYSETPOS;
-            }
-            finalRrules.push(objectToRRule(currentRuleMonthly));
-            reminderRequest = {
-              requestTime: new Date().toISOString(),
-              trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                // scheduledTime: formattedStartDateTime,
-                timeZoneId: timeZoneId,
-                recurrence: {
-                  //startDateTime: formattedStartDateTime,
-                  //endDateTime: formattedEndDateTime,
-                  recurrenceRules: finalRrules,
-                },
-              },
-              alertInfo: {
-                spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
-                },
-              },
-              pushNotification: {
-                status: "ENABLED",
-              },
-            };
-            break;
-          case "YEARLY":
-            console.log("ISYEARLY:");
-            const currentRuleYearly = rRuleObject;
-            const timeYearly = timeArray[0];
-            const timeSplitYearly = timeYearly.split(":");
-            const hourYearly = timeSplitYearly[0];
-            const minuteYearly = timeSplitYearly[1];
-            //const secondYearly = timeSplitYearly[2];
-            currentRuleYearly.BYHOUR = hourYearly;
-            currentRuleYearly.BYMINUTE = minuteYearly;
-            //currentRuleYearly.BYSECOND = secondYearly;
-            currentRuleYearly.INTERVAL = 1;
-            if (currentRuleYearly.UNTIL) {
-              delete currentRuleYearly.UNTIL;
-            }
-            if (currentRuleYearly.COUNT) {
-              delete currentRuleYearly.COUNT;
-            }
-            if (currentRuleYearly.BYSETPOS) {
-              delete currentRuleYearly.BYSETPOS;
-            }
-            finalRrules.push(objectToRRule(currentRuleYearly));
-            reminderRequest = {
-              requestTime: new Date().toISOString(),
-              trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                //scheduledTime: formattedStartDateTime,
-                timeZoneId: timeZoneId,
-                recurrence: {
-                  //startDateTime: formattedStartDateTime,
-                  //endDateTime: formattedEndDateTime,
-                  recurrenceRules: finalRrules,
-                },
-              },
-              alertInfo: {
-                spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
-                },
-              },
-              pushNotification: {
-                status: "ENABLED",
-              },
-            };
-            break;
-          default:
-            console.log("ISDEFAULT:");
-            reminderRequest = {
-              requestTime: new Date().toISOString(),
-              trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                timeZoneId: timeZoneId,
-                //scheduledTime: formattedStartDateTime,
-                recurrence: {
-                  startDateTime: formattedStartDateTime,
-                  //endDateTime: formattedEndDateTime,
-                  recurrenceRules: cleanedRruleArray,
-                },
-              },
-              alertInfo: {
-                spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
-                },
-              },
-              pushNotification: {
-                status: "ENABLED",
-              },
-            };
-        }
-      }
+        },
+        pushNotification: {
+          status: "ENABLED",
+        },
+      };
 
       console.log(reminderRequest);
-      console.log(finalRrules);
+      console.log(finalRecurrencia);
 
       try {
         const reminderResponse = await reminderClient.createReminder(
@@ -422,10 +144,6 @@ async function createMedication(
           return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         }
       }
-    }
-  } else {
-    return `Lo siento, no he podido configurar el recordatorio . Las categorias no coinsiden.`;
-  }
 }
 
 async function processMedicamentos(handlerInput, seniorName) {

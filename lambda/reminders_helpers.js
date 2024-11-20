@@ -1,5 +1,7 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
+const { handleGetMedicamentosError, processMedicamentos, getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('../reminders_helpers');
+
 const axios = require("axios");
 //const { API_ENDPOINT, PATIENT_ID } = process.env;
 function isAccountLinked(handlerInput) {
@@ -55,10 +57,7 @@ async function parseReminders(
   attributesManager,
   seniorName
 ) {
-  const reminderClient =
-    serviceClientFactory.getReminderManagementServiceClient();
-  const timeZoneId = "America/Argentina/Buenos_Aires";
-  var currentReminderType = "";
+  var currentReminderType = [];
   var remindersCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
   currentReminderType = sessionAttributes.currentReminderType;
@@ -77,10 +76,10 @@ async function parseReminders(
   //verificar si el usuario especifico un tipo de recordatorio
   console.log("reminder_type:", currentReminderType);
 
-  if (currentReminderType === null || currentReminderType === undefined) {
+  if (Array.isArray(currentReminderType) && currentReminderType.length === 0) {
     console.log("if:", "1");
-    sessionAttributes.currentReminderType = remindersCategorys;
-    attributesManager.setSessionAttributes(sessionAttributes);
+    //sessionAttributes.currentReminderType = remindersCategorys;
+    //attributesManager.setSessionAttributes(sessionAttributes);
     console.log(
       "sessionAttributes.currentReminderType",
       sessionAttributes.currentReminderType
@@ -106,16 +105,12 @@ async function parseReminders(
         `${seniorName} tiene recordatorios de  ${remindersCategorys}. Deseas configurarlos todos?`,
       ];
     } else {
-      //return [`${seniorName} tiene recordatorios de  ${remindersCategorys}, Deseas configurarlos todos?`];
       return [
         `Voy a configurar ${currentReminderType.join(
           ", "
         )} para ${seniorName} , ¿Estas de acuerdo?`,
       ];
-      /*const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId));
-  
-      const speechTexts = await Promise.all(reminderPromises);
-      return speechTexts;*/
+
     }
   }
 }
@@ -526,11 +521,11 @@ async function createReminder(
   }
 }
 
-async function processReminders(handlerInput, seniorName) {
+async function processRequest(handlerInput, seniorName) {
   const { serviceClientFactory } = handlerInput;
-  const accessToken =
-    handlerInput.requestEnvelope.context.System.user.accessToken;
+  const accessToken =  handlerInput.requestEnvelope.context.System.user.accessToken;
   const attributesManager = handlerInput.attributesManager;
+  const currentService = attributesManager.currentService ;
   var patients = attributesManager.getSessionAttributes().patients;
   var seniorId = "";
   console.log("patients:", patients);
@@ -543,17 +538,32 @@ async function processReminders(handlerInput, seniorName) {
     seniorId = senior.id;
     console.log("seniorId:", seniorId);
 
-    const userReminders = await getUserReminders(accessToken, seniorId);
+    if(currentService == "recordatorios"){
+      const userReminders = await getUserReminders(accessToken, seniorId);
 
-    if (userReminders.length > 0) {
-      return await handleExistingReminders(
-        userReminders,
-        serviceClientFactory,
-        attributesManager,
-        seniorName
-      );
-    } else {
-      return handleNoReminders();
+      if (userReminders.length > 0) {
+        return await handleExistingReminders(
+          userReminders,
+          serviceClientFactory,
+          attributesManager,
+          seniorName
+        );
+      } else {
+        return handleNoReminders();
+      }
+    }else if(currentService =="medicamentos"){
+      const userMedicamentos = await getMedicamentos(accessToken, seniorId);
+
+      if (userMedicamentos.length > 0) {
+        return await handleExistingMedicamentos(
+          userMedicamentos,
+          serviceClientFactory,
+          attributesManager,
+          seniorName
+        );
+      } else {
+        return handleNoMedicamentos();
+      }
     }
   } else {
     return handleNoSenior();
@@ -592,6 +602,6 @@ module.exports = {
   getUserReminders,
   handleGetRemindersError,
   createReminder,
-  processReminders,
+  processRequest,
   isAccountLinked,
 };

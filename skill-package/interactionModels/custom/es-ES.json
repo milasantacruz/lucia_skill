@@ -52,27 +52,6 @@
         {
           "slots": [
             {
-              "name": "medicamentos",
-              "type": "medicamentos"
-            },
-            {
-              "name": "seniorName",
-              "type": "AMAZON.FirstName"
-            }
-          ],
-          "name": "RecordarMedicamentosIntent",
-          "samples": [
-            "recordar {medicamentos} para {seniorName}",
-            "agregar {medicamentos} para {seniorName}",
-            "configurar {medicamentos} para {seniorName}",
-            "agregar {medicamentos}",
-            "recordar {medicamentos}",
-            "configurar {medicamentos}"
-          ]
-        },
-        {
-          "slots": [
-            {
               "name": "seniorName",
               "type": "AMAZON.FirstName"
             },
