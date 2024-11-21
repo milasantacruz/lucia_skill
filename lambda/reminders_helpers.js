@@ -153,6 +153,7 @@ function parseRRuleToObject(rruleString) {
 
         }else{
           rruleObject[key] = value;
+          console.log("NOTBYDAY:", value);
         }
       }
     } else {
