@@ -147,13 +147,13 @@ function parseRRuleToObject(rruleString) {
         rruleObject[key] = Number(value);
       } else {
         // De lo contrario, mantenerlo como cadena
-        if(rruleObject[key] === 'BYDAY'){
+        if(value === 'BYDAY'){
           console.log("iSBYDAY:", value);
           rruleObject[key] = [value];
 
         }else{
           rruleObject[key] = value;
-          console.log("NOTBYDAY:", rruleObject[key]);
+          console.log("NOTBYDAY:",value);
         }
       }
     } else {
