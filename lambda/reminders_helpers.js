@@ -147,7 +147,13 @@ function parseRRuleToObject(rruleString) {
         rruleObject[key] = Number(value);
       } else {
         // De lo contrario, mantenerlo como cadena
-        rruleObject[key] = value;
+        if(rruleObject[key] == 'BYDAY'){
+          console.log("iSBYDAY:", value);
+          rruleObject[key] = [value];
+
+        }else{
+          rruleObject[key] = value;
+        }
       }
     } else {
       console.warn(`El valor para la clave "${key}" es undefined.`);
