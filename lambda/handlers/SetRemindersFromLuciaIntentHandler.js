@@ -78,19 +78,20 @@ const SetRemindersFromLuciaIntentHandler = {
     }
     
     function isNameSimilar(nombresArray, nombre) {
-        console.l("isNameSimilar:::", nombre)
+        console.log("isNameSimilar:::", nombre)
         const normalizedNombre = normalizeString(nombre);
     
         for (const nombreArray of nombresArray) {
             const normalizedNombreArray = normalizeString(nombreArray);
             const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
             if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+              sessionAttributes.currentSeniorName = nombreArray;
+              handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
                 return true;
             }
         }
         return false;
     }
-
    
     
    // Set the updated attributes back
@@ -103,12 +104,12 @@ const SetRemindersFromLuciaIntentHandler = {
     var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
     console.log("nombres:::");
    console.log(nombres);
+     
+    var shouldEndSession = false;
+    if(currentSeniorName){
      let coinside = isNameSimilar(nombres, currentSeniorName);
       console.log("coinside:::");
    console.log(coinside);
-    var shouldEndSession = false;
-    if(currentSeniorName){
-     
         if (coinside) {
           try {
             console.log('inside try');

@@ -516,8 +516,8 @@ async function createReminder(
         return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
       } catch (error) {
         console.error("Error creating reminder:", error);
-        if (error.name === "ServiceException") {
-          return `Lo siento, tuve problemas al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
+        if (error.response.code === "INVALID_INPUT_ERROR" || error.response.code === "TRIGGER_SCHEDULED_TIME_IN_PAST") {
+          return `El recordatorio para  "${reminderText}". se omitio debido a que su fecha figura como finalizado.`;
         } else {
           return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         }
