@@ -78,6 +78,7 @@ const SetRemindersFromLuciaIntentHandler = {
     }
     
     function isNameSimilar(nombresArray, nombre) {
+        console.l("isNameSimilar:::", nombre)
         const normalizedNombre = normalizeString(nombre);
     
         for (const nombreArray of nombresArray) {
