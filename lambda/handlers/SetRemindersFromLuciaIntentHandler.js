@@ -85,6 +85,8 @@ const SetRemindersFromLuciaIntentHandler = {
             const normalizedNombreArray = normalizeString(nombreArray);
             const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
             if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+              sessionAttributes.currentSeniorName = nombreArray;
+              handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
                 return true;
             }
         }
