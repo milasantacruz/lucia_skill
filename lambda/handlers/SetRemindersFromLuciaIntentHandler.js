@@ -115,7 +115,7 @@ const SetRemindersFromLuciaIntentHandler = {
         if (coinside) {
           try {
             console.log('inside try');
-            speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
+            speechText = await processRequest(handlerInput,sessionAttributes.currentSeniorName.toLowerCase());
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }
