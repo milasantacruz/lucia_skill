@@ -79,16 +79,7 @@ const SetRemindersFromLuciaIntentHandler = {
     
     function isNameSimilar(nombresArray, nombre) {
         console.l("isNameSimilar:::", nombre)
-        const normalizedNombre = normalizeString(nombre);
-    
-        for (const nombreArray of nombresArray) {
-            const normalizedNombreArray = normalizeString(nombreArray);
-            const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
-            if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
-                return true;
-            }
-        }
-        return false;
+        return true
     }
 
    
