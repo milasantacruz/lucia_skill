@@ -103,7 +103,7 @@ const SetRemindersFromLuciaIntentHandler = {
     var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
     console.log("nombres:::");
    console.log(nombres);
-     let coinside = isNameSimilar(nombres, curresntSeniorName);
+     let coinside = isNameSimilar(nombres, currentSeniorName);
       console.log("coinside:::");
    console.log(coinside);
     var shouldEndSession = false;
