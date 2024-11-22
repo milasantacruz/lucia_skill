@@ -101,10 +101,15 @@ const SetRemindersFromLuciaIntentHandler = {
     var adultos = sessionAttributes.patients;
     var speechText = '';
     var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
+    console.log("nombres:::");
+   console.log(nombres);
+     let coinside = isNameSimilar(nombres, currentSeniorName);
+      console.log("coinside:::");
+   console.log(coinside);
     var shouldEndSession = false;
     if(currentSeniorName){
      
-        if (isNameSimilar(nombres, currentSeniorName)) {
+        if (coinside) {
           try {
             console.log('inside try');
             speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
