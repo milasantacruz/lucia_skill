@@ -78,20 +78,22 @@ const SetRemindersFromLuciaIntentHandler = {
     }
     
     function isNameSimilar(nombresArray, nombre) {
-        console.log("isNameSimilar:::", nombre)
-        const normalizedNombre = normalizeString(nombre);
-    
-        for (const nombreArray of nombresArray) {
-            const normalizedNombreArray = normalizeString(nombreArray);
-            const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
-            if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
-              sessionAttributes.currentSeniorName = nombreArray;
-              handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
-                return true;
-            }
-        }
-        return false;
-    }
+      console.log("isNameSimilar:::", nombre)
+      const normalizedNombre = normalizeString(nombre);
+  
+      for (const nombreArray of nombresArray) {
+          const normalizedNombreArray = normalizeString(nombreArray);
+          const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
+          if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+          console.log("nombreArray:::");
+          console.log(nombreArray);
+            sessionAttributes.currentSeniorName = nombreArray;
+            handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+              return true;
+          }
+      }
+      return false;
+  }
    
     
    // Set the updated attributes back
@@ -113,7 +115,7 @@ const SetRemindersFromLuciaIntentHandler = {
         if (coinside) {
           try {
             console.log('inside try');
-            speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
+            speechText = await processRequest(handlerInput,sessionAttributes.currentSeniorName.toLowerCase());
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }
