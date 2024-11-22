@@ -4,7 +4,7 @@
  * session persistence, api calls, and more.
  * */
 const Alexa = require('ask-sdk-core');
-const { getUserData } = require('./linkAccount_helpers');
+const { getUserData,getReminders } = require('./linkAccount_helpers');
 const RequestInterceptor = require('./interceptors/RequestInterceptor');
 const ResponseInterceptor = require('./interceptors/ResponseInterceptor');
 const CheckAccountLinkedInterceptor = require('./interceptors/CheckAccountLinkedInterceptor');

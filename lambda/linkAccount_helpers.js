@@ -2,6 +2,7 @@ const axios = require('axios');
 
 
 async function getUserData(accessToken, handlerInput) {
+
   console.log('getUserData triggered');
 
   const config = {
@@ -29,9 +30,31 @@ async function getUserData(accessToken, handlerInput) {
   }
 }
 
+async function getReminders(handlerInput) {
+  console.log('getReminders init::');
+  const serviceClientFactory = handlerInput.serviceClientFactory;
+  const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
 
-    function setProfileAttributes(handlerInput, userData){
+
+
+  try {
+    console.log('getReminders INSIDE try::');
+    const reminderResponse = await reminderClient.getReminders();
+    console.log('getReminders triggered::', reminderResponse);
+  } catch (error) {
+    throw error;
+  }
+}
+
+
+   async function setProfileAttributes(handlerInput, userData){
     const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+
+    try{
+      await getReminders(handlerInput);
+    }catch(e){
+      console.log("Error getting reminders");
+    }
     
     sessionAttributes.userProfile = {
         id : userData[0].id,
@@ -83,4 +106,4 @@ async function getUserData(accessToken, handlerInput) {
     }
   }
 
-  module.exports = { getUserData, getAdultosMayores  };
+  module.exports = { getUserData, getAdultosMayores,getReminders };
