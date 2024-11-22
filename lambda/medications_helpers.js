@@ -164,7 +164,7 @@ async function createMedication(
       } catch (error) {
         console.error("Error creating medication:", error.response.code);
         if (error.response.code === "INVALID_INPUT_ERROR" || error.response.code === "TRIGGER_SCHEDULED_TIME_IN_PAST") {
-          return `El recordatorio para  "${reminderText}". se omitio debido a que su fecha figura como finalizado.`;
+          return `El recordatorio para  "${reminderText}" se omitió  debido a que su fecha figura como finalizado.`;
         } else if (error.name === "ServiceException"){
             
         }

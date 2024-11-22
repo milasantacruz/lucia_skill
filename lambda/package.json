@@ -25,7 +25,7 @@
     "jsonwebtoken": "^9.0.2",
     "lucia": "file:",
     "request-promise": "^4.2.6",
-    "uuidv4": "^6.2.13",
-    "string-similarity": "^4.0.4"
+    "string-similarity": "^4.0.4",
+    "uuidv4": "^6.2.13"
   }
 }
