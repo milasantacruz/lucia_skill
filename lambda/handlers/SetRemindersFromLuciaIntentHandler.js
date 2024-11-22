@@ -100,10 +100,10 @@ const SetRemindersFromLuciaIntentHandler = {
     const currentSeniorName = sessionAttributes.currentSeniorName || null;
     var adultos = sessionAttributes.patients;
     var speechText = '';
-    let coinside = isNameSimilar(nombres, currentSeniorName);
     console.log("coinside:::");
    console.log(sessionAttributes.currentService);
     var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
+     let coinside = isNameSimilar(nombres, currentSeniorName);
     var shouldEndSession = false;
     if(currentSeniorName){
      
