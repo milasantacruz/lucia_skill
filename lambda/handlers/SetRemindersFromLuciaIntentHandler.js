@@ -103,7 +103,7 @@ const SetRemindersFromLuciaIntentHandler = {
     var shouldEndSession = false;
     if(currentSeniorName){
      
-        if (nombres.includes(currentSeniorName.toLowerCase())) {
+        if (isNameSimilar(nombres, currentSeniorName)) {
           try {
             console.log('inside try');
             speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
