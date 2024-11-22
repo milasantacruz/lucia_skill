@@ -1,5 +1,5 @@
 const Alexa = require('ask-sdk-core');
-
+const stringSimilarity = require('string-similarity');
 const { handleGetRemindersError, processRequest, isAccountLinked } = require('../reminders_helpers');
 
 
@@ -71,6 +71,25 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("sessionAttributes.currentReminderType");
         console.log(sessionAttributes.currentReminderType);
       }
+      
+      
+    function normalizeString(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+    
+    function isNameSimilar(nombresArray, nombre) {
+        console.l("isNameSimilar:::", nombre)
+        const normalizedNombre = normalizeString(nombre);
+    
+        for (const nombreArray of nombresArray) {
+            const normalizedNombreArray = normalizeString(nombreArray);
+            const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
+            if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+                return true;
+            }
+        }
+        return false;
+    }
 
    
     
@@ -85,7 +104,7 @@ const SetRemindersFromLuciaIntentHandler = {
     var shouldEndSession = false;
     if(currentSeniorName){
      
-        if (nombres.includes(currentSeniorName.toLowerCase())) {
+        if (isNameSimilar(nombres, currentSeniorName)) {
           try {
             console.log('inside try');
             speechText = await processRequest(handlerInput,currentSeniorName.toLowerCase());
