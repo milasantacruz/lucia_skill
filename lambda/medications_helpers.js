@@ -162,10 +162,13 @@ async function createMedication(
         console.log("reminderResponse:", reminderResponse);
         return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
       } catch (error) {
-        console.error("Error creating medication:", error);
-        if (error.name === "ServiceException") {
-          return `Lo siento, tuve problemas al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
-        } else {
+        console.error("Error creating medication:", error.response.code);
+        if (error.response.code === "INVALID_INPUT_ERROR") {
+          return `El recordatorio para  "${reminderText}". se omitio debido a que su fecha figura como finalizado.`;
+        } else if (error.name === "ServiceException"){
+            
+        }
+        else {
           return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         }
       }
