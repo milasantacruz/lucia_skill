@@ -78,7 +78,7 @@ const SetRemindersFromLuciaIntentHandler = {
     }
     
     function isNameSimilar(nombresArray, nombre) {
-        console.l("isNameSimilar:::", nombre)
+        console.log("isNameSimilar:::", nombre)
         return true
     }
 
