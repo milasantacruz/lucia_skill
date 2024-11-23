@@ -33,17 +33,37 @@ async function getUserData(accessToken, handlerInput) {
   }
 }
 
+function extractTextsFromReminders(reminderResponse) {
+  if (!reminderResponse || !reminderResponse.alerts) {
+      return [];
+  }
+
+  return reminderResponse.alerts.map(alert => {
+      if (alert.alertInfo && alert.alertInfo.spokenInfo && alert.alertInfo.spokenInfo.content) {
+          const content = alert.alertInfo.spokenInfo.content;
+          if (Array.isArray(content) && content.length > 0) {
+              return content[0].text;
+          }
+      }
+      return null;
+  }).filter(text => text !== null); // Filtrar valores nulos
+}
+
 async function getReminders(handlerInput) {
   console.log('getReminders init::');
   const serviceClientFactory = handlerInput.serviceClientFactory;
   const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
+  const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
 
 
 
   try {
     console.log('getReminders INSIDE try::');
     const reminderResponse = await reminderClient.getReminders();
-    console.log('getReminders triggered::', reminderResponse);
+    const currentTitles = extractTextsFromReminders(reminderResponse);
+    sessionAttributes.currentTitles = currentTitles;
+    handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+    console.log('getReminders triggered::', sessionAttributes.currentTitles);
   } catch (error) {
     throw error;
   }
