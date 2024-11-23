@@ -39,7 +39,7 @@ const SetRemindersFromLuciaIntentHandler = {
    
    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
 
-    if(seniorName!==null && seniorName!==undefined){
+      if(seniorName!==null && seniorName!==undefined){
         // Save the senior name in session attributes
         console.log("senior name not null;");
         console.log(seniorName);
@@ -121,12 +121,18 @@ const SetRemindersFromLuciaIntentHandler = {
           }
       } else {
 
-        if(currentSeniorName === "abuelos" || currentSeniorName === "abuela" || currentSeniorName === "abuelo"){
+        const validSeniorNames = [
+          "abuelos", "abuela", "abuelo", "mayores", "adulto", "adultos",
+          "mis adultos mayores", "mis abuelos", "mis abuelas", "mis mayores",
+          "mis adultos", "mis adulto", "mis adultas", "mis abuelas", "mis abuelos"
+      ];
+      
+      if (validSeniorNames.includes(currentSeniorName)) {
           const lastNombre = nombres.pop();
-          speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
-        }else{
-          speechText =`Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`;
-        }
+          speechText = "Deseas configurar los recordatorios para " + nombres.join(', ') + " Ó " + lastNombre + ".";
+      } else {
+          speechText = `Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`;
+      }
         
       
       }
