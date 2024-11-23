@@ -25,6 +25,7 @@
     "jsonwebtoken": "^9.0.2",
     "request-promise": "^4.2.6",
     "string-similarity": "^4.0.4",
-    "uuidv4": "^6.2.13"
+    "uuidv4": "^6.2.13",
+    "ssml-builder": "^0.4.3"
   }
 }
