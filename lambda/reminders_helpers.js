@@ -1,6 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const { SsmlBuilder } = require('ssml-builder');
+const { Speech } = require('ssml-builder');
 const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
@@ -193,7 +193,7 @@ function normalizeString(str) {
 }
 
 function buildSsml(senior, reminderText) {
-    const builder = new SsmlBuilder();
+    const builder = new Speech();
     const normalizedSenior = normalizeString(senior);
     const normalizedReminderText = normalizeString(reminderText);
 
@@ -568,7 +568,7 @@ async function processRequest(handlerInput, seniorName) {
     seniorId = senior.id;
     console.log("seniorId:", seniorId);
 
-    if(currentService == "recordatorios"){
+    if(currentService === "recordatorios"){
       console.log("currentService:", currentService);
       const userReminders = await getUserReminders(accessToken, seniorId);
 
@@ -582,7 +582,7 @@ async function processRequest(handlerInput, seniorName) {
       } else {
         return handleNoReminders();
       }
-    }else if(currentService =="medicamentos"){
+    }else if(currentService ==="medicamentos"){
       console.log("currentService:", currentService);
       const userMedicamentos = await getMedicamentos(accessToken, seniorId);
 
