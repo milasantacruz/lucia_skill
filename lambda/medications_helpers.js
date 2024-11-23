@@ -1,6 +1,7 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
 const axios = require("axios");
+var Speech = require('ssml-builder');
 
 function isAccountLinked(handlerInput) {
   const accessToken =
@@ -80,7 +81,24 @@ function splitRRules(rruleString) {
   return rruleArray;
 }
 
+function normalizeString(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function buildSsml(senior, reminderText) {
+  const builder = new Speech();
+  const normalizedSenior = normalizeString(senior);
+  const normalizedReminderText = normalizeString(reminderText);
+
+  builder
+      .say(`${normalizedSenior} tiene un recordatorio de medicamentos:`)
+      .sayAs({ word: normalizedReminderText, interpret: 'spell-out' });
+
+  return builder.ssml();
+}
+
 async function createMedication(
+  senior,
   medication,
   reminderClient,
   timeZoneId
@@ -88,6 +106,7 @@ async function createMedication(
       const reminderText = medication.medication;
       const recurrencia = medication.recurrency;
       const finalRecurrencia = splitRRules(recurrencia);
+      const ssml = buildSsml(senior, reminderText);
 
       //DATES
       const now = new Date();
@@ -121,7 +140,11 @@ async function createMedication(
           },
           alertInfo: {
             spokenInfo: {
-              content: [{ locale: "es-ES", text: reminderText }],
+              content: [{ 
+                locale: "es-ES", 
+                text: `${reminderText} -${senior}-`,
+                 ssml:ssml
+              }],
             },
           },
           pushNotification: {
@@ -143,7 +166,11 @@ async function createMedication(
           },
           alertInfo: {
             spokenInfo: {
-              content: [{ locale: "es-ES", text: reminderText }],
+              content: [{ 
+                locale: "es-ES", 
+                text: `${reminderText} -${senior}-`,
+                ssml:ssml
+              }],
             },
           },
           pushNotification: {

@@ -53,7 +53,7 @@ const ConfirmIntentHandler = {
             const timeZoneId = 'America/Argentina/Buenos_Aires';
 
             try {
-                const medicamentosPromises = medicamentos.map(medicamento => createMedication(medicamento, reminderClient, timeZoneId,currentMedicamento));
+                const medicamentosPromises = medicamentos.map(medicamento => createMedication(seniorName, medicamento, reminderClient, timeZoneId,currentMedicamento));
                 const speechTextsArray = await Promise.all(medicamentosPromises);
                 const speechTexts = speechTextsArray.join(' ');
                 
