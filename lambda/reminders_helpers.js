@@ -1,5 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
+const { SsmlBuilder } = require('ssml-builder');
 const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
@@ -187,6 +188,22 @@ function objectToRRule(rruleObject) {
   return parts.join(";");
 }
 
+function normalizeString(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function buildSsml(senior, reminderText) {
+    const builder = new SsmlBuilder();
+    const normalizedSenior = normalizeString(senior);
+    const normalizedReminderText = normalizeString(reminderText);
+
+    builder
+        .say(`${normalizedSenior} tiene un recordatorio con el título`)
+        .sayAs({ word: reminderText, interpret: 'spell-out' });
+
+    return builder.ssml();
+}
+
 async function createReminder(
   senior,
   reminder,
@@ -220,6 +237,7 @@ async function createReminder(
       return null; // or return early if it doesn't match
     } else {
       const reminderText = reminder.title;
+      const ssml = buildSsml(senior, reminderText);
 
       //HOURS
       const hoursString = reminder.hours.replace(/\\"/g, '"');
@@ -272,7 +290,7 @@ async function createReminder(
               content: [{ 
                 locale: "es-ES", 
                  text: `${reminderText} -${senior}-`,
-                 ssml: `<speak>${senior} tiene un recordatorio con el título ${reminderText}</speak>`
+                 ssml:ssml
               }],
             },
           },
