@@ -23,6 +23,9 @@ async function getUserData(accessToken, handlerInput) {
     // Get the user ID from the profile and set patients
     //const userId = response.data[0].id;
     await setPatients(handlerInput, accessToken);
+     // Llamar a getReminders
+    await getReminders(handlerInput);
+    
     
     return response.data;
   } catch (error) {
