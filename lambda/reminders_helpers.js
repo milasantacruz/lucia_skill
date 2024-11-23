@@ -310,6 +310,10 @@ async function createReminder(
       var reminderRequest = {};
       var finalRrules = [];
 
+     if(existe){
+      return `Ya existe un recordatorio para ${senior} con el titulo ${reminderText}`;
+
+     }else{
       if (
         cleanedRruleArray.length === 0 ||
         cleanedRruleArray[0].trim() === ""
@@ -593,7 +597,7 @@ async function createReminder(
           reminderRequest
         );
         console.log("reminderResponse:", reminderResponse);
-        return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
+        return `He configurado un recordatorio recurrente para ti con el título: ${reminderText}.`;
       } catch (error) {
         console.error("Error creating reminder:", error);
         if (error.response.code === "INVALID_INPUT_ERROR" || error.response.code === "TRIGGER_SCHEDULED_TIME_IN_PAST") {
@@ -602,6 +606,7 @@ async function createReminder(
           return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
         }
       }
+     }
     }
   } else {
     return `Lo siento, no he podido configurar el recordatorio . Las categorias no coinsiden.`;
