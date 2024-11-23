@@ -1,5 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
+const stringSimilarity = require('string-similarity');
 var Speech = require('ssml-builder');
 const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
@@ -189,7 +190,41 @@ function objectToRRule(rruleObject) {
 }
 
 function normalizeString(str) {
-    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function isSimilar(nombresArray, nombre) {
+    console.log("Existe?:::", nombre)
+    const normalizedNombre = normalizeString(nombre);
+
+    for (const nombreArray of nombresArray) {
+        const normalizedNombreArray = normalizeString(nombreArray);
+        const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
+        if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+        console.log("SiExiste:::");
+        console.log(nombreArray);
+            return true;
+        }
+    }
+    return false;
+}
+  
+  function isNameSimilar(nombresArray, nombre,handlerInput, sessionAttributes) {
+    console.log("isNameSimilar:::", nombre)
+    const normalizedNombre = normalizeString(nombre);
+
+    for (const nombreArray of nombresArray) {
+        const normalizedNombreArray = normalizeString(nombreArray);
+        const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
+        if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+        console.log("nombreArray:::");
+        console.log(nombreArray);
+          sessionAttributes.currentSeniorName = nombreArray;
+          handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+            return true;
+        }
+    }
+    return false;
 }
 
 function buildSsml(senior, reminderText) {
@@ -205,6 +240,7 @@ function buildSsml(senior, reminderText) {
 }
 
 async function createReminder(
+  sessionAttributes,
   senior,
   reminder,
   reminderClient,
@@ -213,6 +249,8 @@ async function createReminder(
 ) {
   if (currentReminderType && Array.isArray(currentReminderType)) {
     let categoryMatches = false;
+    let existe = false;
+    let currentTitles = sessionAttributes.currentTitles;
 
     for (let i = 0; i < currentReminderType.length; i++) {
       const type = currentReminderType[i];
@@ -229,15 +267,14 @@ async function createReminder(
       }
   }
   
-
-    console.log("categoryMatches:", categoryMatches);
-
     if (!categoryMatches) {
       // console.log(`Skipping reminder "${reminder.title}" as it doesn't match currentReminderType`);
       return null; // or return early if it doesn't match
     } else {
       const reminderText = reminder.title;
       const ssml = buildSsml(senior, reminderText);
+      existe = isSimilar(currentTitles, `${reminderText} -${senior}-`)
+      console.log("existe?:", existe);
 
       //HOURS
       const hoursString = reminder.hours.replace(/\\"/g, '"');
@@ -660,4 +697,6 @@ module.exports = {
   createReminder,
   processRequest,
   isAccountLinked,
+  normalizeString,
+  isNameSimilar
 };
