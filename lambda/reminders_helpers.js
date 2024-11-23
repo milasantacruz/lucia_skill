@@ -271,7 +271,7 @@ async function createReminder(
             spokenInfo: {
               content: [{ 
                 locale: "es-ES", 
-                text: `(${senior}`+")"+ reminderText
+                text:  reminderText
               }],
             },
           },
