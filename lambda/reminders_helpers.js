@@ -1,6 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const { Speech } = require('ssml-builder');
+var Speech = require('ssml-builder');
 const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
