@@ -188,6 +188,7 @@ function objectToRRule(rruleObject) {
 }
 
 async function createReminder(
+  senior,
   reminder,
   reminderClient,
   timeZoneId,
@@ -268,7 +269,10 @@ async function createReminder(
           },
           alertInfo: {
             spokenInfo: {
-              content: [{ locale: "es-ES", text: reminderText }],
+              content: [{ 
+                locale: "es-ES", 
+                text: `(${senior}`+")"+ reminderText
+              }],
             },
           },
           pushNotification: {

@@ -28,7 +28,7 @@ const ConfirmIntentHandler = {
             const timeZoneId = 'America/Argentina/Buenos_Aires';
 
             try {
-                const reminderPromises = reminders.map(reminder => createReminder(reminder, reminderClient, timeZoneId,currentReminderType));
+                const reminderPromises = reminders.map(reminder => createReminder(seniorName , reminder, reminderClient, timeZoneId,currentReminderType));
                 const speechTextsArray = await Promise.all(reminderPromises);
                 const speechTexts = speechTextsArray.join(' ');
                 
