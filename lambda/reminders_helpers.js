@@ -1,5 +1,6 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
+var Speech = require('ssml-builder');
 const { getMedicamentos, handleExistingMedicamentos, handleNoMedicamentos } = require('./medications_helpers');
 
 const axios = require("axios");
@@ -187,6 +188,22 @@ function objectToRRule(rruleObject) {
   return parts.join(";");
 }
 
+function normalizeString(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function buildSsml(senior, reminderText) {
+    const builder = new Speech();
+    const normalizedSenior = normalizeString(senior);
+    const normalizedReminderText = normalizeString(reminderText);
+
+    builder
+        .say(`${normalizedSenior} tiene un recordatorio con el título`)
+        .sayAs({ word: reminderText, interpret: 'spell-out' });
+
+    return builder.ssml();
+}
+
 async function createReminder(
   senior,
   reminder,
@@ -220,6 +237,7 @@ async function createReminder(
       return null; // or return early if it doesn't match
     } else {
       const reminderText = reminder.title;
+      const ssml = buildSsml(senior, reminderText);
 
       //HOURS
       const hoursString = reminder.hours.replace(/\\"/g, '"');
@@ -271,7 +289,8 @@ async function createReminder(
             spokenInfo: {
               content: [{ 
                 locale: "es-ES", 
-                text:  reminderText
+                 text: `${reminderText} -${senior}-`,
+                 ssml:ssml
               }],
             },
           },
@@ -331,7 +350,11 @@ async function createReminder(
               },
               alertInfo: {
                 spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
+                  content: [{ 
+                    locale: "es-ES", 
+                    text: `${reminderText} -${senior}-`,
+                    ssml:ssml
+                  }],
                 },
               },
               pushNotification: {
@@ -382,7 +405,11 @@ async function createReminder(
               },
               alertInfo: {
                 spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
+                  content: [{ 
+                    locale: "es-ES", 
+                    text: `${reminderText} -${senior}-`,
+                    ssml:ssml
+                  }],
                 },
               },
               pushNotification: {
@@ -426,7 +453,11 @@ async function createReminder(
               },
               alertInfo: {
                 spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
+                  content: [{ 
+                    locale: "es-ES", 
+                    text: `${reminderText} -${senior}-`,
+                    ssml:ssml
+                  }],
                 },
               },
               pushNotification: {
@@ -470,7 +501,11 @@ async function createReminder(
               },
               alertInfo: {
                 spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
+                  content: [{ 
+                    locale: "es-ES", 
+                    text: `${reminderText} -${senior}-`,
+                    ssml:ssml
+                  }],
                 },
               },
               pushNotification: {
@@ -494,7 +529,11 @@ async function createReminder(
               },
               alertInfo: {
                 spokenInfo: {
-                  content: [{ locale: "es-ES", text: reminderText }],
+                  content: [{ 
+                    locale: "es-ES", 
+                    text: `${reminderText} -${senior}-`,
+                    ssml:ssml
+                  }],
                 },
               },
               pushNotification: {
@@ -549,7 +588,7 @@ async function processRequest(handlerInput, seniorName) {
     seniorId = senior.id;
     console.log("seniorId:", seniorId);
 
-    if(currentService == "recordatorios"){
+    if(currentService === "recordatorios"){
       console.log("currentService:", currentService);
       const userReminders = await getUserReminders(accessToken, seniorId);
 
@@ -563,7 +602,7 @@ async function processRequest(handlerInput, seniorName) {
       } else {
         return handleNoReminders();
       }
-    }else if(currentService =="medicamentos"){
+    }else if(currentService ==="medicamentos"){
       console.log("currentService:", currentService);
       const userMedicamentos = await getMedicamentos(accessToken, seniorId);
 
