@@ -63,7 +63,7 @@ async function getReminders(handlerInput) {
     const currentTitles = extractTextsFromReminders(reminderResponse);
     sessionAttributes.currentTitles = currentTitles;
     handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
-    console.log('getReminders triggered::', sessionAttributes.currentTitles);
+    console.log('getReminders triggered::', reminderResponse);
   } catch (error) {
     throw error;
   }
