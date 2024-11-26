@@ -119,6 +119,9 @@
     "permissions": [
       {
         "name": "alexa::alerts:reminders:skill:readwrite"
+      },
+      {
+        "name": "alexa::messaging:send"
       }
     ],
     "privacyAndCompliance": {
@@ -161,9 +164,9 @@
             "Lucia te cuida"
           ],
           "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=db8c21581d1dc7822cafe7df22865a8f00c37edd6fe8b4122e069851c59b4ece",
+          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012908Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=d6ab25484e83b83fbbb75c26b34ccbfe14f78caca2616149430eec74b88b2ea2",
           "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=e079a2c6ba7c05b5207aa0aac511f45f9bd02e41c4f027367dbc59becdfc2a14",
+          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012908Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=3ae8c7759d9fbe0a2a34dc98448deca37dba389b9a48b3e96d2c25b541d53631",
           "summary": "Asistente para adultos mayores"
         },
         "es-US": {
@@ -173,9 +176,9 @@
             "Lucia te cuida"
           ],
           "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=db8c21581d1dc7822cafe7df22865a8f00c37edd6fe8b4122e069851c59b4ece",
+          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012909Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=31b2484cf524da5027168fe7251eb9667271604dd33bf6d09b87e8e1a372c0ee",
           "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=e079a2c6ba7c05b5207aa0aac511f45f9bd02e41c4f027367dbc59becdfc2a14",
+          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012909Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=31c221805610d500b6d6f9512fc072b39de91d7a0dd870982f54d0fc98a25138",
           "summary": "Asistente para adultos mayores"
         },
         "es-MX": {
@@ -185,9 +188,9 @@
             "Lucia te cuida"
           ],
           "keywords": [],
-          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=db8c21581d1dc7822cafe7df22865a8f00c37edd6fe8b4122e069851c59b4ece",
+          "largeIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/9ece/86e2f99786814d16a1aca003daea5a90/APP_ICON_LARGE?versionId=FSm5qZdyILPQiqTHULBcka1PEr_gFxJ2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012909Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=31b2484cf524da5027168fe7251eb9667271604dd33bf6d09b87e8e1a372c0ee",
           "name": "Lucia te cuida",
-          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241120T183948Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241120%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=e079a2c6ba7c05b5207aa0aac511f45f9bd02e41c4f027367dbc59becdfc2a14",
+          "smallIconUri": "https://s3.amazonaws.com/CAPS-SSE/echo_developer/a322/24137edc4da1424491c4bc016622720e/APP_ICON?versionId=.cb67Jl_Xwo9w0V82u0iUgJVXVtFefFg&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20241126T012909Z&X-Amz-SignedHeaders=host&X-Amz-Expires=604799&X-Amz-Credential=AKIAWBV6LQ4QEAWN66GM%2F20241126%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=31c221805610d500b6d6f9512fc072b39de91d7a0dd870982f54d0fc98a25138",
           "summary": "Asistente para adultos mayores"
         }
       },
