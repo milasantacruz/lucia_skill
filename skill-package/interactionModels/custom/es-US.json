@@ -52,21 +52,41 @@
         {
           "slots": [
             {
-              "name": "tiempo",
-              "type": "tiempo"
+              "name": "seniorName",
+              "type": "AMAZON.FirstName"
+            },
+            {
+              "name": "reminder_type",
+              "type": "reminder_type"
             }
           ],
-          "name": "RecordarMedicamentosIntent",
+          "name": "SetReminderIntent",
           "samples": [
-            "que medicamentos debo tomar {tiempo}",
-            "mis medicamentos {tiempo}"
+            "{reminder_type}",
+            "recuerdale a {seniorName} sus {reminder_type}",
+            "para {seniorName}",
+            "{reminder_type} de {seniorName}",
+            "recordarle a {seniorName} sus {reminder_type} y {reminder_type}",
+            "quiero recordarle a {seniorName} sus {reminder_type}",
+            "Configurar  {reminder_type} y {reminder_type} para {seniorName}",
+            "Quiero Configurar  {reminder_type} de {seniorName}"
           ]
         },
         {
-          "slots": [],
-          "name": "SetReminderIntent",
+          "name": "AMAZON.YesIntent",
           "samples": [
-            "agregar recordatorio"
+            "perfecto",
+            "de acuerdo",
+            "claro",
+            "ok",
+            "si"
+          ]
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": [
+            "negativo",
+            "no"
           ]
         }
       ],
@@ -108,6 +128,86 @@
             }
           ],
           "name": "tiempo"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "synonyms": [
+                  "recordatorios de terapias",
+                  "recordatorios de cumpleaños",
+                  "recordatorios de terapias",
+                  "recordatorios de medicamentos"
+                ],
+                "value": "recordatorios"
+              }
+            },
+            {
+              "name": {
+                "value": "todos"
+              }
+            },
+            {
+              "name": {
+                "value": "ejercicios"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "terapias"
+                ],
+                "value": "sesiones y terapias"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "cumple"
+                ],
+                "value": "cumpleaños"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "cita",
+                  "turno"
+                ],
+                "value": "citas medicas"
+              }
+            }
+          ],
+          "name": "reminder_type"
+        },
+        {
+          "values": [
+            {
+              "name": {
+                "synonyms": [
+                  "medicinas"
+                ],
+                "value": "medicina"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "remedios"
+                ],
+                "value": "remedio"
+              }
+            },
+            {
+              "name": {
+                "synonyms": [
+                  "medicamentos"
+                ],
+                "value": "medicamento"
+              }
+            }
+          ],
+          "name": "medicamentos"
         }
       ],
       "invocationName": "lucia te cuida"
