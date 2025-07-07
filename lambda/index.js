@@ -22,7 +22,7 @@ const MessagingIntentHandler = require('./handlers/MessagingIntentHandler');
 //const GetLinkedInfoInterceptor = require('./interceptors/GetLinkedInfoInterceptor');
 //const CheckAccountLinkedHandler = require('./handlers/CheckAccountLinkedHandler');
 //const GetProfileIntentHandler = require('./handlers/GetProfileIntentHandler');
-//test//
+//test//22
 const LaunchRequestHandler = {
     canHandle(handlerInput) {
         return Alexa.getRequestType(handlerInput.requestEnvelope) === 'LaunchRequest';
