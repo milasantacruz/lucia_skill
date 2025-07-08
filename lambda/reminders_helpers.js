@@ -1,6 +1,6 @@
-const { getReminders } = require('../lib/api_client');
-const { isNameSimilar } = require("../lib/utils");
-const { buildReminderRequest } = require("../lib/reminder_builder");
+const { getReminders } = require('./lib/api_client');
+const { isNameSimilar } = require("./lib/utils");
+const { buildReminderRequest } = require("./lib/reminder_builder");
 
 function handleGetRemindersError(error) {
     if (error.response) {
