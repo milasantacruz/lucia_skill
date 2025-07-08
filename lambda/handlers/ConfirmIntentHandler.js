@@ -2,6 +2,30 @@
 const { createReminder } = require('../reminders_helpers');
 const { createMedication } = require('../medications_helpers');
 
+async function getTimeZone(handlerInput) {
+    const serviceClientFactory = handlerInput.serviceClientFactory;
+    const deviceId = handlerInput.requestEnvelope.context.System.device.deviceId;
+    const upsServiceClient = serviceClientFactory.getUpsServiceClient();
+    try {
+        return await upsServiceClient.getSystemTimeZone(deviceId);
+    } catch (error) {
+        console.error('Error getting timezone:', error);
+        return 'America/New_York'; 
+    }
+}
+
+async function configureItems(handlerInput, items, createItemFunction) {
+    const { serviceClientFactory, attributesManager } = handlerInput;
+    const sessionAttributes = attributesManager.getSessionAttributes();
+    const { seniorName, currentReminderType } = sessionAttributes;
+    const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
+    const timeZoneId = await getTimeZone(handlerInput);
+    
+    const itemPromises = items.map(item => createItemFunction(sessionAttributes, seniorName, item, reminderClient, timeZoneId, currentReminderType));
+    const speechTextsArray = await Promise.all(itemPromises);
+    
+    return speechTextsArray.filter(text => text !== null).join(' ');
+}
 
 const ConfirmIntentHandler = {
     canHandle(handlerInput) {
@@ -10,75 +34,28 @@ const ConfirmIntentHandler = {
     },
     async handle(handlerInput) {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
-        const reminders = sessionAttributes.reminders; // TODO
-        const medicamentos = sessionAttributes.medicamentos; 
-        const currentService = sessionAttributes.currentService;
-        const seniorName = sessionAttributes.currentSeniorName;
-        const currentReminderType = sessionAttributes.currentReminderType;
-        const currentMedicamento = sessionAttributes.currentMedicamento;
+        const { currentService, reminders, medicamentos } = sessionAttributes;
+        let speechText = '';
 
-        console.log("handlerInput.requestEnvelope");
-        console.log(handlerInput.requestEnvelope);
-
-        if (currentService === 'recordatorios') {
-            console.log("Confirm: Si");
-            // User confirmed, so configure all reminders
-            const serviceClientFactory = handlerInput.serviceClientFactory;
-            const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
-            const timeZoneId = 'America/Argentina/Buenos_Aires';
-
-            try {
-                const reminderPromises = reminders.map(reminder => createReminder(sessionAttributes, seniorName , reminder, reminderClient, timeZoneId,currentReminderType));
-                const speechTextsArray = await Promise.all(reminderPromises);
-                const speechTexts = speechTextsArray.join(' ');
-                
-                console.log("speechTexts:", speechTextsArray);
-                console.log("speechTexts:", speechTexts);
-                const speechText = `¡Genial! He configurado todos los recordatorios para ${seniorName}. ${speechTexts}`;
-                return handlerInput.responseBuilder
-                    .speak(speechText)
-                    .getResponse();
-            } catch (error) {
-                console.error('Error setting reminders:', error);
-                const speechText = 'Lo siento, hubo un problema al configurar los recordatorios. Por favor, inténtalo de nuevo más tarde.';
-                return handlerInput.responseBuilder
-                    .speak(speechText)
-                    .getResponse();
+        try {
+            if (currentService === 'recordatorios' && reminders) {
+                const configuredRemindersText = await configureItems(handlerInput, reminders, createReminder);
+                speechText = `¡Genial! He configurado los recordatorios. ${configuredRemindersText}`;
+            } else if (currentService === 'medicamentos' && medicamentos) {
+                const configuredMedsText = await configureItems(handlerInput, medicamentos, createMedication);
+                speechText = `¡Perfecto! He configurado los medicamentos. ${configuredMedsText}`;
+            } else {
+                speechText = 'Lo siento, no he encontrado qué configurar. Por favor, inténtalo de nuevo.';
             }
-        }else if (currentService === 'medicamentos') {
-            console.log("Confirm: Si");
-            // User confirmed, so configure all reminders
-            const serviceClientFactory = handlerInput.serviceClientFactory;
-            const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
-            const timeZoneId = 'America/Argentina/Buenos_Aires';
-
-            try {
-                const medicamentosPromises = medicamentos.map(medicamento => createMedication(seniorName, medicamento, reminderClient, timeZoneId,currentMedicamento));
-                const speechTextsArray = await Promise.all(medicamentosPromises);
-                const speechTexts = speechTextsArray.join(' ');
-                
-                console.log("speechTexts:", speechTextsArray);
-                console.log("speechTexts:", speechTexts);
-                const speechText = `¡Genial! He configurado todos los recordatorios de medicamentos para ${seniorName}. ${speechTexts}`;
-                return handlerInput.responseBuilder
-                    .speak(speechText)
-                    .getResponse();
-            } catch (error) {
-                console.error('Error setting reminders:', error);
-                const speechText = 'Lo siento, hubo un problema al configurar los recordatorios de medicamentos . Por favor, inténtalo de nuevo más tarde.';
-                return handlerInput.responseBuilder
-                    .speak(speechText)
-                    .getResponse();
-            }
-        }  else {
-            console.log("currentService:", currentService);
-            const speechText = 'Lo siento, no puedo manejar este servicio en este momento.';
-            return handlerInput.responseBuilder
-                .speak(speechText)
-                .getResponse();
+        } catch (error) {
+            console.error('Error in ConfirmIntentHandler:', error);
+            speechText = 'Lo siento, hubo un problema al configurar los elementos. Por favor, inténtalo de nuevo más tarde.';
         }
+
+        return handlerInput.responseBuilder
+            .speak(speechText)
+            .getResponse();
     }
 };
-
 
 module.exports = ConfirmIntentHandler;

@@ -1,6 +1,53 @@
-const isAccountLinked = (handlerInput) => {
-  return (handlerInput.requestEnvelope.session.user &&
-    handlerInput.requestEnvelope.session.user.accessToken)
+const stringSimilarity = require('string-similarity');
+
+/**
+ * Verifica si el usuario ha vinculado su cuenta de Amazon.
+ * @param {object} handlerInput - El objeto handlerInput de la Skill.
+ * @returns {boolean} True si la cuenta está vinculada, de lo contrario false.
+ */
+function isAccountLinked(handlerInput) {
+    const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
+    return accessToken !== undefined;
 }
 
-module.exports.isAccountLinked = isAccountLinked
+/**
+ * Normaliza una cadena de texto a minúsculas, sin acentos y sin espacios extra.
+ * @param {string} str - La cadena a normalizar.
+ * @returns {string} La cadena normalizada.
+ */
+function normalizeString(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/**
+ * Compara un nombre con un array de nombres y encuentra la coincidencia más similar
+ * por encima de un umbral. Si la encuentra, actualiza el nombre en los atributos de sesión.
+ * @param {string[]} nombresArray - El array de nombres contra el que comparar.
+ * @param {string} nombre - El nombre a buscar.
+ * @param {object} handlerInput - El objeto handlerInput para acceder a los atributos.
+ * @param {object} sessionAttributes - Los atributos de sesión actuales.
+ * @returns {boolean} True si se encuentra una similitud, de lo contrario false.
+ */
+function isNameSimilar(nombresArray, nombre, handlerInput, sessionAttributes) {
+    console.log("isNameSimilar:::", nombre)
+    const normalizedNombre = normalizeString(nombre);
+
+    for (const nombreArray of nombresArray) {
+        const normalizedNombreArray = normalizeString(nombreArray);
+        const similarity = stringSimilarity.compareTwoStrings(normalizedNombre, normalizedNombreArray);
+        if (similarity > 0.7) { // Umbral de similitud, ajustable según necesidad
+            console.log("nombreArray:::");
+            console.log(nombreArray);
+            sessionAttributes.currentSeniorName = nombreArray;
+            handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+            return true;
+        }
+    }
+    return false;
+}
+
+module.exports = {
+    isAccountLinked,
+    normalizeString,
+    isNameSimilar
+};

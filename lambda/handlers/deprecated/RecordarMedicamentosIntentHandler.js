@@ -1,7 +1,7 @@
 const Alexa = require('ask-sdk-core');
 
 
-const { handleGetMedicamentosError, processMedicamentos, isAccountLinked } = require('../reminders_helpers');
+const { handleGetMedicamentosError, processMedicamentos, isAccountLinked } = require('../../reminders_helpers');
 
 const RecordarMedicamentosIntentHandler = {
     canHandle(handlerInput) {

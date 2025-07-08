@@ -1,35 +1,54 @@
 const { format, addMinutes } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
-const axios = require("axios");
-var Speech = require('ssml-builder');
+const Speech = require('ssml-builder');
+const { getMedicamentos } = require("../lib/api_client");
+const { normalizeString } = require("../lib/utils");
+const { buildReminderRequest } = require("../lib/reminder_builder"); // Reutilizamos el builder!
 
-function isAccountLinked(handlerInput) {
-  const accessToken =
-    handlerInput.requestEnvelope.context.System.user.accessToken;
-  return accessToken !== undefined;
+function splitRRules(rruleString) {
+    rruleString = rruleString.trim();
+    const rruleArray = rruleString.split(" RRULE:");
+    if (rruleArray[0].startsWith("RRULE:")) {
+        rruleArray[0] = rruleArray[0].substring(6);
+    }
+    for (let i = 1; i < rruleArray.length; i++) {
+        rruleArray[i] = rruleArray[i];
+    }
+    return rruleArray;
 }
 
-async function getMedicamentos(accessToken, seniorId) {
-  console.log("getuserMedications triggered");
+async function createMedication(
+    senior,
+    medication,
+    reminderClient,
+    timeZoneId
+) {
+    // La lógica de negocio para un medicamento es crear un objeto "reminder" compatible
+    // y luego usar el mismo builder.
+    const reminderData = {
+        title: medication.medication,
+        hours: "[]", // Los medicamentos en tu estructura no parecen tener horas específicas, se usa la recurrencia
+        start_date: medication.date_start,
+        end_date: medication.date_end,
+        recurrence: JSON.stringify(splitRRules(medication.recurrency)),
+        category: 'medicamento'
+    };
+    
+    const reminderRequest = buildReminderRequest(reminderData, senior, timeZoneId);
 
-  const config = {
-    method: "get",
-    maxBodyLength: Infinity,
-   url: `https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda/inventario?patient_id=${seniorId}`,
-    headers: {
-      Accept: "*/*",
-      Authorization: `Bearer ${accessToken}`,
-    },
-  };
-
-  try {
-    const response = await axios.request(config);
-    console.log(JSON.stringify(response.data));
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+    try {
+        const reminderResponse = await reminderClient.createReminder(reminderRequest);
+        console.log("reminderResponse:", reminderResponse);
+        return `He configurado el recordatorio de medicamento: ${medication.medication}.`;
+    } catch (error) {
+        console.error("Error creating medication reminder:", error);
+        if (error.name === 'ServiceException') {
+            return `El recordatorio para "${medication.medication}" se omitió debido a un error.`;
+        }
+        return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${medication.medication}".`;
+    }
 }
+
 
 async function parseMedicamentos(
   medicamentos,
@@ -37,171 +56,54 @@ async function parseMedicamentos(
   attributesManager,
   seniorName
 ) {
- // var currentMedicamento = "";
   var medicamentosCategorys = new Set();
   var sessionAttributes = attributesManager.getSessionAttributes();
-  //currentMedicamento = sessionAttributes.currentMedicamento;
   sessionAttributes.medicamentos = medicamentos;
   sessionAttributes.currentService = "medicamentos";
   attributesManager.setSessionAttributes(sessionAttributes);
   medicamentos.map((medicamento) => {
-    var currentCategory = medicamento.medication;
-    console.log("medicamento map category", medicamento);
-    console.log("medicamento map category", medicamento.category);
-    medicamentosCategorys.add(currentCategory);
+    medicamentosCategorys.add(medicamento.medication);
   });
 
-  // Convertir el conjunto de nuevo a un array
   medicamentosCategorys = Array.from(medicamentosCategorys);
 
   return [
-    `Voy a configurar ${medicamentosCategorys.join(
+    `Voy a configurar los medicamentos ${medicamentosCategorys.join(
       ", "
-    )} para ${seniorName} , ¿Estas de acuerdo?`,
+    )} para ${seniorName}, ¿Estas de acuerdo?`,
   ];
 }
 
-function splitRRules(rruleString) {
-  // Eliminar espacios en blanco al principio y al final de la cadena
-  rruleString = rruleString.trim();
 
-  // Dividir la cadena en partes usando el delimitador " RRULE:"
-  const rruleArray = rruleString.split(" RRULE:");
+async function processMedications(handlerInput, seniorName) {
+    const { serviceClientFactory } = handlerInput;
+    const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
+    const attributesManager = handlerInput.attributesManager;
+    var patients = attributesManager.getSessionAttributes().patients;
+    var senior = patients.find(
+        (patient) => patient.firstname.toLowerCase() === seniorName.toLowerCase()
+    );
 
-  // Eliminar el prefijo "RRULE:" de la primera parte si existe
-  if (rruleArray[0].startsWith("RRULE:")) {
-      rruleArray[0] = rruleArray[0].substring(6);
-  }
-
-  // Añadir el prefijo "RRULE:" a cada parte excepto la primera y luego eliminarlo
-  for (let i = 1; i < rruleArray.length; i++) {
-      rruleArray[i] = rruleArray[i];
-  }
-
-  return rruleArray;
-}
-
-function normalizeString(str) {
-  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-}
-
-function buildSsml(senior, reminderText) {
-  const builder = new Speech();
-  const normalizedSenior = normalizeString(senior);
-  const normalizedReminderText = normalizeString(reminderText);
-
-  builder
-      .say(`${normalizedSenior} tiene un recordatorio de medicamentos:`)
-      .sayAs({ word: normalizedReminderText, interpret: 'spell-out' });
-
-  return builder.ssml();
-}
-
-async function createMedication(
-  senior,
-  medication,
-  reminderClient,
-  timeZoneId
-) {
-      const reminderText = medication.medication;
-      const recurrencia = medication.recurrency;
-      const finalRecurrencia = splitRRules(recurrencia);
-      const ssml = buildSsml(senior, reminderText);
-
-      //DATES
-      const now = new Date();
-      const startDateTimeNow = utcToZonedTime(now, timeZoneId);
-      const startDateTime = utcToZonedTime(medication.date_start, timeZoneId);
-      const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", {
-        timeZone: timeZoneId,
-      });
-      const endDateTime = utcToZonedTime(medication.date_end, timeZoneId);
-      const formattedStartDateTime = format(
-        startDateTimeNow,
-        "yyyy-MM-dd'T'HH:mm:ss",
-        { timeZone: timeZoneId }
-      );
-      const formattedEndDateTime = format(
-        endDateTime,
-        "yyyy-MM-dd'T'HH:mm:ss",
-        { timeZone: timeZoneId }
-      );
-      
-    
-      let reminderRequest = {};
-
-      if(recurrencia === ""){
-        reminderRequest = {
-          requestTime: new Date().toISOString(), //
-          trigger: {
-            type: "SCHEDULED_ABSOLUTE",
-            scheduledTime: startDateTimeF,
-            timeZoneId,
-          },
-          alertInfo: {
-            spokenInfo: {
-              content: [{ 
-                locale: "es-ES", 
-                text: `${reminderText} -${senior}-`,
-                 ssml:ssml
-              }],
-            },
-          },
-          pushNotification: {
-            status: "ENABLED",
-          },
-        };
-
-      }else{
-        reminderRequest = {
-          requestTime: new Date().toISOString(), //
-          trigger: {
-            type: "SCHEDULED_ABSOLUTE",
-            timeZoneId,
-            recurrence: {
-              startDateTime: formattedStartDateTime,
-              endDateTime: formattedEndDateTime,
-              recurrenceRules:finalRecurrencia ,
-            },
-          },
-          alertInfo: {
-            spokenInfo: {
-              content: [{ 
-                locale: "es-ES", 
-                text: `${reminderText} -${senior}-`,
-                ssml:ssml
-              }],
-            },
-          },
-          pushNotification: {
-            status: "ENABLED",
-          },
-        };
-      }
-
-      console.log(reminderRequest);
-      console.log(finalRecurrencia);
-
-      try {
-        const reminderResponse = await reminderClient.createReminder(
-          reminderRequest
-        );
-        console.log("reminderResponse:", reminderResponse);
-        return `He configurado un recordatorio recurrente para ti con el título: ${reminderText} para ${formattedStartDateTime}.`;
-      } catch (error) {
-        console.error("Error creating medication:", error.response.code);
-        if (error.response.code === "INVALID_INPUT_ERROR" || error.response.code === "TRIGGER_SCHEDULED_TIME_IN_PAST") {
-          return `El recordatorio para  "${reminderText}" se omitió  debido a que su fecha figura como finalizado.`;
-        } else if (error.name === "ServiceException"){
-            
+    if (senior) {
+        try {
+            const userMedicamentos = await getMedicamentos(accessToken, senior.id);
+            if (userMedicamentos.length > 0) {
+                return await handleExistingMedicamentos(
+                    userMedicamentos,
+                    serviceClientFactory,
+                    attributesManager,
+                    seniorName
+                );
+            } else {
+                return handleNoMedicamentos();
+            }
+        } catch (error) {
+            return handleGetMedicamentosError(error);
         }
-        else {
-          return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}". Por favor, inténtalo de nuevo más tarde.`;
-        }
-      }
+    } else {
+        return handleNoSenior();
+    }
 }
-
-
 
 async function handleExistingMedicamentos(
   userMedications,
@@ -220,42 +122,30 @@ async function handleExistingMedicamentos(
 }
 
 function handleNoMedicamentos() {
-  const speechText =
-    "No tienes medicamentos configurados. ¿Quieres configurar un nuevo recordatorio?";
-  return speechText;
+  return "No tienes medicamentos configurados. ¿Quieres configurar un nuevo recordatorio?";
 }
 
 function handleNoSenior() {
-  const speechText =
-    "El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicación de Lucia.";
-  return speechText;
+  return "El Adulto Mayor no se encuentra registrado. Por favor, regístralo desde la aplicación de Lucia.";
 }
-
 
 function handleGetMedicamentosError(error) {
   if (error.response) {
     console.error("Server response error:", error.response.data);
-    console.error("Status code:", error.response.status);
-    console.error("Headers:", error.response.headers);
   } else if (error.request) {
     console.error("No response received:", error.request);
   } else {
     console.error("Error setting up the request:", error.message);
   }
-  console.error("Config:", error.config);
-
-  const speechText =
-    "Lo sentimos, hubo un error al recuperar tus medicamentos. Por favor inténtalo de nuevo más tarde..";
-  return speechText;
+  return "Lo sentimos, hubo un error al recuperar tus medicamentos. Por favor inténtalo de nuevo más tarde..";
 }
 
 module.exports = {
-  isAccountLinked,
-  getMedicamentos,
   parseMedicamentos,
   createMedication,
   handleExistingMedicamentos,
   handleNoMedicamentos,
   handleNoSenior,
   handleGetMedicamentosError,
+  processMedications
 }

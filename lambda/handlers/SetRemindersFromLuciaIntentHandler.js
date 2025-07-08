@@ -1,8 +1,7 @@
 const Alexa = require('ask-sdk-core');
-const { handleGetRemindersError, processRequest, isAccountLinked, normalizeString,
-  isNameSimilar } = require('../reminders_helpers');
-
-
+const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
+const { processMedications } = require('../medications_helpers');
+const { isAccountLinked, isNameSimilar } = require('../lib/utils');
 
 const SetRemindersFromLuciaIntentHandler = {
   canHandle(handlerInput) {
@@ -92,7 +91,11 @@ const SetRemindersFromLuciaIntentHandler = {
         if (coinside) {
           try {
             console.log('inside try');
-            speechText = await processRequest(handlerInput,sessionAttributes.currentSeniorName.toLowerCase());
+            if (sessionAttributes.currentService === 'medicamentos') {
+              speechText = await processMedications(handlerInput, sessionAttributes.currentSeniorName.toLowerCase());
+            } else {
+              speechText = await processReminders(handlerInput, sessionAttributes.currentSeniorName.toLowerCase());
+            }
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }
@@ -126,7 +129,11 @@ const SetRemindersFromLuciaIntentHandler = {
           handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
           try {
             console.log('inside try', nombres[0]);
-            speechText = await processRequest(handlerInput,nombres[0]);
+            if (sessionAttributes.currentService === 'medicamentos') {
+              speechText = await processMedications(handlerInput,nombres[0]);
+            } else {
+              speechText = await processReminders(handlerInput,nombres[0]);
+            }
           } catch (error) {
             speechText = handleGetRemindersError(error, handlerInput.responseBuilder);
           }

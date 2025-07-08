@@ -1,5 +1,5 @@
 const AWS = require('aws-sdk');
-const CheckAccountLinkedHandler = require('./CheckAccountLinkedHandler');
+const CheckAccountLinkedHandler = require('../CheckAccountLinkedHandler');
 
 const cognitoIdentityServiceProvider = new AWS.CognitoIdentityServiceProvider();
 
