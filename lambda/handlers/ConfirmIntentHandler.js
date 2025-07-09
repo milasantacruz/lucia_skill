@@ -17,11 +17,11 @@ async function getTimeZone(handlerInput) {
 async function configureItems(handlerInput, items, createItemFunction) {
     const { serviceClientFactory, attributesManager } = handlerInput;
     const sessionAttributes = attributesManager.getSessionAttributes();
-    const { seniorName, currentReminderType } = sessionAttributes;
+    const { currentSeniorName, currentReminderType } = sessionAttributes;
     const reminderClient = serviceClientFactory.getReminderManagementServiceClient();
     const timeZoneId = await getTimeZone(handlerInput);
     
-    const itemPromises = items.map(item => createItemFunction(sessionAttributes, seniorName, item, reminderClient, timeZoneId, currentReminderType));
+    const itemPromises = items.map(item => createItemFunction(sessionAttributes, currentSeniorName, item, reminderClient, timeZoneId, currentReminderType));
     const speechTextsArray = await Promise.all(itemPromises);
     
     return speechTextsArray.filter(text => text !== null).join(' ');
