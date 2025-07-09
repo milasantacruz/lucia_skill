@@ -66,7 +66,7 @@ function objectToRRule(rruleObject) {
 
 
 function buildReminderRequest(reminder, senior, timeZoneId) {
-    const reminderText = reminder.title;
+    const reminderText = reminder.description;
     console.log("reminderText:::", reminder);
     const ssml = buildSsml(senior, reminderText);
 
