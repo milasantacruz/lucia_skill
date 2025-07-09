@@ -40,9 +40,11 @@ const ConfirmIntentHandler = {
 
         try {
             if (currentService === 'recordatorios' && reminders) {
+                console.log("reminders:::", reminders);
                 const configuredRemindersText = await configureItems(handlerInput, reminders, createReminder);
                 speechText = requestAttributes.t('CONFIRM_REMINDERS_SUCCESS_MSG', configuredRemindersText);
             } else if (currentService === 'medicamentos' && medicamentos) {
+                console.log("medicamentos:::", medicamentos);
                 const configuredMedsText = await configureItems(handlerInput, medicamentos, createMedication);
                 speechText = requestAttributes.t('CONFIRM_MEDS_SUCCESS_MSG', configuredMedsText);
             } else {
