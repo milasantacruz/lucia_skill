@@ -78,11 +78,11 @@ async function createReminder(
     if (!categoryMatches) {
         return null;
     }
-    /*console.log("sessionAttributes:::", sessionAttributes);
+   // console.log("sessionAttributes:::", sessionAttributes);
     console.log("reminder:::", reminder);
-    console.log("senior:::", senior);
-    console.log("timeZoneId:::", timeZoneId);
-    console.log("currentReminderType:::", currentReminderType);*/
+   // console.log("senior:::", senior);
+   // console.log("timeZoneId:::", timeZoneId);
+   // console.log("currentReminderType:::", currentReminderType);
 
     const reminderText = reminder.title;
     const existe = false;

@@ -67,6 +67,7 @@ function objectToRRule(rruleObject) {
 
 function buildReminderRequest(reminder, senior, timeZoneId) {
     const reminderText = reminder.title;
+    console.log("reminderText:::", reminder);
     const ssml = buildSsml(senior, reminderText);
 
     const hoursString = reminder.hours.replace(/\\"/g, '"');
