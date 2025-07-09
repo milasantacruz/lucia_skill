@@ -96,6 +96,11 @@ async function createReminder(
 
     const reminderRequest = buildReminderRequest(reminder, senior, timeZoneId);
 
+    // Si el reminderRequest es null, significa que el recordatorio está en el pasado y debe ser ignorado.
+    if (!reminderRequest) {
+        return null;
+    }
+
     try {
         const reminderResponse = await reminderClient.createReminder(reminderRequest);
         console.log("reminderResponse:", reminderResponse);

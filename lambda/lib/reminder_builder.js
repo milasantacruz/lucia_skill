@@ -1,4 +1,4 @@
-const { format } = require("date-fns");
+const { format, isBefore, addDays, setHours, setMinutes, setSeconds } = require("date-fns");
 const { utcToZonedTime } = require("date-fns-tz");
 const Speech = require('ssml-builder');
 const { normalizeString } = require("./utils");
@@ -73,19 +73,35 @@ function buildReminderRequest(reminder, senior, timeZoneId) {
     const hoursString = reminder.hours.replace(/\\"/g, '"');
     const timeArray = JSON.parse(hoursString);
 
-    const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
-    const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-
     const recurrence = reminder.recurrence;
     const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
     const cleanedRruleArray = rruleArray.map((rule) => rule.replace("RRULE:", ""));
+    const isRecurring = cleanedRruleArray.length > 0 && cleanedRruleArray[0].trim() !== "";
 
-    if (cleanedRruleArray.length === 0 || cleanedRruleArray[0].trim() === "") {
+    if (!isRecurring) {
+        const now = utcToZonedTime(new Date(), timeZoneId);
+        let scheduledDateTime;
+
+        if (timeArray.length > 0) {
+            const [hour, minute, second] = timeArray[0].split(':');
+            scheduledDateTime = setSeconds(setMinutes(setHours(now, hour), minute), second);
+        } else {
+            scheduledDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
+        }
+        
+        // If the scheduled time is in the past, do not create the reminder.
+        if (isBefore(scheduledDateTime, now)) {
+            console.log(`Recordatorio absoluto para '${reminderText}' ignorado por estar en el pasado.`);
+            return null; 
+        }
+        
+        const scheduledTimeF = format(scheduledDateTime, "yyyy-MM-dd'T'HH:mm:ss");
+
         return {
             requestTime: new Date().toISOString(),
             trigger: {
                 type: "SCHEDULED_ABSOLUTE",
-                scheduledTime: startDateTimeF,
+                scheduledTime: scheduledTimeF, // Use the adjusted, future-proof time
                 timeZoneId: timeZoneId,
             },
             alertInfo: {
@@ -95,6 +111,10 @@ function buildReminderRequest(reminder, senior, timeZoneId) {
         };
     }
 
+    // --- LOGIC FOR RECURRING REMINDERS (unchanged from original) ---
+    const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
+    const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
+    
     const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
     let finalRrules = [];
     let baseRequest = {
