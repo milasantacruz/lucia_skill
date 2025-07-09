@@ -81,7 +81,10 @@ async function createReminder(
     console.log("sessionAttributes:::", sessionAttributes);
 
     const reminderText = reminder.title;
-    const existe = isNameSimilar(sessionAttributes.currentTitles, `${reminderText} -${senior}-`, {}, sessionAttributes);
+    const existe = false;
+    if(sessionAttributes.currentTitles.isArray && sessionAttributes.currentTitles.length > 0){
+        existe = isNameSimilar(sessionAttributes.currentTitles, `${reminderText} -${senior}-`, {}, sessionAttributes);
+    }
 
     if (existe) {
         return `Ya existe un recordatorio para ${senior} con el titulo ${reminderText}`;
