@@ -78,6 +78,7 @@ async function createReminder(
     if (!categoryMatches) {
         return null;
     }
+    console.log("sessionAttributes:::", sessionAttributes);
 
     const reminderText = reminder.title;
     const existe = isNameSimilar(sessionAttributes.currentTitles, `${reminderText} -${senior}-`, {}, sessionAttributes);
