@@ -9,21 +9,22 @@ const SetRemindersFromLuciaIntentHandler = {
     return request.type === 'IntentRequest' && request.intent.name === 'SetReminderIntent';
   },
   async handle(handlerInput) {
-    const { requestEnvelope, serviceClientFactory, responseBuilder } = handlerInput;
+    const { requestEnvelope, serviceClientFactory, responseBuilder, attributesManager } = handlerInput;
+    const requestAttributes = attributesManager.getRequestAttributes();
     const consentToken = requestEnvelope.context.System.user.permissions
       && requestEnvelope.context.System.user.permissions.consentToken;
 
     if (!consentToken) {
       console.log('NO Consent Token');
       return responseBuilder
-        .speak('Por favor , Habilite los permisos de Recordatorio en la aplicación Amazon Alexa..')
+        .speak(requestAttributes.t('REMINDER_PERMISSIONS_REQUIRED_MSG'))
         .withAskForPermissionsConsentCard(['alexa::alerts:reminders:skill:readwrite'])
         .getResponse();
     } 
 
     if (!isAccountLinked(handlerInput)) {
       return handlerInput.responseBuilder
-      .speak("Para usar esta habilidad, primero debes vincular tu cuenta de Amazon con la aplicación de Lucia. Te he enviado una notificación a tu dispositivo con un enlace para vincular tu cuenta. Por favor, sigue las instrucciones en la notificación o en la aplicación de Alexa.")
+      .speak(requestAttributes.t('ACCOUNT_LINK_REQUIRED_MSG'))
       .withLinkAccountCard()
       .getResponse();
     }
@@ -109,9 +110,9 @@ const SetRemindersFromLuciaIntentHandler = {
       
       if (validSeniorNames.includes(currentSeniorName)) {
           const lastNombre = nombres.pop();
-          speechText = "Deseas configurar los recordatorios para " + nombres.join(', ') + " Ó " + lastNombre + ".";
+          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG', nombres.join(', '), lastNombre);
       } else {
-          speechText = `Tu lista de Adultos Mayores no contiene a ${currentSeniorName}. Por favor, regístralo desde la aplicación de Lucia.`;
+          speechText = requestAttributes.t('SENIOR_NOT_FOUND_MSG', currentSeniorName);
       }
         
       
@@ -121,7 +122,7 @@ const SetRemindersFromLuciaIntentHandler = {
       
         if (nombres.length > 1) {
           const lastNombre = nombres.pop();
-          speechText = "Deseas configurar los recordatorios para  " + nombres.join(', ') + " Ó " + lastNombre + ".";
+          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG', nombres.join(', '), lastNombre);
       } else {
           sessionAttributes.currentSeniorName = nombres[0];
       
@@ -140,14 +141,14 @@ const SetRemindersFromLuciaIntentHandler = {
       }
     }
 
-    if(speechText === 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'){
+    if(speechText === requestAttributes.t('GET_REMINDERS_ERROR_MSG')){
       
       shouldEndSession = true;
     }
     console.log("END SESSION", handlerInput.responseBuilder.getResponse().shouldEndSession);
     return responseBuilder
       .speak(speechText)
-      .reprompt('¿Hay algo más en lo que pueda ayudarte?')
+      .reprompt(requestAttributes.t('GENERIC_REPROMPT_MSG'))
       .withShouldEndSession(false)
       .getResponse();
 

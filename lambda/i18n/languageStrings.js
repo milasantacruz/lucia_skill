@@ -1,21 +1,37 @@
 const languageStrings = {
-  'en': {
+  'es': {
     translation: {
-      SKILL_NAME: 'Account Linking Demo. ',
-      NEED_TO_LINK_MESSAGE: 'Before we can continue, you will need to link your account to the %s skill using the card that I have sent to the Alexa app. ',
-      HELP_MESSAGE: 'You can say: \'alexa, hello\', \'alexa, tell me my email\', \'alexa, tell me my id\' or \'alexa, help\'. ',
-      FOLLOW_UP_MESSAGE: 'What\'s your request? ',
-      ERR_MESSAGE: 'Sorry, I can\'t understand that request. Please try again. ',
-      GREETING_MESSAGE: 'Welcome to Account Linking Demo. ',
-      GOODBYE_MESSAGE: 'Good bye %s. It was nice talking to you. ',
-      REPORT_EMAIL_ADDRESS: 'Your email address is %s. ',
-      REPORT_USERNAME: 'Your user name is %s. ',
-      NOT_SURE_OF_TYPE_MESSAGE: 'Not sure what you want. ',
-      HELLO_WORLD: 'Hello world. ',
-      ERROR: 'Sorry, I had trouble doing what you asked. Please try again. ',
-      FALLBACK: 'Can you repeat it, please? '
+      // --- Mensajes Generales ---
+      SKILL_NAME: 'Lucia te cuida',
+      WELCOME_MSG: '¡Bienvenido a "Lucia Te Cuida"! Puedes configurar recordatorios y medicamentos para tus adultos mayores o realizar un triaje médico. ¿Cómo puedo asistirte hoy?',
+      WELCOME_BACK_MSG: '¡Hola nuevamente %s! ¿Deseas configurar los recordatorios y medicamentos de tus adultos mayores o realizar un triaje médico?',
+      GOODBYE_MSG: '¡Hasta luego! No olvides cuidar de tu salud.',
+      HELP_MSG: 'Con la habilidad \'Lucia Te Cuida\', puedes programar recordatorios para medicamentos, citas médicas y cumpleaños. También puedes realizar un triaje médico. ¿Hay algo específico en lo que pueda ayudarte?',
+      HELP_REPROMPT: 'Puedes decir "recuérdame mi medicación" o "configura un recordatorio".',
+      FALLBACK_MSG: 'Lo siento, no sé sobre eso. Por favor, inténtalo de nuevo.',
+      ERROR_MSG: 'Lo siento, ha ocurrido un error. Por favor, inténtalo de nuevo.',
+      REFLECTOR_MSG: 'Acabas de activar %s.',
+      GENERIC_REPROMPT_MSG: '¿Hay algo más en lo que pueda ayudarte?',
+
+      // --- Gestión de Cuentas y Permisos ---
+      ACCOUNT_LINK_REQUIRED_MSG: 'Para usar esta habilidad, primero debes vincular tu cuenta de Amazon con la aplicación de Lucia. Te he enviado una notificación a tu dispositivo con un enlace para vincular tu cuenta.',
+      ACCOUNT_LINK_REQUIRED_GENERIC_MSG: 'Por favor vincula tu cuenta desde la app de Alexa para usar esta funcionalidad.',
+      REMINDER_PERMISSIONS_REQUIRED_MSG: 'Por favor, habilite los permisos de Recordatorio en la aplicación Amazon Alexa.',
+      GET_USER_DATA_ERROR_MSG: 'Lo siento, hubo un problema al obtener tus datos de usuario. Por favor, inténtalo de nuevo más tarde.',
+      GET_PROFILE_ERROR_MSG: 'Se produjo un error al obtener la información de su perfil.',
+      USER_PROFILE_INFO_MSG: 'Tu nombre de perfil es %s y tu email %s.',
+
+      // --- Flujo Principal de Recordatorios y Medicamentos ---
+      CONFIRM_REMINDERS_SUCCESS_MSG: '¡Genial! He configurado los recordatorios. %s',
+      CONFIRM_MEDS_SUCCESS_MSG: '¡Perfecto! He configurado los medicamentos. %s',
+      CONFIRM_NOTHING_TO_CONFIGURE_MSG: 'Lo siento, no he encontrado qué configurar. Por favor, inténtalo de nuevo.',
+      CONFIRM_ERROR_MSG: 'Lo siento, hubo un problema al configurar los elementos. Por favor, inténtalo de nuevo más tarde.',
+      NEGATE_REMINDERS_MSG: '%s tiene recordatorios de %s, dime, cual de estas categorias deseas configurar',
+      CONFIRM_SENIOR_NAMES_MSG: 'Deseas configurar los recordatorios para %s Ó %s.',
+      SENIOR_NOT_FOUND_MSG: 'Tu lista de Adultos Mayores no contiene a %s. Por favor, regístralo desde la aplicación de Lucia.',
+      GET_REMINDERS_ERROR_MSG: 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'
     }
   }
 }
 
-module.exports = languageStrings
+module.exports = languageStrings;

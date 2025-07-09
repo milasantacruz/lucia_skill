@@ -34,22 +34,23 @@ const ConfirmIntentHandler = {
     },
     async handle(handlerInput) {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+        const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
         const { currentService, reminders, medicamentos } = sessionAttributes;
         let speechText = '';
 
         try {
             if (currentService === 'recordatorios' && reminders) {
                 const configuredRemindersText = await configureItems(handlerInput, reminders, createReminder);
-                speechText = `¡Genial! He configurado los recordatorios. ${configuredRemindersText}`;
+                speechText = requestAttributes.t('CONFIRM_REMINDERS_SUCCESS_MSG', configuredRemindersText);
             } else if (currentService === 'medicamentos' && medicamentos) {
                 const configuredMedsText = await configureItems(handlerInput, medicamentos, createMedication);
-                speechText = `¡Perfecto! He configurado los medicamentos. ${configuredMedsText}`;
+                speechText = requestAttributes.t('CONFIRM_MEDS_SUCCESS_MSG', configuredMedsText);
             } else {
-                speechText = 'Lo siento, no he encontrado qué configurar. Por favor, inténtalo de nuevo.';
+                speechText = requestAttributes.t('CONFIRM_NOTHING_TO_CONFIGURE_MSG');
             }
         } catch (error) {
             console.error('Error in ConfirmIntentHandler:', error);
-            speechText = 'Lo siento, hubo un problema al configurar los elementos. Por favor, inténtalo de nuevo más tarde.';
+            speechText = requestAttributes.t('CONFIRM_ERROR_MSG');
         }
 
         return handlerInput.responseBuilder

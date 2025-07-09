@@ -5,6 +5,8 @@ const { normalizeString } = require("./utils");
 
 function buildSsml(senior, reminderText) {
     const builder = new Speech();
+    console.log("senior:::", senior);
+    console.log("reminderText:::", reminderText);
     const normalizedSenior = normalizeString(senior);
     const normalizedReminderText = normalizeString(reminderText);
 

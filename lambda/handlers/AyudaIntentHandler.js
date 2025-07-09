@@ -4,11 +4,13 @@ const AyudaIntentHandler = {
         && handlerInput.requestEnvelope.request.intent.name === 'ayudaIntent';
     },
     handle(handlerInput) {
-      const speechText = 'Con la habilidad "Lucia Te Cuida", puedes programar recordatorios para medicamentos, citas médicas y cumpleaños. También puedes realizar un triaje médico para obtener recomendaciones rápidas. ¿Hay algo específico en lo que pueda ayudarte?';
+      const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
+      const speechText = requestAttributes.t('HELP_MSG');
+      const repromptText = requestAttributes.t('HELP_REPROMPT');
   
       return handlerInput.responseBuilder
         .speak(speechText)
-        .reprompt(speechText)
+        .reprompt(repromptText)
         .getResponse();
     }
   };

@@ -11,11 +11,12 @@ const RequestInfoHandler = {
     async handle(handlerInput) {
         console.log('RequestInfoHandler:::');
         const accessToken = handlerInput.requestEnvelope.session.user.accessToken;
+        const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
     
         if (!accessToken) {
             console.log('NO access token or ID token');
             return handlerInput.responseBuilder
-                .speak('Por favor vincula tu cuenta desde la app de Alexa para usar esta funcionalidad.')
+                .speak(requestAttributes.t('ACCOUNT_LINK_REQUIRED_GENERIC_MSG'))
                 .withLinkAccountCard()
                 .getResponse();
         }
@@ -24,14 +25,16 @@ const RequestInfoHandler = {
     
         try {
             const userData = await getUserProfile(accessToken);
-            const speechText = `Tu nombre de perfil es ${userData} y tu email ${userData}.`;
+            // NOTA: La siguiente línea asume que `userData` tiene las propiedades `name` y `email`.
+            // La función `getUserProfile` actual no retorna ningún valor, lo cual es un bug que debe ser corregido.
+            const speechText = requestAttributes.t('USER_PROFILE_INFO_MSG', userData.name, userData.email);
             console.log('RequestInfoHandler:::', userData);
             return handlerInput.responseBuilder
                 .speak(speechText)
                 .getResponse();
         } catch (error) {
             return handlerInput.responseBuilder
-                .speak('Se produjo un error al obtener la información de su perfil.')
+                .speak(requestAttributes.t('GET_PROFILE_ERROR_MSG'))
                 .getResponse();
         }
     }

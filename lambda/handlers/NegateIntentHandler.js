@@ -6,13 +6,14 @@ const NegateIntentHandler = {
 
     async handle(handlerInput) {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
+        const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
         const currentService = sessionAttributes.currentService;
         const seniorName = sessionAttributes.currentSeniorName;
         const currentReminderType = sessionAttributes.currentReminderType;
-        var speakOutput = "";
+        let speakOutput = "";
 
         if (currentService === 'recordatorios') {
-            speakOutput = `${seniorName} tiene recordatorios de  ${currentReminderType}, dime, cual de estas categorias deseas configurar`;
+            speakOutput = requestAttributes.t('NEGATE_REMINDERS_MSG', seniorName, currentReminderType);
         }
 
 
