@@ -84,7 +84,7 @@ async function createReminder(
    // console.log("timeZoneId:::", timeZoneId);
    // console.log("currentReminderType:::", currentReminderType);
 
-    const reminderText = reminder.title;
+    const reminderText = reminder.description;
     const existe = false;
     if(sessionAttributes.currentTitles.isArray && sessionAttributes.currentTitles.length > 0){
         existe = isNameSimilar(sessionAttributes.currentTitles, `${reminderText} -${senior}-`, {}, sessionAttributes);

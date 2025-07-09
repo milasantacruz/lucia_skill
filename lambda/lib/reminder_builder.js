@@ -11,8 +11,9 @@ function buildSsml(senior, reminderText) {
     const normalizedReminderText = normalizeString(reminderText);
 
     builder
-        .say(`${normalizedSenior} tiene un recordatorio con el título`)
-        .sayAs({ word: reminderText, interpret: 'spell-out' });
+        .say(`${normalizedSenior} tiene un recordatorio con el título:`)
+        .pause({ time: '500ms' })
+        .say(normalizedReminderText);
 
     return builder.ssml();
 }
