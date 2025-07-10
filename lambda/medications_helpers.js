@@ -18,10 +18,12 @@ function splitRRules(rruleString) {
 }
 
 async function createMedication(
+    sessionAtribute,
     senior,
     medication,
     reminderClient,
-    timeZoneId
+    timeZoneId,
+    currentReminderType
 ) {
     // La lógica de negocio para un medicamento es crear un objeto "reminder" compatible
     // y luego usar el mismo builder.
