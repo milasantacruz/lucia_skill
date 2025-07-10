@@ -65,53 +65,8 @@ function objectToRRule(rruleObject) {
 }
 
 /**
- * Expands base recurrence rules into a final, granular set of RRULEs
- * based on the specified hours and day/week logic.
- */
-function expandRecurrenceRules(baseRules, hours) {
-    const finalRules = [];
-    if (!baseRules || baseRules.length === 0) return finalRules;
-
-    for (const baseRuleString of baseRules) {
-        const rruleObject = parseRRuleToObject(baseRuleString);
-
-        // Clean up properties as per legacy business logic
-        delete rruleObject.UNTIL;
-        delete rruleObject.COUNT;
-        delete rruleObject.BYSETPOS;
-
-        switch (rruleObject.FREQ) {
-            case 'WEEKLY':
-                log.debug('Expanding WEEKLY rule', { originalRule: rruleObject });
-                const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
-                for (const day of days) {
-                    for (const time of hours) {
-                        const [hour, minute, second] = time.split(':');
-                        const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
-                        finalRules.push(objectToRRule(newRule));
-                    }
-                }
-                break;
-            
-            case 'DAILY':
-            default: // Handles DAILY and other frequencies similarly
-                log.debug('Expanding DAILY/other rule', { originalRule: rruleObject });
-                for (const time of hours) {
-                    const [hour, minute, second] = time.split(':');
-                    const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
-                    finalRules.push(objectToRRule(newRule));
-                }
-                break;
-        }
-    }
-    log.info(`Reglas de recurrencia expandidas.`, { count: finalRules.length, finalRules });
-    return finalRules;
-}
-
-
-/**
  * Builds reminder requests for standard reminders (non-medication).
- * Can create multiple reminders if multiple hours are provided.
+ * Generates one request per hour provided in the reminder data.
  */
 function buildStandardReminderRequests(reminder, senior, timeZoneId) {
     log.info('Iniciando buildStandardReminderRequests', { senior, reminderId: reminder.id });
@@ -134,29 +89,49 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
     };
 
     if (isRecurring) {
-        log.info('Generando recordatorio recurrente.', { numRules: baseRecurrenceRules.length, numHours: hours.length });
-        
-        const finalRecurrenceRules = expandRecurrenceRules(baseRecurrenceRules, hours);
+        const allReminderRequests = [];
 
-        if (finalRecurrenceRules.length === 0) {
-            log.warn('No se generaron reglas de recurrencia finales. No se creará el recordatorio.', { reminderId: reminder.id });
-            return [];
-        }
+        for (const time of hours) {
+            const [hour, minute, second] = time.split(':');
+            const rulesForThisHour = [];
 
-        const reminderRequest = {
-            ...baseRequestConfig,
-            trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                timeZoneId: timeZoneId,
-                recurrence: {
-                    startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
-                    endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: finalRecurrenceRules
+            for (const baseRuleString of baseRecurrenceRules) {
+                const rruleObject = parseRRuleToObject(baseRuleString);
+                
+                delete rruleObject.UNTIL;
+                delete rruleObject.COUNT;
+                delete rruleObject.BYSETPOS;
+
+                if (rruleObject.FREQ === 'WEEKLY' && rruleObject.BYDAY) {
+                    const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
+                    for (const day of days) {
+                        const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                        rulesForThisHour.push(objectToRRule(newRule));
+                    }
+                } else { // Handles DAILY and other cases
+                    const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                    rulesForThisHour.push(objectToRRule(newRule));
                 }
             }
-        };
-        log.info(`Finalizado buildStandardReminderRequests. 1 petición recurrente creada con ${finalRecurrenceRules.length} reglas.`, { senior, reminderId: reminder.id });
-        return [reminderRequest];
+
+            if (rulesForThisHour.length > 0) {
+                const reminderRequest = {
+                    ...baseRequestConfig,
+                    trigger: {
+                        type: "SCHEDULED_ABSOLUTE",
+                        timeZoneId: timeZoneId,
+                        recurrence: {
+                            startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                            endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                            recurrenceRules: rulesForThisHour
+                        }
+                    }
+                };
+                allReminderRequests.push(reminderRequest);
+            }
+        }
+        log.info(`Finalizado buildStandardReminderRequests. ${allReminderRequests.length} peticiones recurrentes creadas.`, { senior, reminderId: reminder.id });
+        return allReminderRequests;
 
     } else {
         log.info('Generando recordatorios absolutos no recurrentes.', { numHours: hours.length });
