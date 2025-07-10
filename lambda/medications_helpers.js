@@ -31,6 +31,7 @@ async function createMedication(
     console.log("senior:::", senior);
     console.log("timeZoneId:::", timeZoneId);
     console.log("reminderClient:::", reminderClient);
+    console.log("currentReminderType:::", currentReminderType);
     const reminderData = {
         title: medication.medication,
         hours: "[]", // Los medicamentos en tu estructura no parecen tener horas específicas, se usa la recurrencia
