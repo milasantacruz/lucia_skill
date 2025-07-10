@@ -67,8 +67,8 @@ function objectToRRule(rruleObject) {
 
 
 function buildReminderRequest(reminder, senior, timeZoneId, currentReminderType) {
-    const reminderText = "";
-    if(currentReminderType === "medicamento"){
+    var reminderText = "";
+    if(currentReminderType === "medicamentos"){
         reminderText = reminder.medication;
     }else{
         reminderText = reminder.description;
