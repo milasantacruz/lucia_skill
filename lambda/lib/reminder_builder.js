@@ -90,32 +90,54 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
 
     if (isRecurring) {
         const allReminderRequests = [];
+        const rruleObject = parseRRuleToObject(baseRecurrenceRules[0]); // Assume one base rule for simplicity
 
-        for (const time of hours) {
-            const [hour, minute, second] = time.split(':');
-            const rulesForThisHour = [];
+        if (rruleObject.FREQ === 'WEEKLY') {
+            log.info('Manejando lógica WEEKLY: una petición por hora.');
+            for (const time of hours) {
+                const [hour, minute, second] = time.split(':');
+                const rulesForThisHour = [];
+                const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
 
-            for (const baseRuleString of baseRecurrenceRules) {
-                const rruleObject = parseRRuleToObject(baseRuleString);
-                
-                delete rruleObject.UNTIL;
-                delete rruleObject.COUNT;
-                delete rruleObject.BYSETPOS;
-
-                if (rruleObject.FREQ === 'WEEKLY' && rruleObject.BYDAY) {
-                    const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
-                    for (const day of days) {
-                        const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
-                        rulesForThisHour.push(objectToRRule(newRule));
-                    }
-                } else { // Handles DAILY and other cases
-                    const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                for (const day of days) {
+                    const tempRule = { ...rruleObject };
+                    delete tempRule.UNTIL;
+                    delete tempRule.COUNT;
+                    delete tempRule.BYSETPOS;
+                    const newRule = { ...tempRule, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
                     rulesForThisHour.push(objectToRRule(newRule));
                 }
+
+                if (rulesForThisHour.length > 0) {
+                    allReminderRequests.push({
+                        ...baseRequestConfig,
+                        trigger: {
+                            type: "SCHEDULED_ABSOLUTE",
+                            timeZoneId: timeZoneId,
+                            recurrence: {
+                                startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                                endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                                recurrenceRules: rulesForThisHour
+                            }
+                        }
+                    });
+                }
+            }
+        } else { // Handles DAILY and other frequencies
+            log.info('Manejando lógica DAILY/otra: una única petición con todas las reglas de hora.');
+            const finalRules = [];
+            for (const time of hours) {
+                const [hour, minute, second] = time.split(':');
+                const tempRule = { ...rruleObject };
+                delete tempRule.UNTIL;
+                delete tempRule.COUNT;
+                delete tempRule.BYSETPOS;
+                const newRule = { ...tempRule, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                finalRules.push(objectToRRule(newRule));
             }
 
-            if (rulesForThisHour.length > 0) {
-                const reminderRequest = {
+            if (finalRules.length > 0) {
+                allReminderRequests.push({
                     ...baseRequestConfig,
                     trigger: {
                         type: "SCHEDULED_ABSOLUTE",
@@ -123,13 +145,13 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
                         recurrence: {
                             startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
                             endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                            recurrenceRules: rulesForThisHour
+                            recurrenceRules: finalRules
                         }
                     }
-                };
-                allReminderRequests.push(reminderRequest);
+                });
             }
         }
+        
         log.info(`Finalizado buildStandardReminderRequests. ${allReminderRequests.length} peticiones recurrentes creadas.`, { senior, reminderId: reminder.id });
         return allReminderRequests;
 
