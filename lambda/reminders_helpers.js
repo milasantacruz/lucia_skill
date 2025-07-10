@@ -79,7 +79,10 @@ async function createReminder(
         return null;
     }
 
-    const reminderPromises = reminderRequests.map(request => reminderClient.createReminder(request));
+    const reminderPromises = reminderRequests.map(request => {
+        log.info('Enviando la siguiente solicitud de creación de recordatorio a la API de Alexa:', { request });
+        return reminderClient.createReminder(request);
+    });
     const results = await Promise.allSettled(reminderPromises);
 
     let successfulCreations = 0;

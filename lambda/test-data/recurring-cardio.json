@@ -1,14 +1,14 @@
 {
-    "id": 205,
+    "id": 194,
     "patient": 72,
-    "reminder_types": "Teleconsulta",
+    "reminder_types": "control cardiovascular con enfermera",
     "status": true,
     "created_at": "2024-08-25 00:08:18",
     "updated_at": "2024-08-25 00:08:18",
-    "category": "Teleconsulta",
-    "description": "aei",
-    "hours": "[\"10:09:00\", \"00:09:00\"]",
-    "start_date": "2025-07-10",
+    "category": "control cardiovascular con enfermera",
+    "description": "medicas",
+    "hours": "[\"14:16:00\", \"23:48:00\"]",
+    "start_date": "2025-06-04",
     "end_date": "2074-09-02",
-    "recurrence": "[\"RRULE:FREQ=DAILY;INTERVAL=1\"]"
+    "recurrence": "[\"RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE\"]"
 }
