@@ -34,12 +34,80 @@ function parseRRuleToObject(rruleString) {
         if (!part) return;
         const [key, value] = part.split("=");
         if (value !== undefined) {
-            rruleObject[key] = !isNaN(value) ? Number(value) : value;
+            // If the value contains commas, split it into an array. Otherwise, handle as a single value.
+            if (value.includes(',')) {
+                rruleObject[key] = value.split(',');
+            } else {
+                rruleObject[key] = !isNaN(value) ? Number(value) : value;
+            }
         }
     });
 
     return rruleObject;
 }
+
+/**
+ * Converts a rule object back into an RRULE string.
+ */
+function objectToRRule(rruleObject) {
+    const parts = [];
+    for (const key in rruleObject) {
+        if (rruleObject.hasOwnProperty(key)) {
+            const value = rruleObject[key];
+            if (Array.isArray(value)) {
+                parts.push(`${key}=${value.join(",")}`);
+            } else {
+                parts.push(`${key}=${value}`);
+            }
+        }
+    }
+    return parts.join(";");
+}
+
+/**
+ * Expands base recurrence rules into a final, granular set of RRULEs
+ * based on the specified hours and day/week logic.
+ */
+function expandRecurrenceRules(baseRules, hours) {
+    const finalRules = [];
+    if (!baseRules || baseRules.length === 0) return finalRules;
+
+    for (const baseRuleString of baseRules) {
+        const rruleObject = parseRRuleToObject(baseRuleString);
+
+        // Clean up properties as per legacy business logic
+        delete rruleObject.UNTIL;
+        delete rruleObject.COUNT;
+        delete rruleObject.BYSETPOS;
+
+        switch (rruleObject.FREQ) {
+            case 'WEEKLY':
+                log.debug('Expanding WEEKLY rule', { originalRule: rruleObject });
+                const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
+                for (const day of days) {
+                    for (const time of hours) {
+                        const [hour, minute, second] = time.split(':');
+                        const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                        finalRules.push(objectToRRule(newRule));
+                    }
+                }
+                break;
+            
+            case 'DAILY':
+            default: // Handles DAILY and other frequencies similarly
+                log.debug('Expanding DAILY/other rule', { originalRule: rruleObject });
+                for (const time of hours) {
+                    const [hour, minute, second] = time.split(':');
+                    const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                    finalRules.push(objectToRRule(newRule));
+                }
+                break;
+        }
+    }
+    log.info(`Reglas de recurrencia expandidas.`, { count: finalRules.length, finalRules });
+    return finalRules;
+}
+
 
 /**
  * Builds reminder requests for standard reminders (non-medication).
@@ -66,17 +134,13 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
     };
 
     if (isRecurring) {
-        log.info('Generando recordatorio recurrente con múltiples horas.', { numRules: baseRecurrenceRules.length, numHours: hours.length });
-        const finalRecurrenceRules = [];
-        for (const baseRule of baseRecurrenceRules) {
-            // The API expects RRULEs without the "RRULE:" prefix in the array.
-            const cleanRule = baseRule.startsWith("RRULE:") ? baseRule.substring(6) : baseRule;
-            for (const time of hours) {
-                const [hour, minute, second] = time.split(':');
-                const timeRulePart = `BYHOUR=${hour};BYMINUTE=${minute};BYSECOND=${second}`;
-                const finalRule = `${cleanRule};${timeRulePart}`;
-                finalRecurrenceRules.push(finalRule);
-            }
+        log.info('Generando recordatorio recurrente.', { numRules: baseRecurrenceRules.length, numHours: hours.length });
+        
+        const finalRecurrenceRules = expandRecurrenceRules(baseRecurrenceRules, hours);
+
+        if (finalRecurrenceRules.length === 0) {
+            log.warn('No se generaron reglas de recurrencia finales. No se creará el recordatorio.', { reminderId: reminder.id });
+            return [];
         }
 
         const reminderRequest = {
