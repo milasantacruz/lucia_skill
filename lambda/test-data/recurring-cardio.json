@@ -1,0 +1,14 @@
+{
+    "id": 205,
+    "patient": 72,
+    "reminder_types": "Teleconsulta",
+    "status": true,
+    "created_at": "2024-08-25 00:08:18",
+    "updated_at": "2024-08-25 00:08:18",
+    "category": "Teleconsulta",
+    "description": "aei",
+    "hours": "[\"10:09:00\", \"00:09:00\"]",
+    "start_date": "2025-07-10",
+    "end_date": "2074-09-02",
+    "recurrence": "[\"RRULE:FREQ=DAILY;INTERVAL=1\"]"
+}

@@ -47,59 +47,81 @@ function parseRRuleToObject(rruleString) {
  */
 function buildStandardReminderRequests(reminder, senior, timeZoneId) {
     log.info('Iniciando buildStandardReminderRequests', { senior, reminderId: reminder.id });
-    const reminderRequests = [];
-    const recurrenceRules = reminder.recurrence ? JSON.parse(reminder.recurrence.replace(/\\"/g, '"')) : [];
-    const isRecurring = recurrenceRules.length > 0 && recurrenceRules[0].trim() !== "";
-    const hours = reminder.hours ? JSON.parse(reminder.hours.replace(/\\"/g, '"')) : ["00:00:00"];
+    const baseRecurrenceRules = reminder.recurrence ? JSON.parse(reminder.recurrence.replace(/\\"/g, '"')) : [];
+    const isRecurring = baseRecurrenceRules.length > 0 && baseRecurrenceRules[0].trim() !== "";
+    const hours = reminder.hours ? JSON.parse(reminder.hours.replace(/\\"/g, '"')) : [];
 
-    for (const time of hours) {
-        const [hour, minute, second] = time.split(':');
-        const now = utcToZonedTime(new Date(), timeZoneId);
-        let scheduledDateTime = setSeconds(setMinutes(setHours(now, hour), minute), second);
+    const baseRequestConfig = {
+        requestTime: new Date().toISOString(),
+        alertInfo: {
+            spokenInfo: {
+                content: [{
+                    locale: "es-ES",
+                    text: `${reminder.description} -${senior}-`,
+                    ssml: buildSsml(senior, reminder.description)
+                }]
+            },
+        },
+        pushNotification: { status: "ENABLED" },
+    };
 
-        if (isBefore(scheduledDateTime, now)) {
-            if (!isRecurring) {
-                log.info(`Recordatorio absoluto ignorado por estar en el pasado.`, { reminderId: reminder.id, scheduledTime: scheduledDateTime });
-                continue; // Skip this reminder
+    if (isRecurring) {
+        log.info('Generando recordatorio recurrente con múltiples horas.', { numRules: baseRecurrenceRules.length, numHours: hours.length });
+        const finalRecurrenceRules = [];
+        for (const baseRule of baseRecurrenceRules) {
+            // The API expects RRULEs without the "RRULE:" prefix in the array.
+            const cleanRule = baseRule.startsWith("RRULE:") ? baseRule.substring(6) : baseRule;
+            for (const time of hours) {
+                const [hour, minute, second] = time.split(':');
+                const timeRulePart = `BYHOUR=${hour};BYMINUTE=${minute};BYSECOND=${second}`;
+                const finalRule = `${cleanRule};${timeRulePart}`;
+                finalRecurrenceRules.push(finalRule);
             }
-            // If recurring, it will schedule for the next valid occurrence anyway
         }
 
-        const baseRequest = {
-            requestTime: new Date().toISOString(),
-            alertInfo: {
-                spokenInfo: {
-                    content: [{
-                        locale: "es-ES",
-                        text: `${reminder.description} -${senior}-`,
-                        ssml: buildSsml(senior, reminder.description)
-                    }]
-                },
-            },
-            pushNotification: { status: "ENABLED" },
-        };
-
-        if (isRecurring) {
-            baseRequest.trigger = {
+        const reminderRequest = {
+            ...baseRequestConfig,
+            trigger: {
                 type: "SCHEDULED_ABSOLUTE",
                 timeZoneId: timeZoneId,
                 recurrence: {
                     startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
                     endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: recurrenceRules
+                    recurrenceRules: finalRecurrenceRules
+                }
+            }
+        };
+        log.info(`Finalizado buildStandardReminderRequests. 1 petición recurrente creada con ${finalRecurrenceRules.length} reglas.`, { senior, reminderId: reminder.id });
+        return [reminderRequest];
+
+    } else {
+        log.info('Generando recordatorios absolutos no recurrentes.', { numHours: hours.length });
+        const reminderRequests = [];
+        const now = utcToZonedTime(new Date(), timeZoneId);
+        for (const time of hours) {
+            const [hour, minute, second] = time.split(':');
+            // Use the reminder's start_date as the base, not the current date
+            const scheduledDate = utcToZonedTime(new Date(reminder.start_date), timeZoneId);
+            const scheduledDateTime = setSeconds(setMinutes(setHours(scheduledDate, hour), minute), second);
+
+            if (isBefore(scheduledDateTime, now)) {
+                log.info(`Recordatorio absoluto ignorado por estar en el pasado.`, { reminderId: reminder.id, scheduledTime: scheduledDateTime });
+                continue;
+            }
+
+            const reminderRequest = {
+                ...baseRequestConfig,
+                trigger: {
+                    type: "SCHEDULED_ABSOLUTE",
+                    scheduledTime: format(scheduledDateTime, "yyyy-MM-dd'T'HH:mm:ss"),
+                    timeZoneId: timeZoneId
                 }
             };
-        } else {
-            baseRequest.trigger = {
-                type: "SCHEDULED_ABSOLUTE",
-                scheduledTime: format(scheduledDateTime, "yyyy-MM-dd'T'HH:mm:ss"),
-                timeZoneId: timeZoneId
-            };
+            reminderRequests.push(reminderRequest);
         }
-        reminderRequests.push(baseRequest);
+        log.info(`Finalizado buildStandardReminderRequests. ${reminderRequests.length} peticiones absolutas creadas.`, { senior, reminderId: reminder.id });
+        return reminderRequests;
     }
-    log.info(`Finalizado buildStandardReminderRequests. ${reminderRequests.length} peticiones creadas.`, { senior, reminderId: reminder.id });
-    return reminderRequests;
 }
 
 /**
