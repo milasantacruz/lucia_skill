@@ -27,7 +27,7 @@ function parseRRuleToObject(rruleString) {
     let rrule = rruleString.includes("RRULE:") ? rruleString.replace("RRULE:", "") : rruleString;
     const parts = rrule.split(";");
     const rruleObject = {};
-
+    console.log("parts:::", parts);
     parts.forEach((part) => {
         const [key, value] = part.split("=");
         if (value !== undefined) {
