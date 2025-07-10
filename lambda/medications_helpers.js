@@ -25,6 +25,10 @@ async function createMedication(
 ) {
     // La lógica de negocio para un medicamento es crear un objeto "reminder" compatible
     // y luego usar el mismo builder.
+    console.log("medication:::", medication);
+    console.log("senior:::", senior);
+    console.log("timeZoneId:::", timeZoneId);
+    console.log("reminderClient:::", reminderClient);
     const reminderData = {
         title: medication.medication,
         hours: "[]", // Los medicamentos en tu estructura no parecen tener horas específicas, se usa la recurrencia
