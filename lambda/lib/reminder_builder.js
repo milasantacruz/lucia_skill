@@ -2,200 +2,160 @@ const { format, isBefore, addDays, setHours, setMinutes, setSeconds } = require(
 const { utcToZonedTime } = require("date-fns-tz");
 const Speech = require('ssml-builder');
 const { normalizeString } = require("./utils");
+const log = require("./log");
 
 function buildSsml(senior, reminderText) {
     const builder = new Speech();
-    console.log("senior:::", senior);
-    console.log("reminderText:::", reminderText);
     const normalizedSenior = normalizeString(senior);
     const normalizedReminderText = normalizeString(reminderText);
 
     builder
         .say(`${normalizedSenior} tiene un recordatorio con el título:`)
-        .pause("1s")
+        .pause({ time: '500ms' })
         .say(normalizedReminderText);
 
     return builder.ssml();
 }
 
+/**
+ * Parses a single RRULE string into an object.
+ */
 function parseRRuleToObject(rruleString) {
     if (typeof rruleString !== "string" || rruleString.trim() === "") {
-        console.error("rruleString es undefined, no es una cadena, o es una cadena vacía.");
+        log.warn('parseRRuleToObject recibió un rruleString inválido.', { rruleString });
         return {};
     }
 
     let rrule = rruleString.includes("RRULE:") ? rruleString.replace("RRULE:", "") : rruleString;
     const parts = rrule.split(";");
     const rruleObject = {};
-    console.log("parts:::", parts);
+
     parts.forEach((part) => {
+        if (!part) return;
         const [key, value] = part.split("=");
         if (value !== undefined) {
-            if (value.includes(",")) {
-                rruleObject[key] = value.split(",");
-            } else if (!isNaN(value)) {
-                rruleObject[key] = Number(value);
-            } else {
-                if (key === 'BYDAY') {
-                    rruleObject[key] = [value];
-                } else {
-                    rruleObject[key] = value;
-                }
-            }
-        } else {
-            console.warn(`El valor para la clave "${key}" es undefined.`);
+            rruleObject[key] = !isNaN(value) ? Number(value) : value;
         }
     });
 
     return rruleObject;
 }
 
-function objectToRRule(rruleObject) {
-    const parts = [];
-    for (const key in rruleObject) {
-        if (rruleObject.hasOwnProperty(key)) {
-            const value = rruleObject[key];
-            if (Array.isArray(value)) {
-                parts.push(`${key}=${value.join(",")}`);
-            } else {
-                parts.push(`${key}=${value}`);
-            }
-        }
-    }
-    return parts.join(";");
-}
+/**
+ * Builds reminder requests for standard reminders (non-medication).
+ * Can create multiple reminders if multiple hours are provided.
+ */
+function buildStandardReminderRequests(reminder, senior, timeZoneId) {
+    log.info('Iniciando buildStandardReminderRequests', { senior, reminderId: reminder.id });
+    const reminderRequests = [];
+    const recurrenceRules = reminder.recurrence ? JSON.parse(reminder.recurrence.replace(/\\"/g, '"')) : [];
+    const isRecurring = recurrenceRules.length > 0 && recurrenceRules[0].trim() !== "";
+    const hours = reminder.hours ? JSON.parse(reminder.hours.replace(/\\"/g, '"')) : ["00:00:00"];
 
-
-function buildReminderRequest(reminder, senior, timeZoneId, currentReminderType) {
-    var reminderText ="";
-    if(currentReminderType && currentReminderType[0] === "medicamentos"){
-        console.log("xreminder::medicamentos");
-        reminderText = reminder.title;
-    }else{
-        console.log("xreminder::no recordatorios");
-        reminderText = reminder.description;
-    }
-    console.log("xcurrentReminderType:::", currentReminderType);
-    console.log("xreminderText:::", reminder.title);
-    const ssml = buildSsml(senior, reminderText);
-
-    const hoursString = reminder.hours.replace(/\\"/g, '"');
-    const timeArray = JSON.parse(hoursString);
-
-    const recurrence = reminder.recurrence;
-    const rruleArray = JSON.parse(recurrence.replace(/\\"/g, '"'));
-    const cleanedRruleArray = rruleArray.map((rule) => rule.replace("RRULE:", ""));
-    const isRecurring = cleanedRruleArray.length > 0 && cleanedRruleArray[0].trim() !== "";
-
-    if (!isRecurring) {
+    for (const time of hours) {
+        const [hour, minute, second] = time.split(':');
         const now = utcToZonedTime(new Date(), timeZoneId);
-        let scheduledDateTime;
+        let scheduledDateTime = setSeconds(setMinutes(setHours(now, hour), minute), second);
 
-        if (timeArray.length > 0) {
-            const [hour, minute, second] = timeArray[0].split(':');
-            scheduledDateTime = setSeconds(setMinutes(setHours(now, hour), minute), second);
-        } else {
-            scheduledDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
-        }
-        
-        // If the scheduled time is in the past, do not create the reminder.
         if (isBefore(scheduledDateTime, now)) {
-            console.log(`Recordatorio absoluto para '${reminderText}' ignorado por estar en el pasado.`);
-            return null; 
+            if (!isRecurring) {
+                log.info(`Recordatorio absoluto ignorado por estar en el pasado.`, { reminderId: reminder.id, scheduledTime: scheduledDateTime });
+                continue; // Skip this reminder
+            }
+            // If recurring, it will schedule for the next valid occurrence anyway
         }
-        
-        const scheduledTimeF = format(scheduledDateTime, "yyyy-MM-dd'T'HH:mm:ss");
 
-        return {
+        const baseRequest = {
             requestTime: new Date().toISOString(),
-            trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                scheduledTime: scheduledTimeF, // Use the adjusted, future-proof time
-                timeZoneId: timeZoneId,
-            },
             alertInfo: {
-                spokenInfo: { content: [{ locale: "es-ES", text: `${reminderText} -${senior}-`, ssml: ssml }] },
+                spokenInfo: {
+                    content: [{
+                        locale: "es-ES",
+                        text: `${reminder.description} -${senior}-`,
+                        ssml: buildSsml(senior, reminder.description)
+                    }]
+                },
             },
             pushNotification: { status: "ENABLED" },
         };
-    }
 
-    // --- LOGIC FOR RECURRING REMINDERS (unchanged from original) ---
-    const startDateTime = utcToZonedTime(reminder.start_date, timeZoneId);
-    const startDateTimeF = format(startDateTime, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-    
-    const rRuleObject = parseRRuleToObject(cleanedRruleArray[0]);
-    let finalRrules = [];
-    let baseRequest = {
-        requestTime: new Date().toISOString(),
-        trigger: {
-            type: "SCHEDULED_ABSOLUTE",
-            timeZoneId: timeZoneId,
-            recurrence: {
-                recurrenceRules: finalRrules,
-            },
-        },
-        alertInfo: {
-            spokenInfo: { content: [{ locale: "es-ES", text: `${reminderText} -${senior}-`, ssml: ssml }] },
-        },
-        pushNotification: { status: "ENABLED" },
-    };
-
-    switch (rRuleObject.FREQ) {
-        case "DAILY":
-            for (const timeElement of timeArray) {
-                const currentRule = { ...rRuleObject };
-                const [hour, minute, second] = timeElement.split(":");
-                currentRule.BYHOUR = hour;
-                currentRule.BYMINUTE = minute;
-                currentRule.BYSECOND = second;
-                currentRule.INTERVAL = 1;
-                delete currentRule.UNTIL;
-                delete currentRule.COUNT;
-                delete currentRule.BYSETPOS;
-                finalRrules.push(objectToRRule(currentRule));
-            }
-            break;
-        case "WEEKLY":
-            for (const dayElement of rRuleObject.BYDAY) {
-                const currentRule = { ...rRuleObject };
-                currentRule.BYDAY = dayElement;
-                if (timeArray.length > 0) {
-                    const [hour, minute] = timeArray[0].split(":");
-                    currentRule.BYHOUR = hour;
-                    currentRule.BYMINUTE = minute;
-                    currentRule.INTERVAL = 1;
+        if (isRecurring) {
+            baseRequest.trigger = {
+                type: "SCHEDULED_ABSOLUTE",
+                timeZoneId: timeZoneId,
+                recurrence: {
+                    startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                    endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                    recurrenceRules: recurrenceRules
                 }
-                delete currentRule.UNTIL;
-                delete currentRule.COUNT;
-                delete currentRule.BYSETPOS;
-                finalRrules.push(objectToRRule(currentRule));
-            }
-            break;
-        case "MONTHLY":
-        case "YEARLY":
-            const currentRule = { ...rRuleObject };
-            if (timeArray.length > 0) {
-                const [hour, minute] = timeArray[0].split(":");
-                currentRule.BYHOUR = hour;
-                currentRule.BYMINUTE = minute;
-            }
-            currentRule.INTERVAL = 1;
-            delete currentRule.UNTIL;
-            delete currentRule.COUNT;
-            delete currentRule.BYSETPOS;
-            finalRrules.push(objectToRRule(currentRule));
-            break;
-        default:
-            baseRequest.trigger.recurrence.startDateTime = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss", { timeZone: timeZoneId });
-            baseRequest.trigger.recurrence.recurrenceRules = cleanedRruleArray;
-            break;
+            };
+        } else {
+            baseRequest.trigger = {
+                type: "SCHEDULED_ABSOLUTE",
+                scheduledTime: format(scheduledDateTime, "yyyy-MM-dd'T'HH:mm:ss"),
+                timeZoneId: timeZoneId
+            };
+        }
+        reminderRequests.push(baseRequest);
     }
-    
-    return baseRequest;
+    log.info(`Finalizado buildStandardReminderRequests. ${reminderRequests.length} peticiones creadas.`, { senior, reminderId: reminder.id });
+    return reminderRequests;
 }
 
+/**
+ * Builds reminder requests for medication reminders.
+ * Can create multiple reminders if multiple RRULEs are provided.
+ */
+function buildMedicationReminderRequests(medication, senior, timeZoneId) {
+    log.info('Iniciando buildMedicationReminderRequests', { senior, medicationName: medication.medication });
+    const reminderRequests = [];
+    const rrules = medication.recurrency.split(';').filter(rule => rule.trim().startsWith('RRULE:'));
+
+    for (const rruleString of rrules) {
+        log.debug('Procesando RRULE para medicamento', { rruleString });
+        const rruleObject = parseRRuleToObject(rruleString);
+
+        // A medication reminder is always recurring
+        const baseRequest = {
+            requestTime: new Date().toISOString(),
+            trigger: {
+                type: "SCHEDULED_ABSOLUTE",
+                timeZoneId: timeZoneId,
+                recurrence: {
+                    startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                    endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                    recurrenceRules: [rruleString.trim()] // API expects an array of RRULE strings
+                }
+            },
+            alertInfo: {
+                spokenInfo: {
+                    content: [{
+                        locale: "es-ES",
+                        text: `${medication.medication} -${senior}-`,
+                        ssml: buildSsml(senior, medication.medication)
+                    }]
+                },
+            },
+            pushNotification: { status: "ENABLED" },
+        };
+        reminderRequests.push(baseRequest);
+    }
+    log.info(`Finalizado buildMedicationReminderRequests. ${reminderRequests.length} peticiones creadas.`, { senior, medicationName: medication.medication });
+    return reminderRequests;
+}
+
+/**
+ * Main orchestrator function.
+ * Builds reminder requests based on the provided type.
+ */
+function buildReminderRequests(item, type, senior, timeZoneId) {
+    log.info('Iniciando buildReminderRequests (orquestador)', { type, senior, itemId: item.id || item.medication });
+    if (type === 'medicamentos') {
+        return buildMedicationReminderRequests(item, senior, timeZoneId);
+    }
+    return buildStandardReminderRequests(item, senior, timeZoneId);
+}
 
 module.exports = {
-    buildReminderRequest
+    buildReminderRequests
 }; 

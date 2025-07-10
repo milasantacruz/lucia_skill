@@ -1,3 +1,61 @@
+
+# Plan de Implementación: Pruebas Unitarias con Jest
+
+Este documento describe los pasos para introducir pruebas unitarias en el proyecto, utilizando el framework Jest.
+
+## Objetivo
+
+El objetivo principal es establecer un entorno de pruebas locales que nos permita verificar el comportamiento de los `Intent Handlers` de forma rápida y automatizada. Esto reduce la dependencia de la consola de desarrollador de Alexa para el testing, acelera el ciclo de desarrollo y mejora la calidad y mantenibilidad del código.
+
+## Plan de Implementación
+
+### Paso 1: Configuración del Entorno de Pruebas
+
+**Qué:** Modificar el script `test` en el archivo `lambda/package.json`.
+
+**Por qué:** El script actual no ejecuta ninguna prueba. Necesitamos configurarlo para que invoque a Jest, que es el motor de pruebas que utilizaremos.
+
+**Cómo:**
+1.  Abrir el archivo `lambda/package.json`.
+2.  Localizar la sección `"scripts"`.
+3.  Cambiar la línea `"test": "echo \"Error: no test specified\" && exit 1"` por `"test": "jest"`.
+
+### Paso 2: Creación de la Estructura y el Primer Archivo de Prueba
+
+**Qué:** Crear una carpeta `__tests__` y un archivo de prueba para `AyudaIntentHandler`.
+
+**Por qué:** Jest busca automáticamente archivos de prueba en carpetas con el nombre `__tests__` o archivos que terminen en `.test.js` o `.spec.js`. Seguir esta convención facilita la organización y la ejecución automática de las pruebas.
+
+**Cómo:**
+1.  Dentro de la carpeta `lambda/handlers/`, crear una nueva subcarpeta llamada `__tests__`.
+2.  Dentro de `__tests__`, crear un nuevo archivo llamado `AyudaIntentHandler.test.js`.
+
+### Paso 3: Escritura de la Primera Prueba Unitaria
+
+**Qué:** Escribir el código de la prueba para `AyudaIntentHandler`.
+
+**Por qué:** Este será nuestro caso de estudio para aprender el patrón de pruebas. Aprenderemos a simular la entrada de Alexa (`handlerInput`) y a verificar que la salida de nuestro handler es la correcta.
+
+**Cómo:**
+1.  Importar el `AyudaIntentHandler` en `AyudaIntentHandler.test.js`.
+2.  Utilizar las funciones `describe` e `it` de Jest para estructurar la prueba.
+3.  Crear un objeto `handlerInput` "mock" (simulado) que represente una solicitud válida para `AyudaIntentHandler`.
+4.  Ejecutar el método `AyudaIntentHandler.handle()` con el objeto simulado.
+5.  Utilizar la función `expect()` de Jest para hacer "aserciones" (verificaciones) sobre la respuesta generada, asegurando que contenga el texto esperado.
+
+### Paso 4: Ejecución de las Pruebas
+
+**Qué:** Ejecutar el comando de prueba desde la terminal.
+
+**Por qué:** Este es el paso final que nos permite validar que nuestro handler funciona como se espera y que nuestra prueba está correctamente configurada.
+
+**Cómo:**
+1.  Navegar a la carpeta `lambda` en la terminal.
+2.  Ejecutar el comando `npm test`.
+3.  Observar la salida en la consola, que debería indicar que la prueba ha pasado con éxito.
+
+---
+
 # Plan de Implementación de Mejoras para la Skill "Lucia Te Cuida"
 
 Este documento detalla los pasos recomendados para refactorizar y mejorar la estructura del proyecto de la Skill de Alexa. El objetivo es aumentar la mantenibilidad, escalabilidad y eficiencia del código, siguiendo las mejores prácticas de desarrollo.

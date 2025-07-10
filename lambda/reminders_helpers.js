@@ -1,22 +1,12 @@
 const { getReminders } = require('./lib/api_client');
 const { isNameSimilar } = require("./lib/utils");
-const { buildReminderRequest } = require("./lib/reminder_builder");
+const { buildReminderRequests } = require("./lib/reminder_builder");
+const log = require("./log");
 
 function handleGetRemindersError(error) {
-    if (error.response) {
-        console.error("Server response error:", error.response.data);
-        console.error("Status code:", error.response.status);
-        console.error("Headers:", error.response.headers);
-    } else if (error.request) {
-        console.error("No response received:", error.request);
-    } else {
-        console.error("Error setting up the request:", error.message);
-    }
-    console.error("Config:", error.config);
-
-    const speechText =
-        "Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..";
-    return speechText;
+    log.error('Error al recuperar recordatorios desde la API', {}, error);
+    // El texto para el usuario ya está centralizado en el handler que llama a esta función.
+    // Esta función ahora solo se encarga del logging.
 }
 
 async function parseReminders(
@@ -64,7 +54,7 @@ async function parseReminders(
 async function createReminder(
     sessionAttributes,
     senior,
-    reminder,
+    reminderData, // Renombrado para mayor claridad
     reminderClient,
     timeZoneId,
     currentReminderType
@@ -73,51 +63,54 @@ async function createReminder(
         return `Lo siento, no he podido configurar el recordatorio. Las categorias no coinciden.`;
     }
 
-    const categoryMatches = currentReminderType.some(type => reminder.category.toLowerCase().indexOf(type.toLowerCase()) !== -1);
-
-    if (!categoryMatches) {
-        return null;
-    }
-    console.log("sessionAttributes:::", sessionAttributes);
-    console.log("reminder:::", reminder);
-   // console.log("senior:::", senior);
-   // console.log("timeZoneId:::", timeZoneId);
-   // console.log("currentReminderType:::", currentReminderType);
-
-    const reminderText = reminder.description;
-    const existe = false;
-    if(sessionAttributes.currentTitles.isArray && sessionAttributes.currentTitles.length > 0){
-        existe = isNameSimilar(sessionAttributes.currentTitles, `${reminderText} -${senior}-`, {}, sessionAttributes);
-    }
-
-    if (existe) {
-        return `Ya existe un recordatorio para ${senior} con el titulo ${reminderText}`;
-    }
-
-    const reminderRequest = buildReminderRequest(reminder, senior, timeZoneId);
-
-    // Si el reminderRequest es null, significa que el recordatorio está en el pasado y debe ser ignorado.
-    if (!reminderRequest) {
-        return null;
-    }
-
-    try {
-        const reminderResponse = await reminderClient.createReminder(reminderRequest);
-        console.log("reminderResponse:", reminderResponse);
-        return `He configurado un recordatorio para ti con el título: ${reminderText}.`;
-    } catch (error) {
-        console.error("Error creating reminder:", error);
-        if (error.name === 'ServiceException' && (error.code === 400 || error.code === 404)) { // Ejemplo de códigos de error
-            return `El recordatorio para "${reminderText}" se omitió debido a un error de formato o porque la fecha ya pasó.`;
+    // Para recordatorios estándar, verificamos si la categoría coincide.
+    if (currentReminderType[0] !== 'medicamentos') {
+        const categoryMatches = currentReminderType.some(type => reminderData.category.toLowerCase().indexOf(type.toLowerCase()) !== -1);
+        if (!categoryMatches) {
+            return null; // No es un recordatorio de la categoría solicitada.
         }
-        return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${reminderText}".`;
     }
+    
+    // Aquí usamos el nuevo builder para obtener un array de peticiones
+    const reminderRequests = buildReminderRequests(reminderData, currentReminderType[0], senior, timeZoneId);
+
+    if (!reminderRequests || reminderRequests.length === 0) {
+        // No se generaron recordatorios (ej. todos en el pasado)
+        return null;
+    }
+
+    const reminderPromises = reminderRequests.map(request => reminderClient.createReminder(request));
+    const results = await Promise.allSettled(reminderPromises);
+
+    let successfulCreations = 0;
+    let failedCreations = 0;
+
+    results.forEach(result => {
+        if (result.status === 'fulfilled') {
+            successfulCreations++;
+            log.info("Reminder creado con éxito:", { reminderId: result.value.alertToken });
+        } else {
+            failedCreations++;
+            log.error("Error creando reminder:", { reminderRequest: result.reason.config?.data }, result.reason);
+        }
+    });
+
+    let responseText = "";
+    if (successfulCreations > 0) {
+        responseText += `Se crearon ${successfulCreations} recordatorios. `;
+    }
+    if (failedCreations > 0) {
+        responseText += `Falló la creación de ${failedCreations} recordatorios.`;
+    }
+
+    return responseText.trim();
 }
 
 async function processReminders(handlerInput, seniorName) {
     const { serviceClientFactory } = handlerInput;
     const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
     const attributesManager = handlerInput.attributesManager;
+    log.info('Iniciando processReminders', { seniorName });
     var patients = attributesManager.getSessionAttributes().patients;
     var seniorId = "";
     var senior = patients.find(
@@ -139,7 +132,8 @@ async function processReminders(handlerInput, seniorName) {
                 return handleNoReminders();
             }
         } catch (error) {
-            return handleGetRemindersError(error);
+            handleGetRemindersError(error);
+            return 'GET_REMINDERS_ERROR_MSG';
         }
     } else {
         return handleNoSenior();
