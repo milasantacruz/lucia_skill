@@ -66,8 +66,13 @@ function objectToRRule(rruleObject) {
 }
 
 
-function buildReminderRequest(reminder, senior, timeZoneId) {
-    const reminderText = reminder.description;
+function buildReminderRequest(reminder, senior, timeZoneId, currentReminderType) {
+    const reminderText = "";
+    if(currentReminderType === "medicamento"){
+        reminderText = reminder.medication;
+    }else{
+        reminderText = reminder.description;
+    }
     console.log("reminderText:::", reminder);
     const ssml = buildSsml(senior, reminderText);
 
