@@ -1,7 +1,7 @@
 const { getReminders } = require('./lib/api_client');
 const { isNameSimilar } = require("./lib/utils");
 const { buildReminderRequests } = require("./lib/reminder_builder");
-const log = require("./log");
+const log = require("./lib/log");
 
 function handleGetRemindersError(error) {
     log.error('Error al recuperar recordatorios desde la API', {}, error);
