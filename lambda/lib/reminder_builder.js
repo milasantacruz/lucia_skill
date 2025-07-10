@@ -12,7 +12,7 @@ function buildSsml(senior, reminderText) {
 
     builder
         .say(`${normalizedSenior} tiene un recordatorio con el título:`)
-        .pause({ time: '500ms' })
+        .pause("1s")
         .say(normalizedReminderText);
 
     return builder.ssml();
