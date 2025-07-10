@@ -92,6 +92,34 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
         const allReminderRequests = [];
         const rruleObject = parseRRuleToObject(baseRecurrenceRules[0]); // Assume one base rule for simplicity
 
+        const untilDateValue = rruleObject.UNTIL;
+        let endDateTime;
+
+        if (untilDateValue) {
+            // UNTIL dates in iCal can be like YYYYMMDDTHHMMSSZ. A simple transformation can make it more ISO-like.
+            const isoFriendlyDate = untilDateValue.includes('T') ?
+                untilDateValue.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, '$1-$2-$3T$4:$5:$6') :
+                untilDateValue.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+            
+            const parsedUntilDate = new Date(isoFriendlyDate);
+            if (!isNaN(parsedUntilDate.getTime())) {
+                endDateTime = format(utcToZonedTime(parsedUntilDate, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss");
+                log.info(`UNTIL date from RRULE is overriding end_date. New endDateTime: ${endDateTime}`);
+            } else {
+                log.warn(`Invalid UNTIL date format: '${untilDateValue}'. Falling back to reminder.end_date.`);
+                if (reminder.end_date) {
+                    endDateTime = format(utcToZonedTime(new Date(reminder.end_date), timeZoneId), "yyyy-MM-dd'T'HH:mm:ss");
+                }
+            }
+        } else if (reminder.end_date) {
+            endDateTime = format(utcToZonedTime(new Date(reminder.end_date), timeZoneId), "yyyy-MM-dd'T'HH:mm:ss");
+        }
+
+        // Clean properties from the object so they aren't in the final RRULE string
+        delete rruleObject.UNTIL;
+        delete rruleObject.COUNT;
+        delete rruleObject.BYSETPOS;
+
         if (rruleObject.FREQ === 'WEEKLY') {
             log.info('Manejando lógica WEEKLY: una petición por hora.');
             for (const time of hours) {
@@ -100,11 +128,7 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
                 const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
 
                 for (const day of days) {
-                    const tempRule = { ...rruleObject };
-                    delete tempRule.UNTIL;
-                    delete tempRule.COUNT;
-                    delete tempRule.BYSETPOS;
-                    const newRule = { ...tempRule, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                    const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
                     rulesForThisHour.push(objectToRRule(newRule));
                 }
 
@@ -116,7 +140,7 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
                             timeZoneId: timeZoneId,
                             recurrence: {
                                 startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
-                                endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                                endDateTime: endDateTime,
                                 recurrenceRules: rulesForThisHour
                             }
                         }
@@ -128,11 +152,7 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
             const finalRules = [];
             for (const time of hours) {
                 const [hour, minute, second] = time.split(':');
-                const tempRule = { ...rruleObject };
-                delete tempRule.UNTIL;
-                delete tempRule.COUNT;
-                delete tempRule.BYSETPOS;
-                const newRule = { ...tempRule, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
                 finalRules.push(objectToRRule(newRule));
             }
 
@@ -144,7 +164,7 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
                         timeZoneId: timeZoneId,
                         recurrence: {
                             startDateTime: format(utcToZonedTime(reminder.start_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
-                            endDateTime: reminder.end_date ? format(utcToZonedTime(reminder.end_date, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                            endDateTime: endDateTime,
                             recurrenceRules: finalRules
                         }
                     }
