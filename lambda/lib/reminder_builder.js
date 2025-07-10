@@ -69,12 +69,14 @@ function objectToRRule(rruleObject) {
 function buildReminderRequest(reminder, senior, timeZoneId, currentReminderType) {
     var reminderText ="";
     if(currentReminderType === "medicamentos"){
+        console.log("xreminder::medicamentos");
         reminderText = reminder.title;
     }else{
+        console.log("xreminder::no recordatorios");
         reminderText = reminder.description;
     }
     console.log("xcurrentReminderType:::", currentReminderType);
-    console.log("xreminderText:::", reminder);
+    console.log("xreminderText:::", reminder.title);
     const ssml = buildSsml(senior, reminderText);
 
     const hoursString = reminder.hours.replace(/\\"/g, '"');
