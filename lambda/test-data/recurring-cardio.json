@@ -1,14 +1,13 @@
 {
-    "id": 198,
-    "patient": 81,
-    "reminder_types": "Control cardiovascular con médico",
-    "status": true,
-    "created_at": "2024-08-25 00:08:18",
-    "updated_at": "2024-08-25 00:08:18",
-    "category": "Control cardiovascular con médico",
-    "description": "trte",
-    "hours": "[\"13:32:00\"]",
-    "start_date": "2025-06-09",
-    "end_date": "2074-09-02",
-    "recurrence": "[\"RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE;UNTIL=20250630\"]"
+    "medication": "Atorvastatina",
+    "dosis": null,
+    "quantity": 6666.0,
+    "uom": "mg",
+    "dosis_qty": 513.0,
+    "dosis_uom": "mg",
+    "recurrency": "RRULE:FREQ=DAILY;INTERVAL=1;BYHOUR=0;BYMINUTE=0;BYSECOND=0; RRULE:FREQ=DAILY;INTERVAL=1;BYHOUR=13;BYMINUTE=6;BYSECOND=0;",
+    "date_start": "2025-05-28",
+    "date_end": "2025-06-29",
+    "notify": "[]",
+    "alarm": null
 }

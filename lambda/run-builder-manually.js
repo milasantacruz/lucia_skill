@@ -44,14 +44,37 @@ function run() {
     }
     
     try {
-        const reminder = JSON.parse(reminderJsonString);
+        const reminderData = JSON.parse(reminderJsonString);
 
-        console.log(`\\nProcesando recordatorio con ID: ${reminder.id || 'N/A'}...`);
+        // Determine reminder type and ID based on available properties
+        let itemType;
+        let itemId;
+        let reminderText;
 
-        const requests = buildReminderRequests(reminder, DEFAULT_TYPE, DEFAULT_SENIOR_NAME, DEFAULT_TIMEZONE);
+        if (reminderData.medication) {
+            itemType = 'medicamentos';
+            itemId = reminderData.medication;
+            reminderText = reminderData.medication;
+        } else if (reminderData.description) {
+            itemType = 'standard';
+            itemId = reminderData.id || 'N/A';
+            reminderText = reminderData.description;
+        } else {
+            console.error('El archivo JSON no contiene ni "medication" ni "description". No se puede determinar el tipo de recordatorio.');
+            process.exit(1);
+        }
 
-        console.log("\\n--- Solicitud(es) generada(s) para la API de Alexa ---");
-        if (requests.length > 0) {
+        console.log(`\nProcesando recordatorio con ID: ${itemId}...`);
+
+        // Use a mock senior name for testing purposes
+        const seniorName = "Usuario de Prueba";
+        const timeZoneId = "Europe/Madrid";
+
+        // Call the builder function
+        const requests = buildReminderRequests(reminderData, itemType, seniorName, timeZoneId);
+
+        if (requests && requests.length > 0) {
+            console.log(`\nSe generaron ${requests.length} peticiones de recordatorio:`);
             console.log(JSON.stringify(requests, null, 2));
         } else {
             console.log("[] (No se generó ninguna solicitud. Probablemente el recordatorio está en el pasado).");

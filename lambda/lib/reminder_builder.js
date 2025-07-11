@@ -234,7 +234,12 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
 function buildMedicationReminderRequests(medication, senior, timeZoneId) {
     log.info('Iniciando buildMedicationReminderRequests', { senior, medicationName: medication.medication });
     const reminderRequests = [];
-    const rrules = medication.recurrency.split(';').filter(rule => rule.trim().startsWith('RRULE:'));
+    
+    // Split by "RRULE:" keyword. Handles one or more rules in the string.
+    const rrules = medication.recurrency
+        .split('RRULE:')
+        .filter(r => r.trim() !== '') // Remove empty strings that result from splitting
+        .map(r => 'RRULE:' + r.trim()); // Add back the "RRULE:" prefix and trim whitespace
 
     for (const rruleString of rrules) {
         log.debug('Procesando RRULE para medicamento', { rruleString });
