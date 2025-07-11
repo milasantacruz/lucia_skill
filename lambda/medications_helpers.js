@@ -41,7 +41,7 @@ async function createMedication(
         category: 'medicamento'
     };
     
-    const reminderRequest = buildReminderRequest(reminderData, senior, timeZoneId, currentReminderType);
+    const reminderRequest = buildReminderRequests(reminderData, currentReminderType, senior, timeZoneId);
 
     try {
         const reminderResponse = await reminderClient.createReminder(reminderRequest);
