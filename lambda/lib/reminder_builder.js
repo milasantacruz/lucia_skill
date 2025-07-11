@@ -258,7 +258,6 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
     }
 
     const reminderRequests = [];
-    const allFinalRules = []; // Collect all rules into a single array for one request.
 
     // Split by "RRULE:" keyword. Handles one or more rules in the string.
     const rrules = medication.recurrency
@@ -266,58 +265,60 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
         .filter(r => r.trim() !== '') // Remove empty strings that result from splitting
         .map(r => 'RRULE:' + r.trim()); // Add back the "RRULE:" prefix and trim whitespace
 
+    // Each RRULE from the database will generate a separate request to the Alexa API.
     for (const rruleString of rrules) {
-        log.debug('Procesando RRULE para medicamento', { rruleString });
+        log.debug('Procesando RRULE para medicamento para crear una petición separada', { rruleString });
         
         const rruleObject = parseRRuleToObject(rruleString);
+        const rulesForThisRequest = [];
 
         // Standardize time values to ensure two-digit padding (e.g., 09, 00)
         if (rruleObject.BYHOUR !== undefined) rruleObject.BYHOUR = String(rruleObject.BYHOUR).padStart(2, '0');
         if (rruleObject.BYMINUTE !== undefined) rruleObject.BYMINUTE = String(rruleObject.BYMINUTE).padStart(2, '0');
         if (rruleObject.BYSECOND !== undefined) rruleObject.BYSECOND = String(rruleObject.BYSECOND).padStart(2, '0');
 
-        // For WEEKLY reminders, the API expects each day in a separate RRULE.
+        // For WEEKLY reminders, the API expects each day in a separate RRULE string within the same request.
         if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
-            log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas.');
+            log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas para una única petición.');
             const days = rruleObject.BYDAY;
             const baseRule = { ...rruleObject };
             delete baseRule.BYDAY; // Remove the multi-day property before creating individual rules.
             
             for (const day of days) {
                 const newRuleObject = { ...baseRule, BYDAY: day };
-                allFinalRules.push(objectToRRule(newRuleObject));
+                rulesForThisRequest.push(objectToRRule(newRuleObject));
             }
         } else {
             // For other frequencies, use the now-padded rule object.
-            allFinalRules.push(objectToRRule(rruleObject));
+            rulesForThisRequest.push(objectToRRule(rruleObject));
         }
-    }
 
-    // After processing all rrules, if we have any, create a single request containing all rules.
-    if (allFinalRules.length > 0) {
-        const baseRequest = {
-            requestTime: new Date().toISOString(),
-            trigger: {
-                type: "SCHEDULED_ABSOLUTE",
-                timeZoneId: timeZoneId,
-                recurrence: {
-                    startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
-                    endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: allFinalRules // Use the collected rules
-                }
-            },
-            alertInfo: {
-                spokenInfo: {
-                    content: [{
-                        locale: "es-ES",
-                        text: `${medication.medication} -${senior}-`,
-                        ssml: buildSsml(senior, medication.medication)
-                    }]
+        // If rules were generated for this rruleString, create a complete request object.
+        if (rulesForThisRequest.length > 0) {
+            const request = {
+                requestTime: new Date().toISOString(),
+                trigger: {
+                    type: "SCHEDULED_ABSOLUTE",
+                    timeZoneId: timeZoneId,
+                    recurrence: {
+                        startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                        endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                        recurrenceRules: rulesForThisRequest
+                    }
                 },
-            },
-            pushNotification: { status: "ENABLED" },
-        };
-        reminderRequests.push(baseRequest);
+                alertInfo: {
+                    spokenInfo: {
+                        content: [{
+                            locale: "es-ES",
+                            text: `${medication.medication} -${senior}-`,
+                            ssml: buildSsml(senior, medication.medication)
+                        }]
+                    },
+                },
+                pushNotification: { status: "ENABLED" },
+            };
+            reminderRequests.push(request);
+        }
     }
     
     log.info(`Finalizado buildMedicationReminderRequests. ${reminderRequests.length} peticiones creadas.`, { senior, medicationName: medication.medication });
