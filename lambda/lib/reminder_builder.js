@@ -271,6 +271,11 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
         
         const rruleObject = parseRRuleToObject(rruleString);
 
+        // Standardize time values to ensure two-digit padding (e.g., 09, 00)
+        if (rruleObject.BYHOUR !== undefined) rruleObject.BYHOUR = String(rruleObject.BYHOUR).padStart(2, '0');
+        if (rruleObject.BYMINUTE !== undefined) rruleObject.BYMINUTE = String(rruleObject.BYMINUTE).padStart(2, '0');
+        if (rruleObject.BYSECOND !== undefined) rruleObject.BYSECOND = String(rruleObject.BYSECOND).padStart(2, '0');
+
         // For WEEKLY reminders, the API expects each day in a separate RRULE.
         if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
             log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas.');
@@ -283,9 +288,8 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
                 allFinalRules.push(objectToRRule(newRuleObject));
             }
         } else {
-            // For other frequencies, just use the original rule string.
-            const cleanRRuleString = rruleString.replace(/;$/, "");
-            allFinalRules.push(cleanRRuleString);
+            // For other frequencies, use the now-padded rule object.
+            allFinalRules.push(objectToRRule(rruleObject));
         }
     }
 
