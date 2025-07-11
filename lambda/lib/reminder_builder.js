@@ -265,59 +265,85 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
         .filter(r => r.trim() !== '') // Remove empty strings that result from splitting
         .map(r => 'RRULE:' + r.trim()); // Add back the "RRULE:" prefix and trim whitespace
 
-    // Each RRULE from the database will generate a separate request to the Alexa API.
-    for (const rruleString of rrules) {
-        log.debug('Procesando RRULE para medicamento para crear una petición separada', { rruleString });
-        
-        const rruleObject = parseRRuleToObject(rruleString);
-        const rulesForThisRequest = [];
+    if (rrules.length === 0) {
+        return [];
+    }
+    
+    const parsedRRuleObjects = rrules.map(r => parseRRuleToObject(r));
 
-        // Standardize time values to ensure two-digit padding (e.g., 09, 00)
-        if (rruleObject.BYHOUR !== undefined) rruleObject.BYHOUR = String(rruleObject.BYHOUR).padStart(2, '0');
-        if (rruleObject.BYMINUTE !== undefined) rruleObject.BYMINUTE = String(rruleObject.BYMINUTE).padStart(2, '0');
-        if (rruleObject.BYSECOND !== undefined) rruleObject.BYSECOND = String(rruleObject.BYSECOND).padStart(2, '0');
-
-        // For WEEKLY reminders, the API expects each day in a separate RRULE string within the same request.
-        if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
-            log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas para una única petición.');
-            const days = rruleObject.BYDAY;
-            const baseRule = { ...rruleObject };
-            delete baseRule.BYDAY; // Remove the multi-day property before creating individual rules.
-            
-            for (const day of days) {
-                const newRuleObject = { ...baseRule, BYDAY: day };
-                rulesForThisRequest.push(objectToRRule(newRuleObject));
+    // Determine the strategy based on the frequency of the first rule.
+    // Assumes all rules for a single medication share the same frequency (e.g., all DAILY or all WEEKLY).
+    const strategy = parsedRRuleObjects[0].FREQ === 'DAILY' ? 'group' : 'separate';
+    log.info(`Estrategia de creación de recordatorios de medicamento seleccionada: ${strategy}`, { medicationName: medication.medication });
+    
+    // Create a template for the request to avoid repetition.
+    const baseRequestTemplate = {
+        requestTime: new Date().toISOString(),
+        trigger: {
+            type: "SCHEDULED_ABSOLUTE",
+            timeZoneId: timeZoneId,
+            recurrence: {
+                startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
+                endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
+                // recurrenceRules will be populated based on the strategy.
             }
-        } else {
-            // For other frequencies, use the now-padded rule object.
-            rulesForThisRequest.push(objectToRRule(rruleObject));
+        },
+        alertInfo: {
+            spokenInfo: {
+                content: [{
+                    locale: "es-ES",
+                    text: `${medication.medication} -${senior}-`,
+                    ssml: buildSsml(senior, medication.medication)
+                }]
+            },
+        },
+        pushNotification: { status: "ENABLED" },
+    };
+
+    if (strategy === 'group') {
+        // --- GROUP (DAILY) LOGIC: All RRULEs go into a single request. ---
+        const allFinalRules = [];
+        for (const rruleObject of parsedRRuleObjects) {
+            // Standardize time values
+            if (rruleObject.BYHOUR !== undefined) rruleObject.BYHOUR = String(rruleObject.BYHOUR).padStart(2, '0');
+            if (rruleObject.BYMINUTE !== undefined) rruleObject.BYMINUTE = String(rruleObject.BYMINUTE).padStart(2, '0');
+            if (rruleObject.BYSECOND !== undefined) rruleObject.BYSECOND = String(rruleObject.BYSECOND).padStart(2, '0');
+            allFinalRules.push(objectToRRule(rruleObject));
         }
 
-        // If rules were generated for this rruleString, create a complete request object.
-        if (rulesForThisRequest.length > 0) {
-            const request = {
-                requestTime: new Date().toISOString(),
-                trigger: {
-                    type: "SCHEDULED_ABSOLUTE",
-                    timeZoneId: timeZoneId,
-                    recurrence: {
-                        startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
-                        endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                        recurrenceRules: rulesForThisRequest
-                    }
-                },
-                alertInfo: {
-                    spokenInfo: {
-                        content: [{
-                            locale: "es-ES",
-                            text: `${medication.medication} -${senior}-`,
-                            ssml: buildSsml(senior, medication.medication)
-                        }]
-                    },
-                },
-                pushNotification: { status: "ENABLED" },
-            };
-            reminderRequests.push(request);
+        if (allFinalRules.length > 0) {
+            const finalRequest = JSON.parse(JSON.stringify(baseRequestTemplate)); // Deep copy
+            finalRequest.trigger.recurrence.recurrenceRules = allFinalRules;
+            reminderRequests.push(finalRequest);
+        }
+
+    } else {
+        // --- SEPARATE (WEEKLY/OTHER) LOGIC: Each RRULE gets its own request. ---
+        for (const rruleObject of parsedRRuleObjects) {
+            const rulesForThisRequest = [];
+            
+            // Standardize time values
+            if (rruleObject.BYHOUR !== undefined) rruleObject.BYHOUR = String(rruleObject.BYHOUR).padStart(2, '0');
+            if (rruleObject.BYMINUTE !== undefined) rruleObject.BYMINUTE = String(rruleObject.BYMINUTE).padStart(2, '0');
+            if (rruleObject.BYSECOND !== undefined) rruleObject.BYSECOND = String(rruleObject.BYSECOND).padStart(2, '0');
+
+            if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
+                // Expand days into separate rules for this request
+                const days = rruleObject.BYDAY;
+                const baseRule = { ...rruleObject };
+                delete baseRule.BYDAY;
+                for (const day of days) {
+                    rulesForThisRequest.push(objectToRRule({ ...baseRule, BYDAY: day }));
+                }
+            } else {
+                rulesForThisRequest.push(objectToRRule(rruleObject));
+            }
+
+            if (rulesForThisRequest.length > 0) {
+                const finalRequest = JSON.parse(JSON.stringify(baseRequestTemplate)); // Deep copy
+                finalRequest.trigger.recurrence.recurrenceRules = rulesForThisRequest;
+                reminderRequests.push(finalRequest);
+            }
         }
     }
     
