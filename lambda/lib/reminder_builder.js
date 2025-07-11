@@ -98,8 +98,44 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
         const allReminderRequests = [];
         const rruleObject = parseRRuleToObject(baseRecurrenceRules[0]); // Assume one base rule for simplicity
 
-        // Revert to simpler end date handling, directly from the reminder object.
-        const endDateTime = reminder.end_date ? format(utcToZonedTime(new Date(reminder.end_date), timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined;
+        const untilDateValue = rruleObject.UNTIL;
+        let endDateTime; // This will be the string for the Alexa API
+        let endDateForComparison; // This will be a Date object for checks
+
+        if (untilDateValue) {
+            const untilDateString = String(untilDateValue);
+            // Handle YYYYMMDD and make it inclusive by setting time to end of day.
+            // This ensures reminders on the last day are included.
+            const isoFriendlyDate = untilDateString.includes('T') ?
+                untilDateString.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, '$1-$2-$3T$4:$5:$6') :
+                untilDateString.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3T23:59:59');
+
+            const parsedUntilDate = new Date(isoFriendlyDate);
+            if (!isNaN(parsedUntilDate.getTime())) {
+                endDateForComparison = parsedUntilDate;
+                log.info(`UNTIL date from RRULE ('${untilDateValue}') is being used, interpreted as: ${isoFriendlyDate}`);
+            } else {
+                log.warn(`Invalid UNTIL date format: '${untilDateValue}'. Falling back to reminder.end_date.`);
+                if (reminder.end_date) {
+                    endDateForComparison = new Date(reminder.end_date);
+                }
+            }
+        } else if (reminder.end_date) {
+            endDateForComparison = new Date(reminder.end_date);
+        }
+
+        // If an end date is specified (from UNTIL or end_date), check if it's in the past.
+        if (endDateForComparison) {
+            if (isBefore(endDateForComparison, new Date())) {
+                log.warn(`La fecha de fin del recordatorio recurrente (${endDateForComparison.toISOString()}) ya ha pasado. No se crearán peticiones.`, { reminderId: reminder.id });
+                return []; // Stop processing and return no requests
+            }
+
+            // If the date is valid and in the future, format it for the API request.
+            // This converts the UTC date to a local date string for the given timezone.
+            endDateTime = format(utcToZonedTime(endDateForComparison, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss");
+            log.info(`endDateTime for recurrence set to: ${endDateTime}`);
+        }
 
         // Clean properties from the object so they aren't in the final RRULE string
         delete rruleObject.UNTIL;
