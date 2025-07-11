@@ -3,7 +3,7 @@ const { utcToZonedTime } = require("date-fns-tz");
 const Speech = require('ssml-builder');
 const { getMedicamentos } = require("./lib/api_client");
 const { normalizeString } = require("./lib/utils");
-const { buildReminderRequest } = require("./lib/reminder_builder"); // Reutilizamos el builder!
+const { buildReminderRequests } = require("./lib/reminder_builder"); // Reutilizamos el builder!
 
 function splitRRules(rruleString) {
     rruleString = rruleString.trim();
