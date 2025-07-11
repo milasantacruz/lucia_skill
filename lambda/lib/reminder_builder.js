@@ -247,7 +247,8 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
     }
 
     const reminderRequests = [];
-    
+    const allFinalRules = []; // Collect all rules into a single array for one request.
+
     // Split by "RRULE:" keyword. Handles one or more rules in the string.
     const rrules = medication.recurrency
         .split('RRULE:')
@@ -259,31 +260,26 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
         
         const rruleObject = parseRRuleToObject(rruleString);
 
-        // Clean properties from the object so they aren't in the final RRULE string if we rebuild it
-        delete rruleObject.UNTIL;
-        delete rruleObject.COUNT;
-        delete rruleObject.BYSETPOS;
-
-        let finalRules;
-
-        // The Alexa API for WEEKLY reminders expects each day in a separate RRULE.
+        // For WEEKLY reminders, the API expects each day in a separate RRULE.
         if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
             log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas.');
-            finalRules = [];
             const days = rruleObject.BYDAY;
-            // Create a new rule string for each day of the week.
+            const baseRule = { ...rruleObject };
+            delete baseRule.BYDAY; // Remove the multi-day property before creating individual rules.
+            
             for (const day of days) {
-                const newRuleObject = { ...rruleObject, BYDAY: day };
-                finalRules.push(objectToRRule(newRuleObject));
+                const newRuleObject = { ...baseRule, BYDAY: day };
+                allFinalRules.push(objectToRRule(newRuleObject));
             }
         } else {
-            // For other frequencies or single-day weekly rules, just use the original rule string.
-            // Remove any trailing semicolon from the rule, as it can cause API errors.
+            // For other frequencies, just use the original rule string.
             const cleanRRuleString = rruleString.replace(/;$/, "");
-            finalRules = [cleanRRuleString];
+            allFinalRules.push(cleanRRuleString);
         }
+    }
 
-        // A medication reminder is always recurring
+    // After processing all rrules, if we have any, create a single request containing all rules.
+    if (allFinalRules.length > 0) {
         const baseRequest = {
             requestTime: new Date().toISOString(),
             trigger: {
@@ -292,7 +288,7 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
                 recurrence: {
                     startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
                     endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: finalRules
+                    recurrenceRules: allFinalRules // Use the collected rules
                 }
             },
             alertInfo: {
@@ -308,6 +304,7 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
         };
         reminderRequests.push(baseRequest);
     }
+    
     log.info(`Finalizado buildMedicationReminderRequests. ${reminderRequests.length} peticiones creadas.`, { senior, medicationName: medication.medication });
     return reminderRequests;
 }
