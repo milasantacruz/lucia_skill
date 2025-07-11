@@ -1,21 +1,6 @@
-const { format, addMinutes } = require("date-fns");
-const { utcToZonedTime } = require("date-fns-tz");
-const Speech = require('ssml-builder');
 const { getMedicamentos } = require("./lib/api_client");
-const { normalizeString } = require("./lib/utils");
-const { buildReminderRequests } = require("./lib/reminder_builder"); // Reutilizamos el builder!
-
-function splitRRules(rruleString) {
-    rruleString = rruleString.trim();
-    const rruleArray = rruleString.split(" RRULE:");
-    if (rruleArray[0].startsWith("RRULE:")) {
-        rruleArray[0] = rruleArray[0].substring(6);
-    }
-    for (let i = 1; i < rruleArray.length; i++) {
-        rruleArray[i] = rruleArray[i];
-    }
-    return rruleArray;
-}
+const { buildReminderRequests } = require("./lib/reminder_builder");
+const log = require('./lib/log');
 
 async function createMedication(
     sessionAtribute,
@@ -25,35 +10,44 @@ async function createMedication(
     timeZoneId,
     currentReminderType
 ) {
-    // La lógica de negocio para un medicamento es crear un objeto "reminder" compatible
-    // y luego usar el mismo builder.
-    console.log("medication:::", medication);
-    console.log("senior:::", senior);
-    console.log("timeZoneId:::", timeZoneId);
-    console.log("reminderClient:::", reminderClient);
-    console.log("currentReminderType:::", currentReminderType);
-    const reminderData = {
-        title: medication.medication,
-        hours: "[]", // Los medicamentos en tu estructura no parecen tener horas específicas, se usa la recurrencia
-        start_date: medication.date_start,
-        end_date: medication.date_end,
-        recurrence: JSON.stringify(splitRRules(medication.recurrency)),
-        category: 'medicamento'
-    };
+    log.info('Iniciando createMedication', { senior, medicationName: medication.medication });
     
-    const reminderRequest = buildReminderRequests(reminderData, currentReminderType, senior, timeZoneId);
+    const reminderType = Array.isArray(currentReminderType) ? currentReminderType[0] : currentReminderType;
 
-    try {
-        const reminderResponse = await reminderClient.createReminder(reminderRequest);
-        console.log("reminderResponse:", reminderResponse);
-        return `He configurado el recordatorio de medicamento: ${medication.medication}.`;
-    } catch (error) {
-        console.error("Error creating medication reminder:", error);
-        if (error.name === 'ServiceException') {
-            return `El recordatorio para "${medication.medication}" se omitió debido a un error.`;
-        }
-        return `Lo siento, ocurrió un error inesperado al configurar el recordatorio para "${medication.medication}".`;
+    const reminderRequests = buildReminderRequests(medication, reminderType, senior, timeZoneId);
+
+    if (!reminderRequests || reminderRequests.length === 0) {
+        log.warn('No se generaron peticiones de recordatorio para el medicamento.', { medication });
+        return `No se crearon recordatorios para ${medication.medication}, puede que su fecha de fin ya haya pasado.`;
     }
+
+    const reminderPromises = reminderRequests.map(request => {
+        log.info('Enviando la siguiente solicitud de creación de recordatorio de medicamento a la API de Alexa:', { request });
+        return reminderClient.createReminder(request);
+    });
+    
+    const results = await Promise.allSettled(reminderPromises);
+
+    const successfulCreations = results.filter(r => r.status === 'fulfilled').length;
+    const failedCreations = results.length - successfulCreations;
+
+    results.forEach(result => {
+        if (result.status === 'fulfilled') {
+            log.info("Reminder de medicamento creado con éxito:", { reminderId: result.value.alertToken });
+        } else {
+            log.error("Error creando reminder de medicamento:", { error: result.reason.message }, result.reason);
+        }
+    });
+
+    let responseText = "";
+    if (successfulCreations > 0) {
+        responseText += `He configurado ${successfulCreations} recordatorios para ${medication.medication}. `;
+    }
+    if (failedCreations > 0) {
+        responseText += `Falló la creación de ${failedCreations} recordatorios para ${medication.medication}.`;
+    }
+
+    return responseText.trim() || 'No se configuró ningún recordatorio.';
 }
 
 

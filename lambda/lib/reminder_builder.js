@@ -280,7 +280,11 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
  */
 function buildReminderRequests(item, type, senior, timeZoneId) {
     log.info('Iniciando buildReminderRequests (orquestador)', { type, senior, itemId: item.id || item.medication });
-    if (type.isArray && type[0] === 'medicamentos') {
+    
+    // Handle inconsistent 'type' parameter (string or array) for robustness
+    const isMedication = (Array.isArray(type) && type[0] === 'medicamentos') || type === 'medicamentos';
+
+    if (isMedication) {
         return buildMedicationReminderRequests(item, senior, timeZoneId);
     }
     return buildStandardReminderRequests(item, senior, timeZoneId);
