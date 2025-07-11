@@ -150,7 +150,13 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
                 const days = Array.isArray(rruleObject.BYDAY) ? rruleObject.BYDAY : [rruleObject.BYDAY];
 
                 for (const day of days) {
-                    const newRule = { ...rruleObject, BYDAY: day, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                    const newRule = { 
+                        ...rruleObject, 
+                        BYDAY: day, 
+                        BYHOUR: hour.padStart(2, '0'), 
+                        BYMINUTE: minute.padStart(2, '0'), 
+                        BYSECOND: second.padStart(2, '0') 
+                    };
                     rulesForThisHour.push(objectToRRule(newRule));
                 }
 
@@ -174,7 +180,12 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
             const finalRules = [];
             for (const time of hours) {
                 const [hour, minute, second] = time.split(':');
-                const newRule = { ...rruleObject, BYHOUR: hour, BYMINUTE: minute, BYSECOND: second };
+                const newRule = { 
+                    ...rruleObject, 
+                    BYHOUR: hour.padStart(2, '0'), 
+                    BYMINUTE: minute.padStart(2, '0'), 
+                    BYSECOND: second.padStart(2, '0') 
+                };
                 finalRules.push(objectToRRule(newRule));
             }
 
