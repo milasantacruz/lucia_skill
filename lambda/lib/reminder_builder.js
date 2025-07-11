@@ -257,8 +257,31 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
     for (const rruleString of rrules) {
         log.debug('Procesando RRULE para medicamento', { rruleString });
         
-        // Remove any trailing semicolon from the rule, as it can cause API errors.
-        const cleanRRuleString = rruleString.replace(/;$/, "");
+        const rruleObject = parseRRuleToObject(rruleString);
+
+        // Clean properties from the object so they aren't in the final RRULE string if we rebuild it
+        delete rruleObject.UNTIL;
+        delete rruleObject.COUNT;
+        delete rruleObject.BYSETPOS;
+
+        let finalRules;
+
+        // The Alexa API for WEEKLY reminders expects each day in a separate RRULE.
+        if (rruleObject.FREQ === 'WEEKLY' && Array.isArray(rruleObject.BYDAY) && rruleObject.BYDAY.length > 1) {
+            log.info('Manejando lógica WEEKLY para medicamento: expandiendo BYDAY en múltiples reglas.');
+            finalRules = [];
+            const days = rruleObject.BYDAY;
+            // Create a new rule string for each day of the week.
+            for (const day of days) {
+                const newRuleObject = { ...rruleObject, BYDAY: day };
+                finalRules.push(objectToRRule(newRuleObject));
+            }
+        } else {
+            // For other frequencies or single-day weekly rules, just use the original rule string.
+            // Remove any trailing semicolon from the rule, as it can cause API errors.
+            const cleanRRuleString = rruleString.replace(/;$/, "");
+            finalRules = [cleanRRuleString];
+        }
 
         // A medication reminder is always recurring
         const baseRequest = {
@@ -269,7 +292,7 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
                 recurrence: {
                     startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
                     endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: [cleanRRuleString] // API expects an array of RRULE strings
+                    recurrenceRules: finalRules
                 }
             },
             alertInfo: {
