@@ -233,6 +233,19 @@ function buildStandardReminderRequests(reminder, senior, timeZoneId) {
  */
 function buildMedicationReminderRequests(medication, senior, timeZoneId) {
     log.info('Iniciando buildMedicationReminderRequests', { senior, medicationName: medication.medication });
+
+    // First, check if the medication's end date is in the past to avoid creating expired reminders.
+    if (medication.date_end) {
+        const endDateForComparison = new Date(medication.date_end);
+        // Set to the end of the day (UTC) to make the check inclusive for the last day.
+        endDateForComparison.setUTCHours(23, 59, 59, 999);
+
+        if (isBefore(endDateForComparison, new Date())) {
+            log.warn(`La fecha de fin del medicamento (${medication.date_end}) ya ha pasado. No se crearán peticiones.`, { medicationName: medication.medication });
+            return []; // Stop processing, return no requests.
+        }
+    }
+
     const reminderRequests = [];
     
     // Split by "RRULE:" keyword. Handles one or more rules in the string.
@@ -243,7 +256,9 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
 
     for (const rruleString of rrules) {
         log.debug('Procesando RRULE para medicamento', { rruleString });
-        const rruleObject = parseRRuleToObject(rruleString);
+        
+        // Remove any trailing semicolon from the rule, as it can cause API errors.
+        const cleanRRuleString = rruleString.replace(/;$/, "");
 
         // A medication reminder is always recurring
         const baseRequest = {
@@ -254,7 +269,7 @@ function buildMedicationReminderRequests(medication, senior, timeZoneId) {
                 recurrence: {
                     startDateTime: format(utcToZonedTime(medication.date_start, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss"),
                     endDateTime: medication.date_end ? format(utcToZonedTime(medication.date_end, timeZoneId), "yyyy-MM-dd'T'HH:mm:ss") : undefined,
-                    recurrenceRules: [rruleString.trim()] // API expects an array of RRULE strings
+                    recurrenceRules: [cleanRRuleString] // API expects an array of RRULE strings
                 }
             },
             alertInfo: {
