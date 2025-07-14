@@ -65,18 +65,17 @@ async function createReminder(
 ) {
     console.log("currentReminderType:", currentReminderType);
     console.log("remindersCategorys:", sessionAttributes.remindersCategorys);
-    if (!currentReminderType || !Array.isArray(currentReminderType)) {
+    var remindersCategorys = sessionAttributes.remindersCategorys;
+    if (!remindersCategorys || !Array.isArray(remindersCategorys)) {
         return `Lo siento, no he podido configurar el recordatorio. Las categorias no coinciden.`;
     }
 
-    // Para recordatorios estándar, verificamos si la categoría coincide.
-    if (currentReminderType[0] !== 'medicamentos') {
-        const categoryMatches = currentReminderType.some(type => reminderData.category.toLowerCase().indexOf(type.toLowerCase()) !== -1);
-        if (!categoryMatches) {
-            return null; // No es un recordatorio de la categoría solicitada.
-        }
-    }
     
+    const categoryMatches = remindersCategorys.some(type => reminderData.category.toLowerCase().indexOf(type.toLowerCase()) !== -1);
+    if (!categoryMatches) {
+        return null; // No es un recordatorio de la categoría solicitada.
+    }
+   
     // Aquí usamos el nuevo builder para obtener un array de peticiones
     const reminderRequests = buildReminderRequests(reminderData, currentReminderType[0], senior, timeZoneId);
 
