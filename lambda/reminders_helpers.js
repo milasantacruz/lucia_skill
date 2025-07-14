@@ -63,6 +63,8 @@ async function createReminder(
     timeZoneId,
     currentReminderType
 ) {
+    console.log("currentReminderType:", currentReminderType);
+    console.log("remindersCategorys:", sessionAttributes.remindersCategorys);
     if (!currentReminderType || !Array.isArray(currentReminderType)) {
         return `Lo siento, no he podido configurar el recordatorio. Las categorias no coinciden.`;
     }
