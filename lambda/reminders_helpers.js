@@ -21,23 +21,25 @@ async function parseReminders(
     currentReminderType = sessionAttributes.currentReminderType;
     sessionAttributes.reminders = reminders;
     sessionAttributes.currentService = "recordatorios";
-    attributesManager.setSessionAttributes(sessionAttributes);
+    
     reminders.map((reminder) => {
         var currentCategory = reminder.category;
         remindersCategorys.add(currentCategory);
     });
 
     remindersCategorys = Array.from(remindersCategorys);
-
+    sessionAttributes.remindersCategorys = remindersCategorys;
     console.log("reminder_type:", currentReminderType);
     console.log("remindersCategorys:", remindersCategorys);
+    
+    attributesManager.setSessionAttributes(sessionAttributes);
 
-    if (Array.isArray(currentReminderType) && currentReminderType.length === 0) {
+    if (Array.isArray(remindersCategorys) && remindersCategorys.length > 1) {
         return [
             `${seniorName} tiene recordatorios de ${remindersCategorys}, dime, cual de estas categorias deseas configurar`,
         ];
     } else {
-        if (currentReminderType[0] === "recordatorios") {
+        if (remindersCategorys[0] === "recordatorios" ) {
             sessionAttributes.currentReminderType = remindersCategorys;
             attributesManager.setSessionAttributes(sessionAttributes);
             return [
