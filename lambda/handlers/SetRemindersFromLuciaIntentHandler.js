@@ -51,8 +51,8 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log(sessionAttributes.currentSeniorName);
       }
       if(reminder_type!==null && reminder_type!==undefined){
-        // Save the senior name in session attributes
-        console.log("reminder_type name not null;");
+        // Save the reminder_type name in session attributes
+        console.log("reminder_type  not null;");
         console.log(reminder_type);
         var reminderTypes = [];
         reminderTypes = reminder_type.split(" ");
@@ -83,6 +83,7 @@ const SetRemindersFromLuciaIntentHandler = {
     var nombres = adultos.map(adulto => adulto.firstname.toLowerCase());
     console.log("nombres:::");
    console.log(nombres);
+   console.log("sessionAttributes" + sessionAttributes);
      
     var shouldEndSession = false;
     if(currentSeniorName){
