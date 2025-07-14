@@ -20,6 +20,7 @@ async function parseReminders(
     var sessionAttributes = attributesManager.getSessionAttributes();
     currentReminderType = sessionAttributes.currentReminderType;
     sessionAttributes.reminders = reminders;
+    sessionAttributes.currentService = "recordatorios";
     attributesManager.setSessionAttributes(sessionAttributes);
     reminders.map((reminder) => {
         var currentCategory = reminder.category;
@@ -29,6 +30,7 @@ async function parseReminders(
     remindersCategorys = Array.from(remindersCategorys);
 
     console.log("reminder_type:", currentReminderType);
+    console.log("remindersCategorys:", remindersCategorys);
 
     if (Array.isArray(currentReminderType) && currentReminderType.length === 0) {
         return [
