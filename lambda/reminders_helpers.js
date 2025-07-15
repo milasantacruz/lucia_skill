@@ -38,7 +38,7 @@ async function parseReminders(
         // Verificamos si el usuario ha solicitado categorías específicas y si estas son válidas.
         const allRequestedCategoriesExist = currentReminderType && currentReminderType.length > 0 &&
             currentReminderType.every(type => remindersCategorys.map(c => c.toLowerCase()).includes(type.toLowerCase()));
-
+        console.log("allRequestedCategoriesExist:", allRequestedCategoriesExist);
         if (allRequestedCategoriesExist) {
             // Si las categorías solicitadas existen, confirmamos la acción.
             return [
