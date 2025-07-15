@@ -51,14 +51,31 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log(sessionAttributes.currentSeniorName);
       }
       if(reminder_type!==null && reminder_type!==undefined){
-        // Save the reminder_type name in session attributes
-        console.log("reminder_type  not null;");
-        console.log(reminder_type);
-        var reminderTypes = [];
-        reminderTypes = reminder_type.split(" ");
-        sessionAttributes.currentReminderType = reminderTypes;
+        console.log("Valor crudo del slot 'reminder_type':", reminder_type);
+    
+        const reminderTypeSlot = Alexa.getSlot(requestEnvelope, 'reminder_type');
+        let resolvedReminderTypes = [];
 
-        if(reminderTypes.includes("medicamentos")){
+        // Verificamos si Alexa pudo resolver el valor del slot a una de nuestras entidades.
+        if (reminderTypeSlot &&
+            reminderTypeSlot.resolutions &&
+            reminderTypeSlot.resolutions.resolutionsPerAuthority &&
+            reminderTypeSlot.resolutions.resolutionsPerAuthority[0] &&
+            reminderTypeSlot.resolutions.resolutionsPerAuthority[0].values) {
+            
+            // Extraemos todos los valores canónicos que Alexa ha resuelto.
+            // Esto maneja tanto valores de una palabra como de varias.
+            resolvedReminderTypes = reminderTypeSlot.resolutions.resolutionsPerAuthority[0].values.map(v => v.value.name);
+            
+        } else if (reminder_type) {
+            // Fallback: Si no hay resolución (ej. en pruebas), tratamos el valor crudo como una única categoría.
+            resolvedReminderTypes = [reminder_type];
+        }
+
+        console.log("Categorías resueltas:", resolvedReminderTypes);
+        sessionAttributes.currentReminderType = resolvedReminderTypes;
+
+        if(resolvedReminderTypes.includes("medicamentos")){
           console.log("incluye medicamentos");
           sessionAttributes.currentService = "medicamentos";
         }else{
