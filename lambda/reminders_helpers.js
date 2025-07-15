@@ -35,9 +35,21 @@ async function parseReminders(
     attributesManager.setSessionAttributes(sessionAttributes);
 
     if (Array.isArray(remindersCategorys) && remindersCategorys.length > 1) {
-        return [
-            `${seniorName} tiene recordatorios de ${remindersCategorys}, dime, cual de estas categorias deseas configurar`,
-        ];
+        // Verificamos si el usuario ha solicitado categorías específicas y si estas son válidas.
+        const allRequestedCategoriesExist = currentReminderType && currentReminderType.length > 0 &&
+            currentReminderType.every(type => remindersCategorys.map(c => c.toLowerCase()).includes(type.toLowerCase()));
+
+        if (allRequestedCategoriesExist) {
+            // Si las categorías solicitadas existen, confirmamos la acción.
+            return [
+                `Voy a configurar ${currentReminderType.join(", ")} para ${seniorName}, ¿estás de acuerdo?`,
+            ];
+        } else {
+            // Si no se solicitaron categorías o alguna no existe, mostramos las disponibles.
+            return [
+                `${seniorName} tiene recordatorios de ${remindersCategorys.join(', ')}, dime, ¿cuál de estas categorías deseas configurar?`,
+            ];
+        }
     } else {
         if (remindersCategorys[0] === "recordatorios" ) {
             sessionAttributes.currentReminderType = remindersCategorys;
