@@ -57,10 +57,7 @@
             },
             {
               "name": "reminder_type",
-              "type": "reminder_type",
-              "multipleValues": {
-                "enabled": true
-              }
+              "type": "reminder_type"
             }
           ],
           "name": "SetReminderIntent",
