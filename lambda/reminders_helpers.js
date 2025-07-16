@@ -35,14 +35,20 @@ async function parseReminders(
     attributesManager.setSessionAttributes(sessionAttributes);
 
     if (Array.isArray(remindersCategorys) && remindersCategorys.length > 1) {
+         // Verificamos si el usuario ha solicitado "todos" o si las categorías específicas son válidas.
+         const userSaidTodos = currentReminderType && currentReminderType.map(t => t.toLowerCase()).includes('todos');
+
+        
         // Verificamos si el usuario ha solicitado categorías específicas y si estas son válidas.
-        const allRequestedCategoriesExist = currentReminderType && currentReminderType.length > 0 &&
-            currentReminderType.every(type => remindersCategorys.map(c => c.toLowerCase()).includes(type.toLowerCase()));
+        const allRequestedCategoriesExist = userSaidTodos || (currentReminderType && currentReminderType.length > 0 &&
+            currentReminderType.every(type => remindersCategorys.map(c => c.toLowerCase()).includes(type.toLowerCase())));
+
         console.log("allRequestedCategoriesExist:", allRequestedCategoriesExist);
         if (allRequestedCategoriesExist) {
-            // Si las categorías solicitadas existen, confirmamos la acción.
+            // Si las categorías solicitadas existen (o si se pidió "todos"), confirmamos la acción.
+            const typesToConfirm = userSaidTodos ? "todos los recordatorios" : currentReminderType.join(", ");
             return [
-                `Voy a configurar ${currentReminderType.join(", ")} para ${seniorName}, ¿estás de acuerdo?`,
+                `Voy a configurar ${typesToConfirm} para ${seniorName}, ¿estás de acuerdo?`,
             ];
         } else {
             // Si no se solicitaron categorías o alguna no existe, mostramos las disponibles.
@@ -87,9 +93,12 @@ async function createReminder(
     const normalizedRequestedTypes = currentReminderType.map(t => t.toLowerCase());
     const normalizedReminderCategory = reminderData.category.toLowerCase();
 
-    // La validación correcta: comprobamos si la categoría de este recordatorio
-    // está incluida en la lista de las que el usuario pidió explícitamente.
-    const categoryMatches = normalizedRequestedTypes.includes(normalizedReminderCategory);
+    // La validación correcta:
+    // 1. Si el usuario pidió "todos", se considera una coincidencia.
+    // 2. Si no, compruebo si la categoría de este recordatorio
+    //    está incluida en la lista de las que el usuario pidió explícitamente.
+    const userSaidTodos = normalizedRequestedTypes.includes('todos');
+    const categoryMatches = userSaidTodos || normalizedRequestedTypes.includes(normalizedReminderCategory);
     
     if (!categoryMatches) {
         log.info('Omitiendo recordatorio porque su categoría no coincide con la solicitud del usuario.', { 
@@ -101,7 +110,6 @@ async function createReminder(
    
     // Aquí usamos el nuevo builder para obtener un array de peticiones
     const reminderRequests = buildReminderRequests(reminderData, "recordatorios", senior, timeZoneId);
-
     if (!reminderRequests || reminderRequests.length === 0) {
         // No se generaron recordatorios (ej. todos en el pasado)
         return null;
