@@ -103,17 +103,26 @@ function parseReminderTypes(rawValue, knownTypes) {
         return [];
     }
 
-    const normalizedInput = normalizeString(rawValue);
+    let normalizedInput = normalizeString(rawValue);
     const foundTypes = new Set();
 
-    knownTypes.forEach(type => {
-        // Usamos una expresión regular para buscar el tipo como una palabra completa o frase.
-        // Esto evita coincidencias parciales (ej: "medica" en "citas medicas").
-        const regex = new RegExp(`\\b${normalizeString(type)}\\b`, 'g');
-        if (regex.test(normalizedInput)) {
-            foundTypes.add(type);
+    // Ordenamos los tipos conocidos por longitud, de mayor a menor, para priorizar las coincidencias más largas.
+    const sortedTypes = [...knownTypes].sort((a, b) => b.length - a.length);
+
+    let somethingFound = true;
+    while (somethingFound) {
+        somethingFound = false;
+        for (const type of sortedTypes) {
+            const normalizedType = normalizeString(type);
+            if (normalizedInput.includes(normalizedType)) {
+                foundTypes.add(type); // Añadimos el tipo original, no el normalizado
+                // "Consumimos" la parte del string que ya hemos identificado
+                normalizedInput = normalizedInput.replace(normalizedType, '').trim();
+                somethingFound = true;
+                break; // Rompemos el bucle for para reiniciar la búsqueda desde el principio con el string modificado
+            }
         }
-    });
+    }
 
     return Array.from(foundTypes);
 }
