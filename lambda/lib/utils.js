@@ -1,5 +1,51 @@
 const stringSimilarity = require('string-similarity');
 
+const KNOWN_REMINDER_TYPES = [
+    "Consulta multimorbilidad",
+    "Control médico",
+    "Control cardiovascular con médico",
+    "control cardiovascular con enfermera",
+    "Control cardiovascular con nutricionista",
+    "Control nutricional",
+    "Consulta morbilidad",
+    "EMPAM",
+    "Inyectable",
+    "Control ginecologico",
+    "Consulta social",
+    "Revisión de exámenes",
+    "Atención dental preferente",
+    "Prioritario dental",
+    "Urgencia dental",
+    "Teleconsulta",
+    "Rehabilitacion kinesiologica",
+    "Control salud mental",
+    "Taller",
+    "PAMA",
+    "Tratamiento odontológico",
+    "Examen con ayuno",
+    "Examen sin ayuno",
+    "Prueba de la tolerancia a la glucosa",
+    "Examen VIH/VDRL",
+    "Toma de electrocardiograma",
+    "Lavado de oidos",
+    "Espirometría",
+    "Toma de pap",
+    "Seguimiento de la presión arterial",
+    "recordatorios",
+    "recordatorios de terapias",
+    "recordatorios de cumpleaños",
+    "recordatorios de medicamentos",
+    "todos",
+    "ejercicios",
+    "sesiones y terapias",
+    "terapias",
+    "cumpleaños",
+    "cumple",
+    "citas medicas",
+    "cita",
+    "turno"
+];
+
 /**
  * Verifica si el usuario ha vinculado su cuenta de Amazon.
  * @param {object} handlerInput - El objeto handlerInput de la Skill.
@@ -46,8 +92,35 @@ function isNameSimilar(nombresArray, nombre, handlerInput, sessionAttributes) {
     return false;
 }
 
+/**
+ * Analiza una cadena de texto para encontrar múltiples valores de tipos de recordatorios.
+ * @param {string} rawValue - La cadena de texto cruda del slot.
+ * @param {Array<string>} knownTypes - Un array con los valores canónicos conocidos del slot type.
+ * @returns {Array<string>} Un array con los tipos de recordatorios encontrados.
+ */
+function parseReminderTypes(rawValue, knownTypes) {
+    if (!rawValue || typeof rawValue !== 'string') {
+        return [];
+    }
+
+    const normalizedInput = normalizeString(rawValue);
+    const foundTypes = new Set();
+
+    knownTypes.forEach(type => {
+        // Usamos una expresión regular para buscar el tipo como una palabra completa o frase.
+        // Esto evita coincidencias parciales (ej: "medica" en "citas medicas").
+        const regex = new RegExp(`\\b${normalizeString(type)}\\b`, 'g');
+        if (regex.test(normalizedInput)) {
+            foundTypes.add(type);
+        }
+    });
+
+    return Array.from(foundTypes);
+}
+
 module.exports = {
     isAccountLinked,
     normalizeString,
-    isNameSimilar
+    isNameSimilar,
+    parseReminderTypes
 };

@@ -1,7 +1,7 @@
 const Alexa = require('ask-sdk-core');
 const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
 const { processMedications } = require('../medications_helpers');
-const { isAccountLinked, isNameSimilar } = require('../lib/utils');
+const { isAccountLinked, isNameSimilar, parseReminderTypes, KNOWN_REMINDER_TYPES } = require('../lib/utils');
 
 const SetRemindersFromLuciaIntentHandler = {
   canHandle(handlerInput) {
@@ -58,26 +58,25 @@ const SetRemindersFromLuciaIntentHandler = {
 
         const resolutions = reminderTypeSlot?.resolutions?.resolutionsPerAuthority?.[0];
 
-        if (resolutions && resolutions.values) {
-            // Extraemos todos los valores canónicos que Alexa ha resuelto.
+        // Prioridad 1: Usar la resolución de entidades de Alexa si está disponible.
+        if (resolutions && resolutions.values && resolutions.values.length > 0) {
             resolvedReminderTypes = resolutions.values.map(v => v.value.name);
-        } else if (reminder_type) {
-            // Fallback: si no hay resolución, usamos el valor crudo.
-            // Esto puede ocurrir en pruebas o si el usuario dice algo no previsto.
-            resolvedReminderTypes = [reminder_type];
+        } 
+        // Prioridad 2: Si no hay resolución, usar nuestro parser manual.
+        else if (reminder_type) {
+            resolvedReminderTypes = parseReminderTypes(reminder_type, KNOWN_REMINDER_TYPES);
         }
 
         console.log("Categorías resueltas:", resolvedReminderTypes);
         sessionAttributes.currentReminderType = resolvedReminderTypes;
 
-        if (resolvedReminderTypes.includes("medicamentos")) {
+        if(resolvedReminderTypes.includes("medicamentos")){
           console.log("incluye medicamentos");
           sessionAttributes.currentService = "medicamentos";
         }else{
           console.log("NOINCLUYE medicamentos");
           sessionAttributes.currentService = "recordatorios";
         }
-        
     
         // Set the updated attributes back
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
