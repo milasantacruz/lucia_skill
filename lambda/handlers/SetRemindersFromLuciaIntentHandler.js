@@ -56,26 +56,21 @@ const SetRemindersFromLuciaIntentHandler = {
         const reminderTypeSlot = Alexa.getSlot(requestEnvelope, 'reminder_type');
         let resolvedReminderTypes = [];
 
-        // Verificamos si Alexa pudo resolver el valor del slot a una de nuestras entidades.
-        if (reminderTypeSlot &&
-            reminderTypeSlot.resolutions &&
-            reminderTypeSlot.resolutions.resolutionsPerAuthority &&
-            reminderTypeSlot.resolutions.resolutionsPerAuthority[0] &&
-            reminderTypeSlot.resolutions.resolutionsPerAuthority[0].values) {
-            
+        const resolutions = reminderTypeSlot?.resolutions?.resolutionsPerAuthority?.[0];
+
+        if (resolutions && resolutions.values) {
             // Extraemos todos los valores canónicos que Alexa ha resuelto.
-            // Esto maneja tanto valores de una palabra como de varias.
-            resolvedReminderTypes = reminderTypeSlot.resolutions.resolutionsPerAuthority[0].values.map(v => v.value.name);
-            
+            resolvedReminderTypes = resolutions.values.map(v => v.value.name);
         } else if (reminder_type) {
-            // Fallback: Si no hay resolución (ej. en pruebas), tratamos el valor crudo como una única categoría.
+            // Fallback: si no hay resolución, usamos el valor crudo.
+            // Esto puede ocurrir en pruebas o si el usuario dice algo no previsto.
             resolvedReminderTypes = [reminder_type];
         }
 
         console.log("Categorías resueltas:", resolvedReminderTypes);
         sessionAttributes.currentReminderType = resolvedReminderTypes;
 
-        if(resolvedReminderTypes.includes("medicamentos")){
+        if (resolvedReminderTypes.includes("medicamentos")) {
           console.log("incluye medicamentos");
           sessionAttributes.currentService = "medicamentos";
         }else{
