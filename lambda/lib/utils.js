@@ -122,5 +122,6 @@ module.exports = {
     isAccountLinked,
     normalizeString,
     isNameSimilar,
-    parseReminderTypes
+    parseReminderTypes,
+    KNOWN_REMINDER_TYPES
 };
