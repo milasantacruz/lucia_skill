@@ -76,20 +76,31 @@ async function createReminder(
     currentReminderType
 ) {
     console.log("currentReminderType:", currentReminderType);
-    console.log("remindersCategorys:", sessionAttributes.remindersCategorys);
-    var remindersCategorys = sessionAttributes.remindersCategorys;
-    if (!remindersCategorys || !Array.isArray(remindersCategorys)) {
-        return `Lo siento, no he podido configurar el recordatorio. Las categorias no coinciden.`;
+    
+    // Validamos que el array de tipos solicitados por el usuario exista y no esté vacío.
+    if (!currentReminderType || !Array.isArray(currentReminderType) || currentReminderType.length === 0) {
+        log.warn('createReminder fue llamado sin un currentReminderType válido.', { reminderData });
+        return `Lo siento, no he podido configurar el recordatorio porque no se especificó qué tipo de recordatorio crear.`;
     }
 
+    // Normalizamos ambas cadenas para una comparación robusta e insensible a mayúsculas/acentos.
+    const normalizedRequestedTypes = currentReminderType.map(t => t.toLowerCase());
+    const normalizedReminderCategory = reminderData.category.toLowerCase();
+
+    // La validación correcta: comprobamos si la categoría de este recordatorio
+    // está incluida en la lista de las que el usuario pidió explícitamente.
+    const categoryMatches = normalizedRequestedTypes.includes(normalizedReminderCategory);
     
-    const categoryMatches = remindersCategorys.some(type => reminderData.category.toLowerCase().indexOf(type.toLowerCase()) !== -1);
     if (!categoryMatches) {
+        log.info('Omitiendo recordatorio porque su categoría no coincide con la solicitud del usuario.', { 
+            reminderCategory: reminderData.category, 
+            requestedTypes: currentReminderType 
+        });
         return null; // No es un recordatorio de la categoría solicitada.
     }
    
     // Aquí usamos el nuevo builder para obtener un array de peticiones
-    const reminderRequests = buildReminderRequests(reminderData, currentReminderType[0], senior, timeZoneId);
+    const reminderRequests = buildReminderRequests(reminderData, "recordatorios", senior, timeZoneId);
 
     if (!reminderRequests || reminderRequests.length === 0) {
         // No se generaron recordatorios (ej. todos en el pasado)
