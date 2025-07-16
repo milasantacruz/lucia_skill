@@ -60,10 +60,12 @@ const SetRemindersFromLuciaIntentHandler = {
 
         // Prioridad 1: Usar la resolución de entidades de Alexa si está disponible.
         if (resolutions && resolutions.values && resolutions.values.length > 0) {
+          console.log("resolutions", "Usar la resolución de entidades de Alexa");
             resolvedReminderTypes = resolutions.values.map(v => v.value.name);
         } 
         // Prioridad 2: Si no hay resolución, usar nuestro parser manual.
         else if (reminder_type) {
+          console.log("resolutions", "usar nuestro parser manual");
             resolvedReminderTypes = parseReminderTypes(reminder_type, KNOWN_REMINDER_TYPES);
         }
 
