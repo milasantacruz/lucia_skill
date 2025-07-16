@@ -110,6 +110,7 @@ async function createReminder(
    
     // Aquí usamos el nuevo builder para obtener un array de peticiones
     const reminderRequests = buildReminderRequests(reminderData, "recordatorios", senior, timeZoneId);
+
     if (!reminderRequests || reminderRequests.length === 0) {
         // No se generaron recordatorios (ej. todos en el pasado)
         return null;
@@ -121,28 +122,24 @@ async function createReminder(
     });
     const results = await Promise.allSettled(reminderPromises);
 
-    let successfulCreations = 0;
-    let failedCreations = 0;
+    const allSucceeded = results.every(result => result.status === 'fulfilled');
 
     results.forEach(result => {
         if (result.status === 'fulfilled') {
-            successfulCreations++;
             log.info("Reminder creado con éxito:", { reminderId: result.value.alertToken });
         } else {
-            failedCreations++;
             log.error("Error creando reminder:", { reminderRequest: result.reason.config?.data }, result.reason);
         }
     });
 
-    let responseText = "";
-    if (successfulCreations > 0) {
-        responseText += `Se crearon ${successfulCreations} recordatorios. `;
-    }
-    if (failedCreations > 0) {
-        responseText += `Falló la creación de ${failedCreations} recordatorios.`;
-    }
+    // Usamos el campo 'text' del reminderData como descripción. Asegúrate que este campo existe en tu API.
+    const description = reminderData.description || 'un recordatorio'; 
 
-    return responseText.trim();
+    if (allSucceeded) {
+        return { status: 'success', description: description };
+    } else {
+        return { status: 'failure', description: description };
+    }
 }
 
 async function processReminders(handlerInput, seniorName) {
