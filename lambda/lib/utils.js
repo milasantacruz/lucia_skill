@@ -34,7 +34,7 @@ const KNOWN_REMINDER_TYPES = [
     "recordatorios",
     "recordatorios de terapias",
     "recordatorios de cumpleaños",
-    "recordatorios de medicamentos",
+    "medicamentos",
     "todos",
     "ejercicios",
     "sesiones y terapias",
