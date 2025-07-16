@@ -77,6 +77,7 @@ const SetRemindersFromLuciaIntentHandler = {
           console.log("NOINCLUYE medicamentos");
           sessionAttributes.currentService = "recordatorios";
         }
+        
     
         // Set the updated attributes back
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
