@@ -1,5 +1,10 @@
 const stringSimilarity = require('string-similarity');
 
+KNOWN_MEDICAMENTOS_TYPES = [
+    "Atorvastatina", "Metformina", "Aspirina", "Ibuprofeno", "Paracetamol", "Antibióticos", "Vitamina C", "Amoxicilina", "Omeprazol", "Diclofenaco", "Clamoxyl", "Ciprofloxacino", "Fluoxetina", "Loratadina", "Dexametasona", "Sertralina", "Rivotril (Clonazepam)", "Alprazolam", "Mebendazol", "Atorvastatina", "Enalapril", "Metronidazol", "Prednisona", "Tramadol", "Losartán", "Furosemida", "Ondansetrón", "Hidroclorotiazida", "Tamsulosina", "Salbutamol", "Levotiroxina", "Otros"
+
+];
+
 const KNOWN_REMINDER_TYPES = [
     "Consulta multimorbilidad",
     "Control médico",

@@ -1,7 +1,7 @@
 const Alexa = require('ask-sdk-core');
 const { handleGetRemindersError, processReminders } = require('../reminders_helpers');
 const { processMedications } = require('../medications_helpers');
-const { isAccountLinked, isNameSimilar, parseReminderTypes, KNOWN_REMINDER_TYPES } = require('../lib/utils');
+const { isAccountLinked, isNameSimilar, parseReminderTypes, KNOWN_REMINDER_TYPES, KNOWN_MEDICAMENTO_TYPES } = require('../lib/utils');
 
 const SetRemindersFromLuciaIntentHandler = {
   canHandle(handlerInput) {
@@ -37,6 +37,9 @@ const SetRemindersFromLuciaIntentHandler = {
     const reminder_type = Alexa.getSlotValue(requestEnvelope, 'reminder_type');
     console.log('slot:', reminder_type);
    
+    const medicamento_type = Alexa.getSlotValue(requestEnvelope, 'medicamento');
+    console.log('slot medicamento:', medicamento_type);
+
    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
 
       if(seniorName!==null && seniorName!==undefined){
@@ -50,7 +53,7 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("sessionAttributes.currentSeniorName");
         console.log(sessionAttributes.currentSeniorName);
       }
-      if(reminder_type!==null && reminder_type!==undefined){
+      if(reminder_type!==null && reminder_type!==undefined ){
         console.log("Valor crudo del slot 'reminder_type':", reminder_type);
     
         const reminderTypeSlot = Alexa.getSlot(requestEnvelope, 'reminder_type');
@@ -87,6 +90,36 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("sessionAttributes.currentReminderType");
         console.log(sessionAttributes.currentReminderType);
       }
+      if (medicamento_type !== null && medicamento_type !== undefined) {
+        console.log("Valor crudo del slot 'medicamento_type':", medicamento_type);
+    
+        const medicamentoTypeSlot = Alexa.getSlot(requestEnvelope, 'medicamento');
+        let resolvedMedicamentosTypes = [];
+    
+        const resolutions = medicamentoTypeSlot?.resolutions?.resolutionsPerAuthority?.[0];
+    
+        if (resolutions && resolutions.values && resolutions.values.length > 0) {
+            console.log("resolutions", "Usar la resolución de entidades de Alexa para medicamentos");
+            resolvedMedicamentosTypes = resolutions.values.map(v => v.value.name);
+        } else if (medicamento_type) {
+            console.log("resolutions", "usar nuestro parser manual para medicamentos");
+            resolvedMedicamentosTypes = parseReminderTypes(medicamento_type, KNOWN_MEDICAMENTO_TYPES);
+        }
+    
+        console.log("Tipos de medicamentos resueltos:", resolvedMedicamentosTypes);
+        sessionAttributes.currentReminderType = resolvedMedicamentosTypes;
+    
+        if (resolvedMedicamentosTypes.some(type => type.toLowerCase() !== "")) {
+            console.log("El tipo de medicamento es válido");
+            sessionAttributes.currentService = "medicamentos";
+            sessionAttributes.remindersCategorys = [];
+        } else {
+            console.log("El tipo de medicamento NO es válido o está vacío");
+        }
+    
+        handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
+        console.log("sessionAttributes.currentReminderType (medicamento):", sessionAttributes.currentReminderType);
+    }
   
     
    // Set the updated attributes back
