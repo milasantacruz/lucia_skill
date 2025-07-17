@@ -11,7 +11,7 @@ function handleGetRemindersError(error) {
 
 async function parseReminders(
     reminders,
-    serviceClientFactory,
+    skippedReminders,
     attributesManager,
     seniorName
 ) {
@@ -19,7 +19,8 @@ async function parseReminders(
     var remindersCategorys = new Set();
     var sessionAttributes = attributesManager.getSessionAttributes();
     currentReminderType = sessionAttributes.currentReminderType;
-    sessionAttributes.reminders = reminders;
+    sessionAttributes.newReminders = reminders;
+    sessionAttributes.skippedReminders = skippedReminders;
     sessionAttributes.currentService = "recordatorios";
     
     reminders.map((reminder) => {
@@ -186,13 +187,15 @@ async function processReminders(handlerInput, seniorName) {
         );
         log.info("Recordatorios existentes en Alexa (procesados)", { texts: Array.from(existingAlexaReminders) });
 
-
         const newReminders = filterNewReminders(userReminders, existingAlexaReminders);
+        const skippedReminders = userReminders.filter(
+            (reminder) => existingAlexaReminders.has(reminder.description)
+        );
 
         if (newReminders.length > 0) {
             return await handleExistingReminders(
                 newReminders,
-                serviceClientFactory,
+                skippedReminders, // Pasamos los recordatorios omitidos
                 attributesManager,
                 seniorName
             );
@@ -206,14 +209,14 @@ async function processReminders(handlerInput, seniorName) {
 }
 
 async function handleExistingReminders(
-    userReminders,
-    serviceClientFactory,
+    newReminders,
+    skippedReminders,
     attributesManager,
     seniorName
 ) {
     const speechTexts = await parseReminders(
-        userReminders,
-        serviceClientFactory,
+        newReminders,
+        skippedReminders,
         attributesManager,
         seniorName
     );

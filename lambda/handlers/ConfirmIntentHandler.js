@@ -50,13 +50,12 @@ const ConfirmIntentHandler = {
     async handle(handlerInput) {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
         const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
-        const { currentService, reminders, medicamentos } = sessionAttributes;
+        const { currentService, newReminders, skippedReminders, medicamentos } = sessionAttributes;
         let speechText = '';
 
         try {
-            if (currentService === 'recordatorios' && reminders) {
-                console.log("reminders:::", reminders);
-                const results = await configureItems(handlerInput, reminders, createReminder);
+            if (currentService === 'recordatorios' && newReminders) {
+                const results = await configureItems(handlerInput, newReminders, createReminder);
                 
                 const successfulItems = [];
                 const failedItems = [];
@@ -76,11 +75,17 @@ const ConfirmIntentHandler = {
 
                 if (failedItems.length > 0) {
                     const failureMessage = failedItems.length === 1 ? 'el recordatorio para' : 'los recordatorios para';
-                    speechText += `Sin embargo, no pude configurar ${failureMessage} ${joinArrayWithAnd(failedItems)}. Por favor, inténtalo de nuevo más tarde.`;
+                    speechText += `Sin embargo, no pude configurar ${failureMessage} ${joinArrayWithAnd(failedItems)}. Por favor, inténtalo de nuevo más tarde. `;
+                }
+
+                if (skippedReminders && skippedReminders.length > 0) {
+                    const skippedDescriptions = skippedReminders.map(r => r.description);
+                    const skippedMessage = skippedReminders.length === 1 ? 'el recordatorio para' : 'los recordatorios para';
+                    speechText += `Omití ${skippedMessage} ${joinArrayWithAnd(skippedDescriptions)} porque ya estaba configurado.`;
                 }
                 
                 if (speechText.trim() === '') {
-                     speechText = requestAttributes.t('CONFIRM_NOTHING_TO_CONFIGURE_MSG');
+                     speechText = "No había nuevos recordatorios que configurar.";
                 }
 
             } else if (currentService === 'medicamentos' && medicamentos) {
