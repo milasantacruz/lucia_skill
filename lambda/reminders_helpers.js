@@ -40,8 +40,12 @@ async function parseReminders(
         return ["Veo que todos los recordatorios de esta categoría ya están configurados en Alexa. No hay nada nuevo que añadir."];
     }
     
-    // PASO 4: Actualizar la sesión con los nuevos recordatorios y construir el mensaje de confirmación
+    // PASO 4: Extraer categorías, actualizar la sesión y construir el mensaje de confirmación
+    const categoriesToCreate = [...new Set(recordatoriosParaCrear.map(r => r.category))];
+    
     sessionAttributes.reminders = recordatoriosParaCrear;
+    sessionAttributes.remindersCategorys = categoriesToCreate;
+    sessionAttributes.currentReminderType = categoriesToCreate; // Asumimos que se configurarán todas las encontradas
     sessionAttributes.currentService = "recordatorios";
     attributesManager.setSessionAttributes(sessionAttributes);
     
