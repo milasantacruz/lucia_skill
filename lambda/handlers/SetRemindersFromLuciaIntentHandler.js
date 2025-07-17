@@ -37,7 +37,7 @@ const SetRemindersFromLuciaIntentHandler = {
     const reminder_type = Alexa.getSlotValue(requestEnvelope, 'reminder_type');
     console.log('slot:', reminder_type);
    
-    const medicamento_type = Alexa.getSlotValue(requestEnvelope, 'medicamento');
+    const medicamento_type = Alexa.getSlotValue(requestEnvelope, 'medicamentos');
     console.log('slot medicamento:', medicamento_type);
 
    const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
