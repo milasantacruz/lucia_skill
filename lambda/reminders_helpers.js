@@ -134,37 +134,68 @@ async function createReminder(
     }
 }
 
+function filterNewReminders(userReminders, existingAlexaReminders) {
+    log.info("Filtrando recordatorios nuevos.", { 
+        totalApiReminders: userReminders.length, 
+        existingAlexaRemindersCount: existingAlexaReminders.size 
+    });
+
+    const newReminders = userReminders.filter(
+        (reminder) => !existingAlexaReminders.has(reminder.description)
+    );
+
+    log.info("Recordatorios a crear (después de filtrar)", { 
+        count: newReminders.length, 
+        reminders: newReminders.map(r => r.description) 
+    });
+
+    return newReminders;
+}
+
 async function processReminders(handlerInput, seniorName) {
-    const { serviceClientFactory } = handlerInput;
+    const { serviceClientFactory, attributesManager } = handlerInput;
     const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
-    const attributesManager = handlerInput.attributesManager;
     log.info('Iniciando processReminders', { seniorName });
-    var patients = attributesManager.getSessionAttributes().patients;
-    var seniorId = "";
-    var senior = patients.find(
+
+    const patients = attributesManager.getSessionAttributes().patients;
+    const senior = patients.find(
         (patient) => patient.firstname.toLowerCase() === seniorName.toLowerCase()
     );
 
-    if (senior) {
-        seniorId = senior.id;
-        try {
-            const userReminders = await getReminders(accessToken, seniorId);
-            if (userReminders.length > 0) {
-                return await handleExistingReminders(
-                    userReminders,
-                    serviceClientFactory,
-                    attributesManager,
-                    seniorName
-                );
-            } else {
-                return handleNoReminders();
-            }
-        } catch (error) {
-            handleGetRemindersError(error);
-            return 'GET_REMINDERS_ERROR_MSG';
-        }
-    } else {
+    if (!senior) {
         return handleNoSenior();
+    }
+
+    try {
+        const userReminders = await getReminders(accessToken, senior.id);
+        if (!userReminders || userReminders.length === 0) {
+            return handleNoReminders();
+        }
+
+        const reminderServiceClient = serviceClientFactory.getReminderManagementServiceClient();
+        const alexaRemindersResponse = await reminderServiceClient.getReminders();
+        const existingAlexaReminders = new Set(
+            alexaRemindersResponse.alerts.map(
+                (r) => r.alertInfo.spokenInfo.content[0].text
+            )
+        );
+        log.info("Recordatorios existentes en Alexa", { texts: Array.from(existingAlexaReminders) });
+
+        const newReminders = filterNewReminders(userReminders, existingAlexaReminders);
+
+        if (newReminders.length > 0) {
+            return await handleExistingReminders(
+                newReminders,
+                serviceClientFactory,
+                attributesManager,
+                seniorName
+            );
+        } else {
+            return `Todos los recordatorios para ${seniorName} ya están configurados en Alexa.`;
+        }
+    } catch (error) {
+        handleGetRemindersError(error);
+        return 'GET_REMINDERS_ERROR_MSG';
     }
 }
 
