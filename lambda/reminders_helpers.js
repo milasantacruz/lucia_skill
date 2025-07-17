@@ -180,16 +180,14 @@ async function processReminders(handlerInput, seniorName) {
         );
         log.info("Recordatorios existentes en Alexa (raw)", { texts: rawAlexaReminders });
 
-        const existingAlexaReminders = new Set(
-            rawAlexaReminders.map((text) =>
-                text.replace(/\s*-\s*lucia\s*-.*$/i, "").trim()
-            )
-        );
+        const existingAlexaReminders = new Set(rawAlexaReminders);
         log.info("Recordatorios existentes en Alexa (procesados)", { texts: Array.from(existingAlexaReminders) });
 
-        const newReminders = filterNewReminders(userReminders, existingAlexaReminders);
+        const newReminders = userReminders.filter(
+            (reminder) => !existingAlexaReminders.has(`${reminder.description} -${seniorName}-`)
+        );
         const skippedReminders = userReminders.filter(
-            (reminder) => existingAlexaReminders.has(reminder.description)
+            (reminder) => existingAlexaReminders.has(`${reminder.description} -${seniorName}-`)
         );
 
         if (newReminders.length > 0) {
