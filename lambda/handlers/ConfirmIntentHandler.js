@@ -50,7 +50,7 @@ const ConfirmIntentHandler = {
     async handle(handlerInput) {
         const sessionAttributes = handlerInput.attributesManager.getSessionAttributes();
         const requestAttributes = handlerInput.attributesManager.getRequestAttributes();
-        const { currentService, newReminders, skippedReminders, medicamentos } = sessionAttributes;
+        const { currentService, newReminders, skippedReminders, medicamentos, remindersCategorys } = sessionAttributes;
         let speechText = '';
 
         try {
@@ -78,10 +78,19 @@ const ConfirmIntentHandler = {
                     speechText += `Sin embargo, no pude configurar ${failureMessage} ${joinArrayWithAnd(failedItems)}. Por favor, inténtalo de nuevo más tarde. `;
                 }
 
-                if (skippedReminders && skippedReminders.length > 0) {
-                    const skippedDescriptions = skippedReminders.map(r => r.description);
-                    const skippedMessage = skippedReminders.length === 1 ? 'el recordatorio para' : 'los recordatorios para';
-                    speechText += `Omití ${skippedMessage} ${joinArrayWithAnd(skippedDescriptions)} porque ya estaba configurado.`;
+                if (skippedReminders && skippedReminders.length > 0 && sessionAttributes.currentReminderType) {
+                    const requestedTypes = new Set(sessionAttributes.currentReminderType.map(t => t.toLowerCase()));
+                    const userSaidTodos = requestedTypes.has('todos');
+
+                    const relevantSkippedReminders = skippedReminders.filter(
+                        r => userSaidTodos || requestedTypes.has(r.category.toLowerCase())
+                    );
+                
+                    if (relevantSkippedReminders.length > 0) {
+                        const skippedDescriptions = relevantSkippedReminders.map(r => r.description);
+                        const skippedMessage = relevantSkippedReminders.length === 1 ? 'el recordatorio para' : 'los recordatorios para';
+                        speechText += `Omití ${skippedMessage} ${joinArrayWithAnd(skippedDescriptions)} porque ya estaba configurado.`;
+                    }
                 }
                 
                 if (speechText.trim() === '') {
