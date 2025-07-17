@@ -1,7 +1,6 @@
 
 const { createReminder } = require('../reminders_helpers');
 const { createMedication } = require('../medications_helpers');
-const { joinArrayWithAnd } = require('../lib/utils');
 
 async function getTimeZone(handlerInput) {
     const serviceClientFactory = handlerInput.serviceClientFactory;
@@ -14,6 +13,20 @@ async function getTimeZone(handlerInput) {
         return 'America/New_York'; 
     }
 }
+
+/**
+ * Une una lista de strings en una frase gramaticalmente correcta.
+ * Ejemplo: ['a', 'b', 'c'] => "a, b y c"
+ * @param {string[]} array - La lista de strings.
+ * @returns {string} La frase construida.
+ */
+function joinArrayWithAnd(array) {
+    if (!array || array.length === 0) return '';
+    if (array.length === 1) return array[0];
+    if (array.length === 2) return array.join(' y ');
+    return `${array.slice(0, -1).join(', ')} y ${array[array.length - 1]}`;
+}
+
 
 async function configureItems(handlerInput, items, createItemFunction) {
     const { serviceClientFactory, attributesManager } = handlerInput;

@@ -1,5 +1,5 @@
 const { getReminders } = require('./lib/api_client');
-const { isNameSimilar, parseReminderTypes, joinArrayWithAnd } = require("./lib/utils");
+const { isNameSimilar } = require("./lib/utils");
 const { buildReminderRequests } = require("./lib/reminder_builder");
 const log = require("./lib/log");
 
@@ -15,45 +15,54 @@ async function parseReminders(
     attributesManager,
     seniorName
 ) {
-    const sessionAttributes = attributesManager.getSessionAttributes();
-
-    // PASO 1: Obtener los recordatorios que ya existen en Alexa
-    const reminderApiClient = serviceClientFactory.getReminderManagementServiceClient();
-    const alexaRemindersResponse = await reminderApiClient.getReminders();
-    const alexaRemindersText = new Set(
-        alexaRemindersResponse.alerts.map(r => r.alertInfo.spokenInfo.content[0].text.toLowerCase())
-    );
-
-    // PASO 2: Filtrar para quedarnos solo con los recordatorios nuevos
-    const recordatoriosParaCrear = reminders.filter(
-        reminder => !alexaRemindersText.has((reminder.description || '').toLowerCase())
-    );
+    var currentReminderType = [];
+    var remindersCategorys = new Set();
+    var sessionAttributes = attributesManager.getSessionAttributes();
+    currentReminderType = sessionAttributes.currentReminderType;
+    sessionAttributes.reminders = reminders;
+    sessionAttributes.currentService = "recordatorios";
     
-    log.info('Recordatorios filtrados', {
-        totalFromLucia: reminders.length,
-        totalFromAlexa: alexaRemindersText.size,
-        nuevosParaCrear: recordatoriosParaCrear.length
+    reminders.map((reminder) => {
+        var currentCategory = reminder.category;
+        remindersCategorys.add(currentCategory);
     });
 
-    // PASO 3: Generar la respuesta adecuada
-    if (recordatoriosParaCrear.length === 0) {
-        return ["Veo que todos los recordatorios de esta categoría ya están configurados en Alexa. No hay nada nuevo que añadir."];
-    }
+    remindersCategorys = Array.from(remindersCategorys);
+    sessionAttributes.remindersCategorys = remindersCategorys;
+    console.log("reminder_type:", currentReminderType);
+    console.log("remindersCategorys:", remindersCategorys);
     
-    // PASO 4: Extraer categorías, actualizar la sesión y construir el mensaje de confirmación
-    const categoriesToCreate = [...new Set(recordatoriosParaCrear.map(r => r.category))];
-    
-    sessionAttributes.reminders = recordatoriosParaCrear;
-    sessionAttributes.remindersCategorys = categoriesToCreate;
-    sessionAttributes.currentReminderType = categoriesToCreate; // Asumimos que se configurarán todas las encontradas
-    sessionAttributes.currentService = "recordatorios";
     attributesManager.setSessionAttributes(sessionAttributes);
-    
-    const descriptions = recordatoriosParaCrear.map(r => r.description);
-    const plural = recordatoriosParaCrear.length > 1;
-    const speechText = `He encontrado ${recordatoriosParaCrear.length} nuevo${plural ? 's' : ''} recordatorio${plural ? 's' : ''} para configurar: ${joinArrayWithAnd(descriptions)}. ¿Quieres que los cree?`;
-    
-    return [speechText];
+
+    if (Array.isArray(remindersCategorys) && remindersCategorys.length > 1) {
+         // Verificamos si el usuario ha solicitado "todos" o si las categorías específicas son válidas.
+         const userSaidTodos = currentReminderType && currentReminderType.map(t => t.toLowerCase()).includes('todos');
+
+        
+        // Verificamos si el usuario ha solicitado categorías específicas y si estas son válidas.
+        const allRequestedCategoriesExist = userSaidTodos || (currentReminderType && currentReminderType.length > 0 &&
+            currentReminderType.every(type => remindersCategorys.map(c => c.toLowerCase()).includes(type.toLowerCase())));
+
+        console.log("allRequestedCategoriesExist:", allRequestedCategoriesExist);
+        if (allRequestedCategoriesExist) {
+            // Si las categorías solicitadas existen (o si se pidió "todos"), confirmamos la acción.
+            const typesToConfirm = userSaidTodos ? "todos los recordatorios" : currentReminderType.join(", ");
+            return [
+                `Voy a configurar ${typesToConfirm} para ${seniorName}, ¿estás de acuerdo?`,
+            ];
+        } else {
+            // Si no se solicitaron categorías o alguna no existe, mostramos las disponibles.
+            return [
+                `${seniorName} tiene recordatorios de ${remindersCategorys.join(', ')}, dime, ¿cuál de estas categorías deseas configurar?`,
+            ];
+        }
+    } else {
+        return [
+            `Voy a configurar ${remindersCategorys.join(
+                ", "
+            )} para ${seniorName} , ¿Estas de acuerdo?`,
+        ];
+    }
 }
 
 async function createReminder(
@@ -125,66 +134,58 @@ async function createReminder(
     }
 }
 
-
 async function processReminders(handlerInput, seniorName) {
-    const { serviceClientFactory, attributesManager } = handlerInput;
+    const { serviceClientFactory } = handlerInput;
     const accessToken = handlerInput.requestEnvelope.context.System.user.accessToken;
-    const sessionAttributes = attributesManager.getSessionAttributes();
-    const requestAttributes = attributesManager.getRequestAttributes();
-
+    const attributesManager = handlerInput.attributesManager;
     log.info('Iniciando processReminders', { seniorName });
-    const patients = sessionAttributes.patients;
-    const senior = patients.find(
+    var patients = attributesManager.getSessionAttributes().patients;
+    var seniorId = "";
+    var senior = patients.find(
         (patient) => patient.firstname.toLowerCase() === seniorName.toLowerCase()
     );
 
-    if (!senior) {
+    if (senior) {
+        seniorId = senior.id;
+        try {
+            const userReminders = await getReminders(accessToken, seniorId);
+            if (userReminders.length > 0) {
+                return await handleExistingReminders(
+                    userReminders,
+                    serviceClientFactory,
+                    attributesManager,
+                    seniorName
+                );
+            } else {
+                return handleNoReminders();
+            }
+        } catch (error) {
+            handleGetRemindersError(error);
+            return 'GET_REMINDERS_ERROR_MSG';
+        }
+    } else {
         return handleNoSenior();
     }
+}
 
-    try {
-        // PASO 1: Obtener recordatorios de AMBAS fuentes en paralelo
-        const reminderApiClient = serviceClientFactory.getReminderManagementServiceClient();
-        const [userRemindersFromLucia, alexaRemindersResponse] = await Promise.all([
-            getReminders(accessToken, senior.id),
-            reminderApiClient.getReminders()
-        ]);
-        
-        const alexaRemindersText = new Set(
-            alexaRemindersResponse.alerts.map(r => r.alertInfo.spokenInfo.content[0].text.toLowerCase())
-        );
+async function handleExistingReminders(
+    userReminders,
+    serviceClientFactory,
+    attributesManager,
+    seniorName
+) {
+    const speechTexts = await parseReminders(
+        userReminders,
+        serviceClientFactory,
+        attributesManager,
+        seniorName
+    );
+    const speechText = speechTexts.join(", ");
+    return speechText;
+}
 
-        // PASO 2: Filtrar los recordatorios que ya existen en Alexa
-        const nuevosRecordatorios = userRemindersFromLucia.filter(
-            reminder => !alexaRemindersText.has(reminder.description.toLowerCase())
-        );
-
-        log.info('Recordatorios filtrados', {
-            totalFromLucia: userRemindersFromLucia.length,
-            totalFromAlexa: alexaRemindersText.size,
-            nuevosParaCrear: nuevosRecordatorios.length
-        });
-        
-        // PASO 3: Generar el mensaje de confirmación y actualizar la sesión
-        if (nuevosRecordatorios.length > 0) {
-            sessionAttributes.reminders = nuevosRecordatorios;
-            sessionAttributes.currentService = "recordatorios";
-            attributesManager.setSessionAttributes(sessionAttributes);
-
-            const descriptions = nuevosRecordatorios.map(r => r.description);
-            const plural = nuevosRecordatorios.length > 1;
-            
-            const speechText = `He encontrado ${nuevosRecordatorios.length} nuevo${plural ? 's' : ''} recordatorio${plural ? 's' : ''} para configurar: ${joinArrayWithAnd(descriptions)}. ¿Quieres que los cree?`;
-            return speechText;
-
-        } else {
-            return "Veo que todos los recordatorios para esta categoría ya están configurados en Alexa. No hay nada nuevo que añadir.";
-        }
-
-    } catch (error) {
-        log.error("Error en processReminders", error);
-        return requestAttributes.t('GET_REMINDERS_ERROR_MSG');
-    }
+function handleNoReminders() {
+    return "No tienes recordatorios configurados. ¿Quieres configurar un nuevo recordatorio?";
 }
 
 function handleNoSenior() {
