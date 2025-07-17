@@ -14,7 +14,7 @@ async function createMedication(
     
     const reminderType = Array.isArray(currentReminderType) ? currentReminderType[0] : currentReminderType;
 
-    const reminderRequests = buildReminderRequests(medication, reminderType, senior, timeZoneId);
+    const reminderRequests = buildReminderRequests(medication, "medicamentos", senior, timeZoneId);
 
     if (!reminderRequests || reminderRequests.length === 0) {
         log.warn('No se generaron peticiones de recordatorio para el medicamento.', { medication });
