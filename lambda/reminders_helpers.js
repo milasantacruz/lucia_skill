@@ -1,5 +1,5 @@
 const { getReminders } = require('./lib/api_client');
-const { isNameSimilar } = require("./lib/utils");
+const { isNameSimilar, parseReminderTypes, joinArrayWithAnd } = require("./lib/utils");
 const { buildReminderRequests } = require("./lib/reminder_builder");
 const log = require("./lib/log");
 
@@ -7,6 +7,49 @@ function handleGetRemindersError(error) {
     log.error('Error al recuperar recordatorios desde la API', {}, error);
     // El texto para el usuario ya está centralizado en el handler que llama a esta función.
     // Esta función ahora solo se encarga del logging.
+}
+
+async function parseReminders(
+    reminders,
+    serviceClientFactory,
+    attributesManager,
+    seniorName
+) {
+    const sessionAttributes = attributesManager.getSessionAttributes();
+
+    // PASO 1: Obtener los recordatorios que ya existen en Alexa
+    const reminderApiClient = serviceClientFactory.getReminderManagementServiceClient();
+    const alexaRemindersResponse = await reminderApiClient.getReminders();
+    const alexaRemindersText = new Set(
+        alexaRemindersResponse.alerts.map(r => r.alertInfo.spokenInfo.content[0].text.toLowerCase())
+    );
+
+    // PASO 2: Filtrar para quedarnos solo con los recordatorios nuevos
+    const recordatoriosParaCrear = reminders.filter(
+        reminder => !alexaRemindersText.has((reminder.description || '').toLowerCase())
+    );
+    
+    log.info('Recordatorios filtrados', {
+        totalFromLucia: reminders.length,
+        totalFromAlexa: alexaRemindersText.size,
+        nuevosParaCrear: recordatoriosParaCrear.length
+    });
+
+    // PASO 3: Generar la respuesta adecuada
+    if (recordatoriosParaCrear.length === 0) {
+        return ["Veo que todos los recordatorios de esta categoría ya están configurados en Alexa. No hay nada nuevo que añadir."];
+    }
+    
+    // PASO 4: Actualizar la sesión con los nuevos recordatorios y construir el mensaje de confirmación
+    sessionAttributes.reminders = recordatoriosParaCrear;
+    sessionAttributes.currentService = "recordatorios";
+    attributesManager.setSessionAttributes(sessionAttributes);
+    
+    const descriptions = recordatoriosParaCrear.map(r => r.description);
+    const plural = recordatoriosParaCrear.length > 1;
+    const speechText = `He encontrado ${recordatoriosParaCrear.length} nuevo${plural ? 's' : ''} recordatorio${plural ? 's' : ''} para configurar: ${joinArrayWithAnd(descriptions)}. ¿Quieres que los cree?`;
+    
+    return [speechText];
 }
 
 async function createReminder(
