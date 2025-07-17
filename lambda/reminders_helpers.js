@@ -121,19 +121,6 @@ async function createReminder(
     }
 }
 
-/**
- * Une una lista de strings en una frase gramaticalmente correcta.
- * Ejemplo: ['a', 'b', 'c'] => "a, b y c"
- * @param {string[]} array - La lista de strings.
- * @returns {string} La frase construida.
- */
-function joinArrayWithAnd(array) {
-    if (!array || array.length === 0) return '';
-    if (array.length === 1) return `'${array[0]}'`; // Añade comillas simples
-    if (array.length === 2) return `'${array[0]}' y '${array[1]}'`;
-    return `${array.slice(0, -1).map(item => `'${item}'`).join(', ')} y '${array[array.length - 1]}'`;
-}
-
 
 async function processReminders(handlerInput, seniorName) {
     const { serviceClientFactory, attributesManager } = handlerInput;
