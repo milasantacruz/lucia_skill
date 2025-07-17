@@ -57,19 +57,11 @@ async function parseReminders(
             ];
         }
     } else {
-        if (remindersCategorys[0] === "recordatorios" ) {
-            sessionAttributes.currentReminderType = remindersCategorys;
-            attributesManager.setSessionAttributes(sessionAttributes);
-            return [
-                `${seniorName} tiene recordatorios de ${remindersCategorys}. Deseas configurarlos todos?`,
-            ];
-        } else {
-            return [
-                `Voy a configurar ${currentReminderType.join(
-                    ", "
-                )} para ${seniorName} , ¿Estas de acuerdo?`,
-            ];
-        }
+        return [
+            `Voy a configurar ${remindersCategorys.join(
+                ", "
+            )} para ${seniorName} , ¿Estas de acuerdo?`,
+        ];
     }
 }
 
