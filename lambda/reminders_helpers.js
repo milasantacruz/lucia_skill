@@ -174,12 +174,18 @@ async function processReminders(handlerInput, seniorName) {
 
         const reminderServiceClient = serviceClientFactory.getReminderManagementServiceClient();
         const alexaRemindersResponse = await reminderServiceClient.getReminders();
+        const rawAlexaReminders = alexaRemindersResponse.alerts.map(
+            (r) => r.alertInfo.spokenInfo.content[0].text
+        );
+        log.info("Recordatorios existentes en Alexa (raw)", { texts: rawAlexaReminders });
+
         const existingAlexaReminders = new Set(
-            alexaRemindersResponse.alerts.map(
-                (r) => r.alertInfo.spokenInfo.content[0].text
+            rawAlexaReminders.map((text) =>
+                text.replace(/\s*-\s*lucia\s*-.*$/i, "").trim()
             )
         );
-        log.info("Recordatorios existentes en Alexa", { texts: Array.from(existingAlexaReminders) });
+        log.info("Recordatorios existentes en Alexa (procesados)", { texts: Array.from(existingAlexaReminders) });
+
 
         const newReminders = filterNewReminders(userReminders, existingAlexaReminders);
 
