@@ -93,7 +93,7 @@ const SetRemindersFromLuciaIntentHandler = {
       if (medicamento_type !== null && medicamento_type !== undefined) {
         console.log("Valor crudo del slot 'medicamento_type':", medicamento_type);
     
-        const medicamentoTypeSlot = Alexa.getSlot(requestEnvelope, 'medicamento');
+        const medicamentoTypeSlot = Alexa.getSlot(requestEnvelope, 'medicamentos');
         let resolvedMedicamentosTypes = [];
     
         const resolutions = medicamentoTypeSlot?.resolutions?.resolutionsPerAuthority?.[0];
@@ -109,12 +109,14 @@ const SetRemindersFromLuciaIntentHandler = {
         console.log("Tipos de medicamentos resueltos:", resolvedMedicamentosTypes);
         sessionAttributes.currentReminderType = resolvedMedicamentosTypes;
     
-        if (resolvedMedicamentosTypes.some(type => type.toLowerCase() !== "")) {
-            console.log("El tipo de medicamento es válido");
-            sessionAttributes.currentService = "medicamentos";
+        if (resolvedMedicamentosTypes.some(type => type.toLowerCase() !== "recordatorios")) {
+            console.log("incluye recordatorios");
+            sessionAttributes.currentService = "recordatorios";
             sessionAttributes.remindersCategorys = [];
         } else {
-            console.log("El tipo de medicamento NO es válido o está vacío");
+            console.log("NOINCLUYE recordatorios");
+            sessionAttributes.currentService = "medicamentos";
+            sessionAttributes.remindersCategorys=[];
         }
     
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
