@@ -5,3 +5,5 @@ lambda/node_modules
 lambda/package-lock.json
 .skill-package-backup
 .ask/
+.ai
+.ai/
