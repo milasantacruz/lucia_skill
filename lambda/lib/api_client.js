@@ -1,7 +1,7 @@
 const axios = require("axios");
 
 // TODO: Estos valores deberían moverse a variables de entorno para mayor seguridad y flexibilidad.
-const API_BASE_URL = "https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda";
+const API_BASE_URL = "https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev";
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -42,7 +42,7 @@ async function getReminders(accessToken, seniorId) {
 async function getMedicamentos(accessToken, seniorId) {
     console.log(`Buscando medicamentos para el senior ID: ${seniorId}`);
     try {
-        const response = await apiClient.get(`/inventario?patient_id=${seniorId}`, {
+        const response = await apiClient.get(`/lambda/inventario?patient_id=${seniorId}`, {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             }
@@ -74,8 +74,7 @@ async function getTriage(accessToken, sessionId, userMessage) {
 
         const response = await apiClient.post('/triage', requestBody, {
             headers: {
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
+                'Authorization': `Bearer ${accessToken}`
             }
         });
 
