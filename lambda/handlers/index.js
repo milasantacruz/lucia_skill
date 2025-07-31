@@ -5,10 +5,11 @@ module.exports = [
     require('./LaunchRequestHandler'),
     require('./RequestInfoHandler'),
     require('./SetRemindersFromLuciaIntentHandler'),
+    require('./TriageMedicoIntentHandler'),
     require('./MessagingIntentHandler'),
     require('./HelpIntentHandler'),
     require('./CancelAndStopIntentHandler'),
     require('./FallbackIntentHandler'),
     require('./SessionEndedRequestHandler'),
     require('./IntentReflectorHandler')
-]; 
+];
