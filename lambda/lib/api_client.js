@@ -69,8 +69,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     try {
         const requestBody = {
             session_id: sessionId,
-            user_input: userMessage,
-            timestamp: new Date().toISOString()
+            input_text: userMessage
         };
 
         const response = await apiClient.post('/triage', requestBody, {
