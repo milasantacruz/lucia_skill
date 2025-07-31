@@ -148,6 +148,7 @@ const SetRemindersFromLuciaIntentHandler = {
         if (coinside) {
           try {
             console.log('inside try');
+            console.log('Test last dep');
             if (sessionAttributes.currentService === 'medicamentos') {
               speechText = await processMedications(handlerInput, sessionAttributes.currentSeniorName.toLowerCase());
             } else {
