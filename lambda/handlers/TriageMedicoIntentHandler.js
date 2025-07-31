@@ -9,10 +9,13 @@ const TriageMedicoIntentHandler = {
   },
   
   async handle(handlerInput) {
-    const { requestEnvelope, responseBuilder, attributesManager } = handlerInput;
-    const requestAttributes = attributesManager.getRequestAttributes();
+    console.log('🚀 TriageMedicoIntent iniciado - DEBUGGING');
     
-    console.log('TriageMedicoIntent iniciado');
+    try {
+      const { requestEnvelope, responseBuilder, attributesManager } = handlerInput;
+      const requestAttributes = attributesManager.getRequestAttributes();
+      
+      console.log('✅ Handler input destructured successfully');
     
     // PUNTO 1: Validar Requisitos Previos
     
@@ -20,7 +23,7 @@ const TriageMedicoIntentHandler = {
     if (!isAccountLinked(handlerInput)) {
       console.log('Usuario sin account linking');
       return responseBuilder
-        .speak(requestAttributes.t('ACCOUNT_LINK_REQUIRED_MSG'))
+        .speak('Para usar el triage médico, necesitas vincular tu cuenta. Por favor, revisa la aplicación Alexa.')
         .withLinkAccountCard()
         .getResponse();
     }
@@ -128,6 +131,15 @@ const TriageMedicoIntentHandler = {
       
       return responseBuilder
         .speak('Lo siento, no pude conectar con el servicio médico. Intenta más tarde.')
+        .getResponse();
+    }
+    
+    } catch (globalError) {
+      console.error('❌ ERROR GLOBAL en TriageMedicoIntent:', globalError);
+      console.error('❌ Stack trace:', globalError.stack);
+      
+      return handlerInput.responseBuilder
+        .speak('Lo siento, hubo un error inesperado en el triage médico. Por favor, intenta de nuevo.')
         .getResponse();
     }
   }

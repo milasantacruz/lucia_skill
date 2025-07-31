@@ -1,136 +1,128 @@
-const Alexa = require('ask-sdk-core');
-const { isAccountLinked } = require('../lib/utils');
-const { getTriage } = require('../lib/api_client');
+const axios = require("axios");
 
-const TriageMedicoIntentHandler = {
-  canHandle(handlerInput) {
-    const { request } = handlerInput.requestEnvelope;
-    return request.type === 'IntentRequest' && request.intent.name === 'TriageMedicoIntent';
-  },
-  
-  async handle(handlerInput) {
-    const { requestEnvelope, responseBuilder, attributesManager } = handlerInput;
-    const requestAttributes = attributesManager.getRequestAttributes();
-    
-    console.log('TriageMedicoIntent iniciado');
-    
-    // PUNTO 1: Validar Requisitos Previos
-    
-    // Paso 1.1: Verificar Account Linking
-    if (!isAccountLinked(handlerInput)) {
-      console.log('Usuario sin account linking');
-      return responseBuilder
-        .speak(requestAttributes.t('ACCOUNT_LINK_REQUIRED_MSG'))
-        .withLinkAccountCard()
-        .getResponse();
+// TODO: Estos valores deberían moverse a variables de entorno para mayor seguridad y flexibilidad.
+const API_BASE_URL = "https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/lambda";
+
+const apiClient = axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+        'Accept': '*/*'
     }
-    
-    // Paso 1.2: Validar Token de Usuario
-    const accessToken = requestEnvelope.context.System.user.accessToken;
-    
-    if (!accessToken || accessToken.trim() === '') {
-      console.log('Token de acceso inválido o vacío');
-      return responseBuilder
-        .speak('Tu sesión ha expirado. Por favor, vuelve a vincular tu cuenta.')
-        .withLinkAccountCard()
-        .getResponse();
-    }
-    
-    console.log('Validaciones completadas');
-    
-    // PUNTO 2: Inicializar Sesión de Triage
+});
+
+/**
+ * Obtiene los recordatorios para un adulto mayor específico desde la API de Lucia.
+ * @param {string} accessToken - El token de acceso del usuario para autorización.
+ * @param {string} seniorId - El ID del adulto mayor.
+ * @returns {Promise<Array>} Una promesa que resuelve a un array de recordatorios.
+ */
+async function getReminders(accessToken, seniorId) {
+    console.log(`Buscando recordatorios para el senior ID: ${seniorId}`);
     try {
-      console.log('Iniciando consulta de triage médico...');
-      
-      const triageResponse = await getTriage(
-        accessToken, 
-        "", // session_id vacío para nueva sesión
-        "Buenos días, necesito una evaluación médica"
-      );
-      
-      console.log('Respuesta de triage recibida');
-      
-      // PUNTO 2: Validar Respuesta de API
-      if (!triageResponse || !triageResponse.session_id || !triageResponse.output_text) {
-        console.error('Respuesta malformada de la API:', triageResponse);
-        return responseBuilder
-          .speak('No pude procesar tu solicitud médica. Por favor, intenta de nuevo.')
-          .getResponse();
-      }
-      
-      console.log('Validación de respuesta exitosa');
-      
-      // PUNTO 3: Procesar Respuesta del Modelo IA
-      
-      // Paso 3.1: Extraer Datos de Respuesta
-      const triageSessionId = triageResponse.session_id;
-      const modelResponse = triageResponse.output_text;
-      
-      console.log('Datos extraídos - Session ID:', triageSessionId);
-      console.log('Respuesta del modelo:', modelResponse);
-      
-      // Validar contenido válido
-      if (!triageSessionId || triageSessionId.trim() === '' || !modelResponse || modelResponse.trim() === '') {
-        console.error('Datos de respuesta inválidos');
-        return responseBuilder
-          .speak('Recibí una respuesta incompleta del servicio médico. Por favor, intenta de nuevo.')
-          .getResponse();
-      }
-      
-      // Paso 3.2: Actualizar Session Attributes
-      const sessionAttributes = attributesManager.getSessionAttributes();
-      
-      sessionAttributes.triageSessionId = triageSessionId;
-      sessionAttributes.triageState = "conversacion_activa";
-      sessionAttributes.tokenUsuario = accessToken;
-      sessionAttributes.triageStartTime = new Date().toISOString();
-      
-      attributesManager.setSessionAttributes(sessionAttributes);
-      
-      console.log('Session attributes actualizados');
-      
-      // Paso 3.3: Preparar Respuesta de Alexa
-      let speechText = modelResponse;
-      
-      // Validar longitud para TTS de Alexa (máximo ~8000 caracteres)
-      if (speechText.length > 8000) {
-        console.log('Respuesta muy larga, truncando...');
-        speechText = speechText.substring(0, 7950) + '... Por favor, continúa contándome cómo te sientes.';
-      }
-      
-      const repromptText = '¿Puedes contarme más sobre cómo te sientes?';
-      
-      // PUNTO 4: Mantener Sesión Abierta
-      
-      // Paso 4.1: Configurar Response Builder
-      return responseBuilder
-        .speak(speechText)
-        .reprompt(repromptText)
-        .withShouldEndSession(false)  // Paso 4.1: Mantener sesión abierta
-        .getResponse();  // Paso 4.3: Finalizar y retornar response
-        
+        const response = await apiClient.get(`/reminders?patient_id=${seniorId}`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        });
+        console.log('Recordatorios obtenidos con éxito.');
+        return response.data;
     } catch (error) {
-      console.error('Error en llamada a API de triage:', error.message);
-      
-      // Manejo de errores específicos
-      if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
-        return responseBuilder
-          .speak('Lo siento, hay problemas de conexión. Intenta más tarde.')
-          .getResponse();
-      }
-      
-      if (error.response && error.response.status === 401) {
-        return responseBuilder
-          .speak('Tu sesión ha expirado. Por favor, vuelve a vincular tu cuenta.')
-          .withLinkAccountCard()
-          .getResponse();
-      }
-      
-      return responseBuilder
-        .speak('Lo siento, no pude conectar con el servicio médico. Intenta más tarde.')
-        .getResponse();
+        console.error("Error al obtener recordatorios desde la API:", error.message);
+        // relanzamos el error para que la función que llama pueda manejarlo apropiadamente.
+        throw error;
     }
-  }
-};
+}
 
-module.exports = TriageMedicoIntentHandler;
+/**
+ * Obtiene los medicamentos para un adulto mayor específico desde la API de Lucia.
+ * @param {string} accessToken - El token de acceso del usuario para autorización.
+ * @param {string} seniorId - El ID del adulto mayor.
+ * @returns {Promise<Array>} Una promesa que resuelve a un array de medicamentos.
+ */
+async function getMedicamentos(accessToken, seniorId) {
+    console.log(`Buscando medicamentos para el senior ID: ${seniorId}`);
+    try {
+        const response = await apiClient.get(`/inventario?patient_id=${seniorId}`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        });
+        console.log('Medicamentos obtenidos con éxito.');
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener medicamentos desde la API:", error.message);
+        throw error;
+    }
+}
+
+/**
+ * Realiza una consulta de triage médico mediante IA conversacional.
+ * @param {string} accessToken - El token de acceso del usuario para autorización.
+ * @param {string} sessionId - ID de sesión del triage (vacío para nueva sesión).
+ * @param {string} userMessage - Mensaje del usuario con síntomas o respuestas.
+ * @returns {Promise<Object>} Una promesa que resuelve a un objeto con session_id y output_text.
+ */
+async function getTriage(accessToken, sessionId = "", userMessage) {
+    console.log(`Iniciando consulta de triage - Session ID: ${sessionId || 'nueva sesión'}`);
+    console.log(`Mensaje del usuario: ${userMessage}`);
+    
+    try {
+        const requestBody = {
+            session_id: sessionId,
+            user_input: userMessage,
+            timestamp: new Date().toISOString()
+        };
+
+        const response = await apiClient.post('/triage', requestBody, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        console.log('Respuesta de triage médico recibida con éxito.');
+        
+        // Validar estructura de respuesta esperada
+        if (!response.data || !response.data.session_id || !response.data.output_text) {
+            console.error('Respuesta malformada de la API de triage:', response.data);
+            throw new Error('La API de triage devolvió una respuesta incompleta');
+        }
+
+        return {
+            session_id: response.data.session_id,
+            output_text: response.data.output_text,
+            recommendations: response.data.recommendations || null,
+            completed: response.data.completed || false
+        };
+
+    } catch (error) {
+        console.error("Error al realizar consulta de triage:", error.message);
+        
+        // Manejo específico de errores HTTP
+        if (error.response) {
+            const { status, data } = error.response;
+            console.error(`Error HTTP ${status}:`, data);
+            
+            // Crear error más descriptivo basado en status
+            switch (status) {
+                case 401:
+                    throw new Error('Token de autorización inválido o expirado');
+                case 429:
+                    throw new Error('Demasiadas consultas de triage. Intenta más tarde');
+                case 503:
+                    throw new Error('Servicio de triage médico temporalmente no disponible');
+                default:
+                    throw new Error(`Error del servidor de triage (${status}): ${data?.message || 'Error desconocido'}`);
+            }
+        }
+        
+        // Re-lanzar otros tipos de error
+        throw error;
+    }
+}
+
+module.exports = {
+    getReminders,
+    getMedicamentos,
+    getTriage
+}; 

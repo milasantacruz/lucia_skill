@@ -89,6 +89,8 @@ const SetRemindersFromLuciaIntentHandler = {
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
         console.log("sessionAttributes.currentReminderType");
         console.log(sessionAttributes.currentReminderType);
+      }else{
+        console.log("ANOINCLUYE medicamentos");
       }
       if (medicamento_type !== null && medicamento_type !== undefined) {
         console.log("Valor crudo del slot 'medicamento_type':", medicamento_type);
@@ -121,6 +123,8 @@ const SetRemindersFromLuciaIntentHandler = {
     
         handlerInput.attributesManager.setSessionAttributes(sessionAttributes);
         console.log("sessionAttributes.currentReminderType (medicamento):", sessionAttributes.currentReminderType);
+    }else{
+      console.log("BNOINCLUYE medicamentos");
     }
   
     
