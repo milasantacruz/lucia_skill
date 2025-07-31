@@ -44,10 +44,14 @@ const TriageMedicoIntentHandler = {
     // PUNTO 2: Inicializar Sesión de Triage
     try {
       console.log('Iniciando consulta de triage médico...');
-      
+      const sessionAttributes = attributesManager.getSessionAttributes();
+      const sessionId = sessionAttributes.triageSessionId;
+      console.log('Session ID:', sessionId);
+      var currentSessionId = sessionId?sessionId:"";
+
       const triageResponse = await getTriage(
         accessToken, 
-        "", // session_id vacío para nueva sesión
+        currentSessionId, // session_id vacío para nueva sesión
         "Buenos días, necesito una evaluación médica"
       );
       
@@ -81,7 +85,6 @@ const TriageMedicoIntentHandler = {
       }
       
       // Paso 3.2: Actualizar Session Attributes
-      const sessionAttributes = attributesManager.getSessionAttributes();
       
       sessionAttributes.triageSessionId = triageSessionId;
       sessionAttributes.triageState = "conversacion_activa";

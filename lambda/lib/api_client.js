@@ -62,7 +62,7 @@ async function getMedicamentos(accessToken, seniorId) {
  * @param {string} userMessage - Mensaje del usuario con síntomas o respuestas.
  * @returns {Promise<Object>} Una promesa que resuelve a un objeto con session_id y output_text.
  */
-async function getTriage(accessToken, sessionId = "", userMessage) {
+async function getTriage(accessToken, sessionId, userMessage) {
     console.log(`Iniciando consulta de triage - Session ID: ${sessionId || 'nueva sesión'}`);
     console.log(`Mensaje del usuario: ${userMessage}`);
     
