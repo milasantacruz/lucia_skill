@@ -19,7 +19,7 @@ const apiClient = axios.create({
 async function getReminders(accessToken, seniorId) {
     console.log(`Buscando recordatorios para el senior ID: ${seniorId}`);
     try {
-        const response = await apiClient.get(`/reminders?patient_id=${seniorId}`, {
+        const response = await apiClient.get(`/lambda/reminders?patient_id=${seniorId}`, {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             }
