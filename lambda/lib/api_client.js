@@ -136,13 +136,13 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         while (retryCount <= maxRetries) {
             try {
-                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 7 segundos...`);
+                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 5 segundos...`);
                 response = await apiClient.post('/triage', requestBody, {
                     headers: {
                         'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     },
-                    timeout: 7000 // 7 segundos timeout (máximo antes del timeout de Lambda)
+                    timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
                 });
                 
                 console.log('✅ POST completado exitosamente');
@@ -159,7 +159,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                     
                     // Manejo específico de timeout
                     if (postError.code === 'ECONNABORTED') {
-                        console.error('❌ TIMEOUT: La API de triage tardó más de 7 segundos en responder después de múltiples intentos');
+                        console.error('❌ TIMEOUT: La API de triage tardó más de 5 segundos en responder después de múltiples intentos');
                         throw new Error('El servicio de triage médico está tardando demasiado en responder. Por favor, intenta más tarde.');
                     }
                     
