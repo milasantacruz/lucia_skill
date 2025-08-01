@@ -90,6 +90,8 @@ const TriageMedicoIntentHandler = {
       sessionAttributes.triageState = "conversacion_activa";
       sessionAttributes.tokenUsuario = accessToken;
       sessionAttributes.triageStartTime = new Date().toISOString();
+      sessionAttributes.ultimaPreguntaTriage = modelResponse; // Guardar la pregunta actual
+      sessionAttributes.outputTextActual = modelResponse; // Guardar el output_text actual
       
       attributesManager.setSessionAttributes(sessionAttributes);
       
@@ -104,7 +106,11 @@ const TriageMedicoIntentHandler = {
         speechText = speechText.substring(0, 7950) + '... Por favor, continúa contándome cómo te sientes.';
       }
       
-      const repromptText = '¿Puedes contarme más sobre cómo te sientes?';
+      // Usar el mismo output_text como reprompt para mantener contexto
+      const repromptText = modelResponse;
+      
+      console.log('🎯 Speech Text:', speechText);
+      console.log('🎯 Reprompt Text:', repromptText);
       
       // PUNTO 4: Mantener Sesión Abierta
       
