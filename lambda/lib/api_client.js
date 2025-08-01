@@ -105,7 +105,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
                 },
-                //timeout: 5000
+                timeout: 5000
             });
             console.log('✅ Conectividad básica OK - Status:', testResponse.status);
         } catch (testError) {
@@ -119,7 +119,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
                 },
-                //timeout: 5000
+                timeout: 5000
             });
             console.log('✅ Endpoint /triage responde a GET - Status:', triageTestResponse.status);
         } catch (triageTestError) {
@@ -137,26 +137,33 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         while (retryCount <= maxRetries) {
             try {
                 console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 5 segundos...`);
+                console.log(`📡 URL completa: ${API_BASE_URL}/triage`);
+                console.log(`📡 Request Body: ${JSON.stringify(requestBody)}`);
+                console.log(`📡 Headers: Authorization: Bearer ${accessToken.substring(0, 20)}...`);
+                
+                const startTime = Date.now();
                 response = await apiClient.post('/triage', requestBody, {
                     headers: {
                         'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     },
-                   // timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
+                    timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
                 });
+                const endTime = Date.now();
                 
-                console.log('✅ POST completado exitosamente');
+                console.log(`✅ POST completado exitosamente en ${endTime - startTime}ms`);
+                console.log(`✅ Response Status: ${response.status}`);
+                console.log(`✅ Response Headers: ${JSON.stringify(response.headers)}`);
                 break; // Salir del loop si es exitoso
             } catch (postError) {
                 retryCount++;
                 console.error(`❌ Error en POST (intento ${retryCount}/${maxRetries + 1}):`, postError.message);
+                console.error(`❌ Error tipo:`, typeof postError);
+                console.error(`❌ Error código:`, postError.code);
+                console.error(`❌ Error name:`, postError.name);
                 
                 // Si es el último intento, lanzar el error
                 if (retryCount > maxRetries) {
-                    console.error('❌ Error tipo:', typeof postError);
-                    console.error('❌ Error código:', postError.code);
-                    console.error('❌ Error name:', postError.name);
-                    
                     // Manejo específico de timeout
                     if (postError.code === 'ECONNABORTED') {
                         console.error('❌ TIMEOUT: La API de triage tardó más de 5 segundos en responder después de múltiples intentos');
@@ -165,8 +172,8 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                     
                     if (postError.response) {
                         console.error('❌ Error response status:', postError.response.status);
-                        console.error('❌ Error response data:', postError.response.data);
-                        console.error('❌ Error response headers:', postError.response.headers);
+                        console.error('❌ Error response data:', JSON.stringify(postError.response.data, null, 2));
+                        console.error('❌ Error response headers:', JSON.stringify(postError.response.headers, null, 2));
                     }
                     if (postError.request) {
                         console.error('❌ Error request:', postError.request);
