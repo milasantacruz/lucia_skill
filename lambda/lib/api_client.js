@@ -131,13 +131,13 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         let response;
         try {
-            console.log('📡 Intentando POST con timeout de 10 segundos...');
+            console.log('📡 Intentando POST con timeout de 6 segundos...');
             response = await apiClient.post('/triage', requestBody, {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`,
                     'Content-Type': 'application/json'
                 },
-                timeout: 10000 // 10 segundos timeout para debugging
+                timeout: 6000 // 6 segundos timeout para evitar timeout de Lambda
             });
             
             console.log('✅ POST completado exitosamente');
@@ -146,6 +146,13 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             console.error('❌ Error tipo:', typeof postError);
             console.error('❌ Error código:', postError.code);
             console.error('❌ Error name:', postError.name);
+            
+            // Manejo específico de timeout
+            if (postError.code === 'ECONNABORTED') {
+                console.error('❌ TIMEOUT: La API de triage tardó más de 6 segundos en responder');
+                throw new Error('El servicio de triage médico está tardando demasiado en responder. Por favor, intenta más tarde.');
+            }
+            
             if (postError.response) {
                 console.error('❌ Error response status:', postError.response.status);
                 console.error('❌ Error response data:', postError.response.data);
