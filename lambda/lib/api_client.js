@@ -79,7 +79,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         const requestBody = {
             session_id: sessionId || "",
-            user_input: userMessage,  // Cambiado de input_text a user_input
+            input_text: userMessage,  // Cambiado de input_text a user_input
             timestamp: new Date().toISOString()
         };
         
