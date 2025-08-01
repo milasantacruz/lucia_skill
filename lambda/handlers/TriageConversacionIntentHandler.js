@@ -54,16 +54,35 @@ const TriageConversacionIntentHandler = {
       // Paso 2.1: Obtener respuesta del slot
       const userResponse = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
       
+      console.log('🔍 Intentando extraer respuesta del usuario...');
+      console.log('🔍 Slot respuesta_usuario:', userResponse);
+      console.log('🔍 Intent completo:', JSON.stringify(requestEnvelope.request.intent, null, 2));
+      
+      // Paso 2.2: Fallback si el slot está vacío - usar el utterance completo
+      let finalUserResponse = userResponse;
+      
       if (!userResponse || userResponse.trim() === '') {
-        console.log('❌ Respuesta del usuario vacía o no detectada');
-        return responseBuilder
-          .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
-          .reprompt('Describe tus síntomas o cómo te sientes.')
-          .withShouldEndSession(false)
-          .getResponse();
+        console.log('⚠️ Slot respuesta_usuario vacío, intentando extraer del utterance...');
+        
+        // Intentar extraer del utterance completo
+        const utterance = requestEnvelope.request.intent.confirmationStatus === 'CONFIRMED' 
+          ? requestEnvelope.request.intent.slots?.respuesta_usuario?.value 
+          : requestEnvelope.request.intent.slots?.respuesta_usuario?.resolutions?.resolutionsPerAuthority?.[0]?.values?.[0]?.value?.name;
+        
+        if (utterance && utterance.trim() !== '') {
+          finalUserResponse = utterance;
+          console.log(`✅ Respuesta extraída del utterance: "${finalUserResponse}"`);
+        } else {
+          console.log('❌ Respuesta del usuario vacía o no detectada');
+          return responseBuilder
+            .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
+            .reprompt('Describe tus síntomas o cómo te sientes.')
+            .withShouldEndSession(false)
+            .getResponse();
+        }
       }
       
-      console.log(`✅ Respuesta del usuario extraída: "${userResponse}"`);
+      console.log(`✅ Respuesta del usuario final: "${finalUserResponse}"`);
       
       // PUNTO 3: Continuar Conversación de Triage
       console.log('🔄 Continuando conversación de triage...');
@@ -71,7 +90,7 @@ const TriageConversacionIntentHandler = {
       const triageResponse = await getTriage(
         accessToken,
         sessionAttributes.triageSessionId,
-        userResponse
+        finalUserResponse
       );
       
       console.log('✅ Respuesta de continuación de triage recibida');
@@ -151,7 +170,11 @@ const TriageConversacionIntentHandler = {
           speechText = speechText.substring(0, 7950) + '... Por favor, continúa respondiendo.';
         }
         
-        const repromptText = 'Puedes contarme más detalles o responder a mi pregunta.';
+        // Usar el mismo output_text como reprompt para mantener contexto
+        const repromptText = modelResponse;
+        
+        console.log('🎯 Speech Text:', speechText);
+        console.log('🎯 Reprompt Text:', repromptText);
         
         return responseBuilder
           .speak(speechText)
