@@ -119,7 +119,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
                 },
-                timeout: 5000
+                //timeout: 5000
             });
             console.log('✅ Endpoint /triage responde a GET - Status:', triageTestResponse.status);
         } catch (triageTestError) {
