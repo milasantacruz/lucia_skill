@@ -82,31 +82,44 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             input_text: userMessage
         };
         
-        console.log('Request Body:', JSON.stringify(requestBody, null, 2));
+        console.log('📤 Request Body:', JSON.stringify(requestBody, null, 2));
+        console.log('🔗 URL:', `${API_BASE_URL}/triage`);
+        console.log('📋 Headers:', {
+            'Authorization': `Bearer ${accessToken.substring(0, 20)}...`,
+            'Content-Type': 'application/json'
+        });
         
         const response = await apiClient.post('/triage', requestBody, {
             headers: {
                 'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
             },
+            timeout: 30000 // 30 segundos timeout
         });
         
-        console.log('Respuesta de triage médico recibida con éxito');
-        console.log('Response Status:', response.status);
-        console.log('Response Data:', JSON.stringify(response.data, null, 2));
+        console.log('✅ Respuesta de triage médico recibida con éxito');
+        console.log('📊 Response Status:', response.status);
+        console.log('📊 Response Status Text:', response.statusText);
+        console.log('📊 Response Headers:', JSON.stringify(response.headers, null, 2));
+        console.log('📄 Response Data (RAW):', JSON.stringify(response.data, null, 2));
+        console.log('📄 Response Data Type:', typeof response.data);
+        console.log('📄 Response Data Keys:', response.data ? Object.keys(response.data) : 'null/undefined');
         
         // Validar estructura de respuesta esperada
         if (!response.data) {
-            console.error('Respuesta vacía de la API de triage');
+            console.error('❌ Respuesta vacía de la API de triage');
             throw new Error('La API de triage devolvió una respuesta vacía');
         }
         
         if (!response.data.session_id) {
-            console.error('Respuesta sin session_id:', response.data);
+            console.error('❌ Respuesta sin session_id. Keys disponibles:', Object.keys(response.data));
+            console.error('❌ Respuesta completa:', JSON.stringify(response.data, null, 2));
             throw new Error('La API de triage no devolvió un session_id');
         }
         
         if (!response.data.output_text) {
-            console.error('Respuesta sin output_text:', response.data);
+            console.error('❌ Respuesta sin output_text. Keys disponibles:', Object.keys(response.data));
+            console.error('❌ Respuesta completa:', JSON.stringify(response.data, null, 2));
             throw new Error('La API de triage no devolvió output_text');
         }
         
@@ -117,17 +130,19 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             completed: response.data.completed || false
         };
         
-        console.log('Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
+        console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
         return result;
 
     } catch (error) {
-        console.error("Error al realizar consulta de triage:", error.message);
-        console.error("Error stack:", error.stack);
+        console.error("❌ Error al realizar consulta de triage:", error.message);
+        console.error("❌ Error stack:", error.stack);
         
         // Manejo específico de errores HTTP
         if (error.response) {
             const { status, data } = error.response;
-            console.error(`Error HTTP ${status}:`, data);
+            console.error(`❌ Error HTTP ${status}:`, data);
+            console.error(`❌ Error Response Headers:`, JSON.stringify(error.response.headers, null, 2));
+            console.error(`❌ Error Response Status Text:`, error.response.statusText);
             
             // Crear error más descriptivo basado en status
             switch (status) {
