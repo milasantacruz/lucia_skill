@@ -123,7 +123,7 @@ async function handleExistingMedicamentos(
 }
 
 function handleNoMedicamentos() {
-  return "No tienes medicamentos configurados. ¿Quieres configurar un nuevo recordatorio?";
+  return "No tienes medicamentos configurados. Ingresa en la app de Lucia para configurarlos.";
 }
 
 function handleNoSenior() {

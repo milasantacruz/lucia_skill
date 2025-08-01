@@ -101,7 +101,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         // Prueba de conectividad básica
         console.log('🔍 Probando conectividad básica...');
         try {
-            const testResponse = await apiClient.get('/lambda/reminders?patient_id=test', {
+            const testResponse = await apiClient.get('/lambda/reminders?patient_id=66', {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
                 },
