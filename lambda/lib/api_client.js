@@ -92,9 +92,9 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         const response = await apiClient.post('/triage', requestBody, {
             headers: {
                 'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
+               // 'Content-Type': 'application/json'
             },
-            timeout: 30000 // 30 segundos timeout
+           // timeout: 30000 // 30 segundos timeout
         });
         
         console.log('✅ Respuesta de triage médico recibida con éxito');
@@ -126,8 +126,8 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         const result = {
             session_id: response.data.session_id,
             output_text: response.data.output_text,
-            recommendations: response.data.recommendations || null,
-            completed: response.data.completed || false
+           // recommendations: response.data.recommendations || null,
+            //completed: response.data.completed || false
         };
         
         console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
