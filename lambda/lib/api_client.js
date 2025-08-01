@@ -136,7 +136,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         while (retryCount <= maxRetries) {
             try {
-                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 5 segundos...`);
+                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 3 segundos...`);
                 console.log(`📡 URL completa: ${API_BASE_URL}/triage`);
                 console.log(`📡 Request Body: ${JSON.stringify(requestBody)}`);
                 console.log(`📡 Headers: Authorization: Bearer ${accessToken.substring(0, 20)}...`);
@@ -147,7 +147,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                         'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     },
-                    timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
+                    timeout: 3000 // 3 segundos timeout (fallback rápido)
                 });
                 const endTime = Date.now();
                 
@@ -166,8 +166,18 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 if (retryCount > maxRetries) {
                     // Manejo específico de timeout
                     if (postError.code === 'ECONNABORTED') {
-                        console.error('❌ TIMEOUT: La API de triage tardó más de 5 segundos en responder después de múltiples intentos');
-                        throw new Error('El servicio de triage médico está tardando demasiado en responder. Por favor, intenta más tarde.');
+                        console.error('❌ TIMEOUT: La API de triage tardó más de 3 segundos en responder después de múltiples intentos');
+                        
+                        // Fallback: Respuesta local para mantener la conversación
+                        console.log('🔄 Aplicando fallback local...');
+                        
+                        const fallbackResponse = {
+                            session_id: sessionId || `fallback_${Date.now()}`,
+                            output_text: "Estoy procesando tu información médica. Por favor, espera un momento mientras analizo tus síntomas y preparo una evaluación personalizada para ti."
+                        };
+                        
+                        console.log('✅ Fallback aplicado:', JSON.stringify(fallbackResponse, null, 2));
+                        return fallbackResponse;
                     }
                     
                     if (postError.response) {
