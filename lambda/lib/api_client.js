@@ -105,7 +105,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
                 },
-                timeout: 5000
+                //timeout: 5000
             });
             console.log('✅ Conectividad básica OK - Status:', testResponse.status);
         } catch (testError) {
@@ -142,7 +142,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                         'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     },
-                    timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
+                   // timeout: 5000 // 5 segundos timeout (margen de seguridad para Lambda)
                 });
                 
                 console.log('✅ POST completado exitosamente');
