@@ -88,9 +88,9 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         console.log('📤 Request Body:', JSON.stringify(requestBody, null, 2));
         console.log('🔗 URL:', `${API_BASE_URL}/triage`);
-                console.log('📋 Headers:', {
+        console.log('📋 Headers:', {
             'Authorization': `Bearer ${accessToken.substring(0, 20)}...`,
-            //'Content-Type': 'application/json'
+            'Content-Type': 'application/json'
         });
         
         console.log('🚀 Iniciando llamada POST a /triage...');
@@ -129,39 +129,54 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             }
         }
         
+        // POST con retry logic
         let response;
-        try {
-            console.log('📡 Intentando POST con timeout de 6 segundos...');
-            response = await apiClient.post('/triage', requestBody, {
-                headers: {
-                    'Authorization': `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
-                },
-                timeout: 6000 // 6 segundos timeout para evitar timeout de Lambda
-            });
-            
-            console.log('✅ POST completado exitosamente');
-        } catch (postError) {
-            console.error('❌ Error en POST:', postError.message);
-            console.error('❌ Error tipo:', typeof postError);
-            console.error('❌ Error código:', postError.code);
-            console.error('❌ Error name:', postError.name);
-            
-            // Manejo específico de timeout
-            if (postError.code === 'ECONNABORTED') {
-                console.error('❌ TIMEOUT: La API de triage tardó más de 6 segundos en responder');
-                throw new Error('El servicio de triage médico está tardando demasiado en responder. Por favor, intenta más tarde.');
+        let retryCount = 0;
+        const maxRetries = 2;
+        
+        while (retryCount <= maxRetries) {
+            try {
+                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 7 segundos...`);
+                response = await apiClient.post('/triage', requestBody, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 7000 // 7 segundos timeout (máximo antes del timeout de Lambda)
+                });
+                
+                console.log('✅ POST completado exitosamente');
+                break; // Salir del loop si es exitoso
+            } catch (postError) {
+                retryCount++;
+                console.error(`❌ Error en POST (intento ${retryCount}/${maxRetries + 1}):`, postError.message);
+                
+                // Si es el último intento, lanzar el error
+                if (retryCount > maxRetries) {
+                    console.error('❌ Error tipo:', typeof postError);
+                    console.error('❌ Error código:', postError.code);
+                    console.error('❌ Error name:', postError.name);
+                    
+                    // Manejo específico de timeout
+                    if (postError.code === 'ECONNABORTED') {
+                        console.error('❌ TIMEOUT: La API de triage tardó más de 7 segundos en responder después de múltiples intentos');
+                        throw new Error('El servicio de triage médico está tardando demasiado en responder. Por favor, intenta más tarde.');
+                    }
+                    
+                    if (postError.response) {
+                        console.error('❌ Error response status:', postError.response.status);
+                        console.error('❌ Error response data:', postError.response.data);
+                        console.error('❌ Error response headers:', postError.response.headers);
+                    }
+                    if (postError.request) {
+                        console.error('❌ Error request:', postError.request);
+                    }
+                    throw postError;
+                } else {
+                    console.log(`🔄 Reintentando en 1 segundo... (${retryCount}/${maxRetries + 1})`);
+                    await new Promise(resolve => setTimeout(resolve, 1000)); // Esperar 1 segundo antes del retry
+                }
             }
-            
-            if (postError.response) {
-                console.error('❌ Error response status:', postError.response.status);
-                console.error('❌ Error response data:', postError.response.data);
-                console.error('❌ Error response headers:', postError.response.headers);
-            }
-            if (postError.request) {
-                console.error('❌ Error request:', postError.request);
-            }
-            throw postError;
         }
         
         console.log('✅ Respuesta de triage médico recibida con éxito');
@@ -193,8 +208,8 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         const result = {
             session_id: response.data.session_id,
             output_text: response.data.output_text,
-           // recommendations: response.data.recommendations || null,
-            //completed: response.data.completed || false
+            recommendations: response.data.recommendations || null,
+            completed: response.data.completed || false
         };
         
         console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
