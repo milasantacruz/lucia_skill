@@ -90,18 +90,18 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         console.log('🔗 URL:', `${API_BASE_URL}/triage`);
                 console.log('📋 Headers:', {
             'Authorization': `Bearer ${accessToken.substring(0, 20)}...`,
-            'Content-Type': 'application/json'
+            //'Content-Type': 'application/json'
         });
         
         console.log('🚀 Iniciando llamada POST a /triage...');
-        
+        let response;
         try {
-            const response = await apiClient.post('/triage', requestBody, {
+             response = await apiClient.post('/triage', requestBody, {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
+                    //'Content-Type': 'application/json'
                 },
-                timeout: 30000 // 30 segundos timeout
+                //timeout: 30000 // 30 segundos timeout
             });
             
             console.log('✅ POST completado exitosamente');
