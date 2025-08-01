@@ -10,6 +10,8 @@ const apiClient = axios.create({
     }
 });
 
+console.log('🔧 API Client configurado con baseURL:', API_BASE_URL);
+
 /**
  * Obtiene los recordatorios para un adulto mayor específico desde la API de Lucia.
  * @param {string} accessToken - El token de acceso del usuario para autorización.
@@ -63,9 +65,11 @@ async function getMedicamentos(accessToken, seniorId) {
  * @returns {Promise<Object>} Una promesa que resuelve a un objeto con session_id y output_text.
  */
 async function getTriage(accessToken, sessionId = "", userMessage) {
-    console.log(`Iniciando consulta de triage - Session ID: ${sessionId || 'nueva sesión'}`);
-    console.log(`Mensaje del usuario: ${userMessage}`);
-    console.log(`Access Token: ${accessToken ? 'Presente' : 'Ausente'}`);
+    console.log('🎯 === INICIO getTriage ===');
+    console.log(`📝 Iniciando consulta de triage - Session ID: ${sessionId || 'nueva sesión'}`);
+    console.log(`💬 Mensaje del usuario: ${userMessage}`);
+    console.log(`🔑 Access Token: ${accessToken ? 'Presente' : 'Ausente'}`);
+    console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
     try {
         // Validar parámetros de entrada
@@ -84,18 +88,33 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         console.log('📤 Request Body:', JSON.stringify(requestBody, null, 2));
         console.log('🔗 URL:', `${API_BASE_URL}/triage`);
-        console.log('📋 Headers:', {
+                console.log('📋 Headers:', {
             'Authorization': `Bearer ${accessToken.substring(0, 20)}...`,
             'Content-Type': 'application/json'
         });
         
-        const response = await apiClient.post('/triage', requestBody, {
-            headers: {
-                'Authorization': `Bearer ${accessToken}`,
-               // 'Content-Type': 'application/json'
-            },
-           // timeout: 30000 // 30 segundos timeout
-        });
+        console.log('🚀 Iniciando llamada POST a /triage...');
+        
+        try {
+            const response = await apiClient.post('/triage', requestBody, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                timeout: 30000 // 30 segundos timeout
+            });
+            
+            console.log('✅ POST completado exitosamente');
+        } catch (postError) {
+            console.error('❌ Error en POST:', postError.message);
+            console.error('❌ Error tipo:', typeof postError);
+            console.error('❌ Error código:', postError.code);
+            if (postError.response) {
+                console.error('❌ Error response status:', postError.response.status);
+                console.error('❌ Error response data:', postError.response.data);
+            }
+            throw postError;
+        }
         
         console.log('✅ Respuesta de triage médico recibida con éxito');
         console.log('📊 Response Status:', response.status);
@@ -131,6 +150,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         };
         
         console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
+        console.log('🎯 === FIN getTriage (SUCCESS) ===');
         return result;
 
     } catch (error) {
@@ -171,6 +191,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         }
         
         // Re-lanzar otros tipos de error
+        console.log('🎯 === FIN getTriage (ERROR) ===');
         throw error;
     }
 }
