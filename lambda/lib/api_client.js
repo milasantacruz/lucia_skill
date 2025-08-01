@@ -62,39 +62,70 @@ async function getMedicamentos(accessToken, seniorId) {
  * @param {string} userMessage - Mensaje del usuario con síntomas o respuestas.
  * @returns {Promise<Object>} Una promesa que resuelve a un objeto con session_id y output_text.
  */
-async function getTriage(accessToken, sessionId, userMessage) {
+async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`Iniciando consulta de triage - Session ID: ${sessionId || 'nueva sesión'}`);
     console.log(`Mensaje del usuario: ${userMessage}`);
+    console.log(`Access Token: ${accessToken ? 'Presente' : 'Ausente'}`);
     
     try {
+        // Validar parámetros de entrada
+        if (!accessToken || accessToken.trim() === '') {
+            throw new Error('Token de acceso requerido para triage médico');
+        }
+        
+        if (!userMessage || userMessage.trim() === '') {
+            throw new Error('Mensaje del usuario requerido para triage médico');
+        }
+        
         const requestBody = {
-            session_id: sessionId,
-            input_text: userMessage
+            session_id: sessionId || "",
+            user_input: userMessage,  // Cambiado de input_text a user_input
+            timestamp: new Date().toISOString()
         };
-
+        
+        console.log('Request Body:', JSON.stringify(requestBody, null, 2));
+        
         const response = await apiClient.post('/triage', requestBody, {
             headers: {
-                'Authorization': `Bearer ${accessToken}`
-            }
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            },
+            timeout: 30000 // 30 segundos timeout
         });
-
-        console.log('Respuesta de triage médico recibida con éxito.');
+        
+        console.log('Respuesta de triage médico recibida con éxito');
+        console.log('Response Status:', response.status);
+        console.log('Response Data:', JSON.stringify(response.data, null, 2));
         
         // Validar estructura de respuesta esperada
-        if (!response.data || !response.data.session_id || !response.data.output_text) {
-            console.error('Respuesta malformada de la API de triage:', response.data);
-            throw new Error('La API de triage devolvió una respuesta incompleta');
+        if (!response.data) {
+            console.error('Respuesta vacía de la API de triage');
+            throw new Error('La API de triage devolvió una respuesta vacía');
         }
-
-        return {
+        
+        if (!response.data.session_id) {
+            console.error('Respuesta sin session_id:', response.data);
+            throw new Error('La API de triage no devolvió un session_id');
+        }
+        
+        if (!response.data.output_text) {
+            console.error('Respuesta sin output_text:', response.data);
+            throw new Error('La API de triage no devolvió output_text');
+        }
+        
+        const result = {
             session_id: response.data.session_id,
             output_text: response.data.output_text,
             recommendations: response.data.recommendations || null,
             completed: response.data.completed || false
         };
+        
+        console.log('Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
+        return result;
 
     } catch (error) {
         console.error("Error al realizar consulta de triage:", error.message);
+        console.error("Error stack:", error.stack);
         
         // Manejo específico de errores HTTP
         if (error.response) {
@@ -103,8 +134,12 @@ async function getTriage(accessToken, sessionId, userMessage) {
             
             // Crear error más descriptivo basado en status
             switch (status) {
+                case 400:
+                    throw new Error(`Datos de entrada inválidos: ${data?.message || 'Formato incorrecto'}`);
                 case 401:
                     throw new Error('Token de autorización inválido o expirado');
+                case 403:
+                    throw new Error('No tienes permisos para acceder al servicio de triage');
                 case 429:
                     throw new Error('Demasiadas consultas de triage. Intenta más tarde');
                 case 503:
@@ -112,6 +147,15 @@ async function getTriage(accessToken, sessionId, userMessage) {
                 default:
                     throw new Error(`Error del servidor de triage (${status}): ${data?.message || 'Error desconocido'}`);
             }
+        }
+        
+        // Manejo de errores de red
+        if (error.code === 'ECONNABORTED') {
+            throw new Error('Timeout: La consulta de triage tardó demasiado');
+        }
+        
+        if (error.code === 'ENOTFOUND') {
+            throw new Error('No se pudo conectar con el servicio de triage');
         }
         
         // Re-lanzar otros tipos de error

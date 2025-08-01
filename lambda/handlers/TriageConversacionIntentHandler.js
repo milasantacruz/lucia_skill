@@ -13,60 +13,60 @@ const TriageConversacionIntentHandler = {
     const requestAttributes = attributesManager.getRequestAttributes();
     const sessionAttributes = attributesManager.getSessionAttributes();
     
-    console.log('TriageConversacionIntent iniciado');
+    console.log('�� TriageConversacionIntent iniciado - DEBUGGING');
     
-    // PUNTO 1: Validar Sesión de Triage Activa
-    
-    // Paso 1.1: Verificar que existe sesión de triage
-    if (!sessionAttributes.triageSessionId || sessionAttributes.triageState !== 'conversacion_activa') {
-      console.log('No hay sesión de triage activa');
-      return responseBuilder
-        .speak('No detecté una sesión de triage médico activa. Di "hacer triage médico" para comenzar una evaluación.')
-        .reprompt('¿Te gustaría comenzar un triage médico?')
-        .getResponse();
-    }
-    
-    // Paso 1.2: Verificar Account Linking (por seguridad)
-    if (!isAccountLinked(handlerInput)) {
-      console.log('Usuario perdió account linking durante conversación');
-      return responseBuilder
-        .speak(requestAttributes.t('ACCOUNT_LINK_REQUIRED_MSG'))
-        .withLinkAccountCard()
-        .getResponse();
-    }
-    
-    // Paso 1.3: Validar Token de Usuario
-    const accessToken = sessionAttributes.tokenUsuario || requestEnvelope.context.System.user.accessToken;
-    
-    if (!accessToken || accessToken.trim() === '') {
-      console.log('Token perdido durante conversación de triage');
-      return responseBuilder
-        .speak('Tu sesión ha expirado durante la consulta. Por favor, vuelve a vincular tu cuenta.')
-        .withLinkAccountCard()
-        .getResponse();
-    }
-    
-    console.log('Validaciones de sesión completadas');
-    
-    // PUNTO 2: Extraer Respuesta del Usuario
-    
-    // Paso 2.1: Obtener respuesta del slot
-    const userResponse = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
-    
-    if (!userResponse || userResponse.trim() === '') {
-      console.log('Respuesta del usuario vacía o no detectada');
-      return responseBuilder
-        .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
-        .reprompt('Describe tus síntomas o cómo te sientes.')
-        .withShouldEndSession(false)
-        .getResponse();
-    }
-    
-    console.log(`Respuesta del usuario extraída: "${userResponse}"`);
-    
-    // PUNTO 3: Continuar Conversación de Triage
     try {
-      console.log('Continuando conversación de triage...');
+      // PUNTO 1: Validar Sesión de Triage Activa
+      
+      // Paso 1.1: Verificar que existe sesión de triage
+      if (!sessionAttributes.triageSessionId || sessionAttributes.triageState !== 'conversacion_activa') {
+        console.log('❌ No hay sesión de triage activa');
+        return responseBuilder
+          .speak('No detecté una sesión de triage médico activa. Di "hacer triage médico" para comenzar una evaluación.')
+          .reprompt('¿Te gustaría comenzar un triage médico?')
+          .getResponse();
+      }
+      
+      // Paso 1.2: Verificar Account Linking (por seguridad)
+      if (!isAccountLinked(handlerInput)) {
+        console.log('❌ Usuario perdió account linking durante conversación');
+        return responseBuilder
+          .speak('Tu cuenta no está vinculada. Por favor, vincula tu cuenta para continuar.')
+          .withLinkAccountCard()
+          .getResponse();
+      }
+      
+      // Paso 1.3: Validar Token de Usuario
+      const accessToken = sessionAttributes.tokenUsuario || requestEnvelope.context.System.user.accessToken;
+      
+      if (!accessToken || accessToken.trim() === '') {
+        console.log('❌ Token perdido durante conversación de triage');
+        return responseBuilder
+          .speak('Tu sesión ha expirado durante la consulta. Por favor, vuelve a vincular tu cuenta.')
+          .withLinkAccountCard()
+          .getResponse();
+      }
+      
+      console.log('✅ Validaciones de sesión completadas');
+      
+      // PUNTO 2: Extraer Respuesta del Usuario
+      
+      // Paso 2.1: Obtener respuesta del slot
+      const userResponse = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
+      
+      if (!userResponse || userResponse.trim() === '') {
+        console.log('❌ Respuesta del usuario vacía o no detectada');
+        return responseBuilder
+          .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
+          .reprompt('Describe tus síntomas o cómo te sientes.')
+          .withShouldEndSession(false)
+          .getResponse();
+      }
+      
+      console.log(`✅ Respuesta del usuario extraída: "${userResponse}"`);
+      
+      // PUNTO 3: Continuar Conversación de Triage
+      console.log('🔄 Continuando conversación de triage...');
       
       const triageResponse = await getTriage(
         accessToken,
@@ -74,11 +74,11 @@ const TriageConversacionIntentHandler = {
         userResponse
       );
       
-      console.log('Respuesta de continuación de triage recibida');
+      console.log('✅ Respuesta de continuación de triage recibida');
       
       // PUNTO 3.1: Validar Respuesta de API
       if (!triageResponse || !triageResponse.session_id || !triageResponse.output_text) {
-        console.error('Respuesta malformada en conversación:', triageResponse);
+        console.error('❌ Respuesta malformada en conversación:', triageResponse);
         return responseBuilder
           .speak('Hubo un problema procesando tu respuesta. ¿Puedes repetir cómo te sientes?')
           .reprompt('¿Puedes contarme nuevamente sobre tus síntomas?')
@@ -86,21 +86,21 @@ const TriageConversacionIntentHandler = {
           .getResponse();
       }
       
-      console.log('Validación de respuesta exitosa');
+      console.log('✅ Validación de respuesta exitosa');
       
       // PUNTO 3.2: Procesar Respuesta según Estado
       const modelResponse = triageResponse.output_text;
       const isCompleted = triageResponse.completed || false;
       const recommendations = triageResponse.recommendations;
       
-      console.log(`Conversación completada: ${isCompleted}`);
-      console.log(`Recomendaciones presentes: ${!!recommendations}`);
+      console.log(`📊 Conversación completada: ${isCompleted}`);
+      console.log(`📋 Recomendaciones presentes: ${!!recommendations}`);
       
       // PUNTO 4: Manejar Finalización o Continuación
       
       if (isCompleted) {
         // Paso 4.1: Triage Completado
-        console.log('Triage médico completado');
+        console.log('✅ Triage médico completado');
         
         // Limpiar session attributes
         sessionAttributes.triageState = "completado";
@@ -123,7 +123,7 @@ const TriageConversacionIntentHandler = {
         
         // Validar longitud para TTS
         if (finalResponse.length > 8000) {
-          console.log('Respuesta final muy larga, truncando...');
+          console.log('⚠️ Respuesta final muy larga, truncando...');
           finalResponse = finalResponse.substring(0, 7950) + '... Si necesitas más información, puedes pedirme ayuda.';
         }
         
@@ -134,7 +134,7 @@ const TriageConversacionIntentHandler = {
           
       } else {
         // Paso 4.2: Continuar Conversación
-        console.log('Continuando conversación de triage');
+        console.log('🔄 Continuando conversación de triage');
         
         // Actualizar session attributes
         sessionAttributes.triageSessionId = triageResponse.session_id;
@@ -147,7 +147,7 @@ const TriageConversacionIntentHandler = {
         
         // Validar longitud para TTS
         if (speechText.length > 8000) {
-          console.log('Respuesta muy larga, truncando...');
+          console.log('⚠️ Respuesta muy larga, truncando...');
           speechText = speechText.substring(0, 7950) + '... Por favor, continúa respondiendo.';
         }
         
@@ -161,7 +161,7 @@ const TriageConversacionIntentHandler = {
       }
       
     } catch (error) {
-      console.error('Error en conversación de triage:', error.message);
+      console.error('❌ ERROR GLOBAL en TriageConversacionIntent:', error);
       
       // Manejo de errores específicos
       if (error.message.includes('Token de autorización inválido')) {
