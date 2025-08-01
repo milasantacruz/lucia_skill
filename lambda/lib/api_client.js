@@ -94,14 +94,50 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         });
         
         console.log('🚀 Iniciando llamada POST a /triage...');
+        console.log('🔍 Verificando configuración del apiClient...');
+        console.log('🔍 apiClient baseURL:', apiClient.defaults.baseURL);
+        console.log('🔍 apiClient timeout:', apiClient.defaults.timeout);
+        
+        // Prueba de conectividad básica
+        console.log('🔍 Probando conectividad básica...');
+        try {
+            const testResponse = await apiClient.get('/lambda/reminders?patient_id=test', {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                timeout: 5000
+            });
+            console.log('✅ Conectividad básica OK - Status:', testResponse.status);
+        } catch (testError) {
+            console.log('⚠️ Conectividad básica falló:', testError.message);
+        }
+        
+        // Prueba específica del endpoint /triage con GET
+        console.log('🔍 Probando endpoint /triage con GET...');
+        try {
+            const triageTestResponse = await apiClient.get('/triage', {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                timeout: 5000
+            });
+            console.log('✅ Endpoint /triage responde a GET - Status:', triageTestResponse.status);
+        } catch (triageTestError) {
+            console.log('⚠️ Endpoint /triage no responde a GET:', triageTestError.message);
+            if (triageTestError.response) {
+                console.log('⚠️ Status:', triageTestError.response.status);
+            }
+        }
+        
         let response;
         try {
-             response = await apiClient.post('/triage', requestBody, {
+            console.log('📡 Intentando POST con timeout de 10 segundos...');
+            response = await apiClient.post('/triage', requestBody, {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`,
-                    //'Content-Type': 'application/json'
+                    'Content-Type': 'application/json'
                 },
-                //timeout: 30000 // 30 segundos timeout
+                timeout: 10000 // 10 segundos timeout para debugging
             });
             
             console.log('✅ POST completado exitosamente');
@@ -109,9 +145,14 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             console.error('❌ Error en POST:', postError.message);
             console.error('❌ Error tipo:', typeof postError);
             console.error('❌ Error código:', postError.code);
+            console.error('❌ Error name:', postError.name);
             if (postError.response) {
                 console.error('❌ Error response status:', postError.response.status);
                 console.error('❌ Error response data:', postError.response.data);
+                console.error('❌ Error response headers:', postError.response.headers);
+            }
+            if (postError.request) {
+                console.error('❌ Error request:', postError.request);
             }
             throw postError;
         }
