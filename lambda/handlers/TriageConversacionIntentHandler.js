@@ -9,6 +9,7 @@ const TriageConversacionIntentHandler = {
   },
   
   async handle(handlerInput) {
+    console.log('⚡️ TriageConversacionIntentHandler: Procesando request. Redirigido:', !!handlerInput.requestEnvelope.request.intent.confirmationStatus); // <-
     const { requestEnvelope, responseBuilder, attributesManager } = handlerInput;
     const requestAttributes = attributesManager.getRequestAttributes();
     const sessionAttributes = attributesManager.getSessionAttributes();

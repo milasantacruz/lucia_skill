@@ -4,6 +4,7 @@ const RequestInterceptor = require('./interceptors/RequestInterceptor');
 const ResponseInterceptor = require('./interceptors/ResponseInterceptor');
 const CheckAccountLinkedInterceptor = require('./interceptors/CheckAccountLinkedInterceptor');
 const LocalizationInterceptor = require('./interceptors/LocalizationInterceptor');
+const TriageContextInterceptor = require('./interceptors/TriageContextInterceptor'); 
 const allHandlers = require('./handlers');
 
 const ErrorHandler = {
@@ -30,6 +31,7 @@ const ErrorHandler = {
 exports.handler = Alexa.SkillBuilders.custom()
         .addRequestInterceptors(
             RequestInterceptor,
+            TriageContextInterceptor,
             ResponseInterceptor,
             LocalizationInterceptor,
             CheckAccountLinkedInterceptor,
