@@ -73,8 +73,10 @@ async function sendProgressiveResponse(handlerInput, speechOutput) {
                 speech: speechOutput,
             },
         };
+        console.log("directive:::", directive)
 
         await directiveServiceClient.enqueue(directive);
+        console.log("directive enqueued:::", directive)
     } catch (error) {
         // Si falla, lo registramos pero no detenemos el flujo principal.
         console.log(`❌ Error al enviar la respuesta progresiva: ${error.message}`);
