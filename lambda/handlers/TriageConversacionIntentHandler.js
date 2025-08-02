@@ -1,5 +1,5 @@
 const Alexa = require('ask-sdk-core');
-const { isAccountLinked } = require('../lib/utils');
+const { isAccountLinked, sendProgressiveResponse } = require('../lib/utils');
 const { getTriage } = require('../lib/api_client');
 
 const TriageConversacionIntentHandler = {
@@ -85,8 +85,12 @@ const TriageConversacionIntentHandler = {
       
       console.log(`✅ Respuesta del usuario final: "${finalUserResponse}"`);
       
-      // PUNTO 3: Continuar Conversación de Triage
-      console.log('🔄 Continuando conversación de triage...');
+       // PUNTO 3: Continuar Conversación de Triage
+       console.log('🔄 Continuando conversación de triage...');
+      
+       // >>> PASO CLAVE: Enviar respuesta progresiva ANTES de la llamada a la API
+       await sendProgressiveResponse(handlerInput, 'Un momento por favor, estoy conectando al asistente médico.');
+ 
       
       const triageResponse = await getTriage(
         accessToken,

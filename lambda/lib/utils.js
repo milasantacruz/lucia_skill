@@ -1,6 +1,7 @@
 const stringSimilarity = require('string-similarity');
+const axios = require('axios');
 
-KNOWN_MEDICAMENTOS_TYPES = [
+const KNOWN_MEDICAMENTOS_TYPES = [
     "Atorvastatina", "Metformina", "Aspirina", "Ibuprofeno", "Paracetamol", "Antibióticos", "Vitamina C", "Amoxicilina", "Omeprazol", "Diclofenaco", "Clamoxyl", "Ciprofloxacino", "Fluoxetina", "Loratadina", "Dexametasona", "Sertralina", "Rivotril (Clonazepam)", "Alprazolam", "Mebendazol", "Atorvastatina", "Enalapril", "Metronidazol", "Prednisona", "Tramadol", "Losartán", "Furosemida", "Ondansetrón", "Hidroclorotiazida", "Tamsulosina", "Salbutamol", "Levotiroxina", "Otros"
 
 ];
@@ -50,6 +51,34 @@ const KNOWN_REMINDER_TYPES = [
     "cita",
     "turno"
 ];
+
+/**
+ * Envía una respuesta progresiva para mantener al usuario informado durante una operación larga.
+ * @param {object} handlerInput - El objeto handlerInput de la Skill.
+ * @param {string} speechOutput - El texto que Alexa debe decir.
+ * @returns {Promise<void>}
+ */
+async function sendProgressiveResponse(handlerInput, speechOutput) {
+    try {
+        const { requestEnvelope, serviceClientFactory } = handlerInput;
+        const directiveServiceClient = serviceClientFactory.getDirectiveServiceClient();
+
+        const directive = {
+            header: {
+                requestId: requestEnvelope.request.requestId,
+            },
+            directive: {
+                type: 'VoicePlayer.Speak',
+                speech: speechOutput,
+            },
+        };
+
+        await directiveServiceClient.enqueue(directive);
+    } catch (error) {
+        // Si falla, lo registramos pero no detenemos el flujo principal.
+        console.log(`❌ Error al enviar la respuesta progresiva: ${error.message}`);
+    }
+}
 
 /**
  * Verifica si el usuario ha vinculado su cuenta de Amazon.
@@ -137,5 +166,7 @@ module.exports = {
     normalizeString,
     isNameSimilar,
     parseReminderTypes,
-    KNOWN_REMINDER_TYPES
+    KNOWN_REMINDER_TYPES,
+    sendProgressiveResponse,
+    KNOWN_MEDICAMENTOS_TYPES
 };
