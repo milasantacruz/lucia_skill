@@ -59,6 +59,7 @@ const KNOWN_REMINDER_TYPES = [
  * @returns {Promise<void>}
  */
 async function sendProgressiveResponse(handlerInput, speechOutput) {
+    console.log("sendProgressiveResponse:::", speechOutput)
     try {
         const { requestEnvelope, serviceClientFactory } = handlerInput;
         const directiveServiceClient = serviceClientFactory.getDirectiveServiceClient();
