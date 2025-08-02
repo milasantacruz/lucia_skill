@@ -144,10 +144,9 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 const startTime = Date.now();
                 response = await apiClient.post('/triage', requestBody, {
                     headers: {
-                        'Authorization': `Bearer ${accessToken}`,
-                        'Content-Type': 'application/json'
+                        'Authorization': `Bearer ${accessToken}`
                     },
-                    timeout: 7000 // 3 segundos timeout (fallback rápido)
+                   // timeout: 7000 // 3 segundos timeout (fallback rápido)
                 });
                 const endTime = Date.now();
                 
