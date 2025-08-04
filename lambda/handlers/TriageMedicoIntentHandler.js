@@ -146,14 +146,14 @@ const TriageMedicoIntentHandler = {
         .getResponse();
     }
     
-    } catch (globalError) {
-      console.error('❌ ERROR GLOBAL en TriageMedicoIntent:', globalError);
-      console.error('❌ Stack trace:', globalError.stack);
-      
-      return handlerInput.responseBuilder
-        .speak('Lo siento, hubo un error inesperado en el triage médico. Por favor, intenta de nuevo.')
-        .getResponse();
-    }
+  } catch (globalError) {
+    console.error('❌ ERROR GLOBAL en TriageMedicoIntent:', globalError);
+    console.error('❌ Stack trace:', globalError.stack);
+    
+    return handlerInput.responseBuilder
+      .speak('Lo siento, hubo un error inesperado en el triage médico. Por favor, intenta de nuevo.')
+      .getResponse();
+  }
   }
 };
 
