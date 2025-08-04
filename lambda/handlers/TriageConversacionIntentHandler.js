@@ -52,20 +52,48 @@ const TriageConversacionIntentHandler = {
       
       // PUNTO 2: Extraer Respuesta del Usuario
       
-      // Paso 2.1: Obtener respuesta del slot
-      const userResponse = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
+      // Paso 2.1: Extraer información de todos los slots disponibles
+      const respuestaUsuario = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
+      const parteDelCuerpo = Alexa.getSlotValue(requestEnvelope, 'parte_del_cuerpo');
+      const signoVital = Alexa.getSlotValue(requestEnvelope, 'signo_vital');
+      const valor = Alexa.getSlotValue(requestEnvelope, 'valor');
       
-      console.log('🔍 Intentando extraer respuesta del usuario...');
-      console.log('🔍 Slot respuesta_usuario:', userResponse);
-      console.log('🔍 Intent completo:', JSON.stringify(requestEnvelope.request.intent, null, 2));
+      console.log('🔍 Información extraída de slots:');
+      console.log('  - respuesta_usuario:', respuestaUsuario);
+      console.log('  - parte_del_cuerpo:', parteDelCuerpo);
+      console.log('  - signo_vital:', signoVital);
+      console.log('  - valor:', valor);
       
-      // Paso 2.2: Fallback si el slot está vacío - usar el utterance completo
-      let finalUserResponse = userResponse;
+      // Paso 2.2: Construir respuesta coherente basada en los slots disponibles
+      let finalUserResponse = '';
+      const slotValues = [];
       
-      if (!userResponse || userResponse.trim() === '') {
-        console.log('⚠️ Slot respuesta_usuario vacío, intentando extraer del utterance...');
+      // Recopilar todos los valores no vacíos
+      if (respuestaUsuario && respuestaUsuario.trim() !== '') {
+        slotValues.push(respuestaUsuario);
+      }
+      
+      if (parteDelCuerpo && parteDelCuerpo.trim() !== '') {
+        slotValues.push(parteDelCuerpo);
+      }
+      
+      if (signoVital && valor && signoVital.trim() !== '' && valor.trim() !== '') {
+        // Caso especial: signo vital con valor numérico
+        slotValues.push(`${signoVital} ${valor}`);
+      } else if (signoVital && signoVital.trim() !== '') {
+        slotValues.push(signoVital);
+      } else if (valor && valor.trim() !== '') {
+        slotValues.push(valor);
+      }
+      
+      // Construir respuesta final
+      if (slotValues.length > 0) {
+        finalUserResponse = slotValues.join(' ');
+        console.log(`✅ Respuesta construida a partir de slots: "${finalUserResponse}"`);
+      } else {
+        // Fallback: intentar extraer del utterance completo (comportamiento anterior)
+        console.log('⚠️ No se encontraron valores en slots, intentando extraer del utterance...');
         
-        // Intentar extraer del utterance completo
         const utterance = requestEnvelope.request.intent.confirmationStatus === 'CONFIRMED' 
           ? requestEnvelope.request.intent.slots?.respuesta_usuario?.value 
           : requestEnvelope.request.intent.slots?.respuesta_usuario?.resolutions?.resolutionsPerAuthority?.[0]?.values?.[0]?.value?.name;
@@ -84,7 +112,7 @@ const TriageConversacionIntentHandler = {
       }
       
       console.log(`✅ Respuesta del usuario final: "${finalUserResponse}"`);
-      
+     
        // PUNTO 3: Continuar Conversación de Triage
        console.log('🔄 Continuando conversación de triage...');
       
