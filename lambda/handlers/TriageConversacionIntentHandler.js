@@ -1,5 +1,5 @@
 const Alexa = require('ask-sdk-core');
-const { isAccountLinked, sendProgressiveResponse } = require('../lib/utils');
+const { isAccountLinked, sendProgressiveResponse, normalizeString } = require('../lib/utils');
 const { getTriage } = require('../lib/api_client');
 
 const TriageConversacionIntentHandler = {
@@ -50,7 +50,7 @@ const TriageConversacionIntentHandler = {
       
       console.log('✅ Validaciones de sesión completadas');
       
-      // PUNTO 2: Extraer Respuesta del Usuario
+      // PUNTO 2: Extracción y construcción de la respuesta del usuario
       
       // Paso 2.1: Extraer información de todos los slots disponibles
       const respuestaUsuario = Alexa.getSlotValue(requestEnvelope, 'respuesta_usuario');
@@ -64,50 +64,111 @@ const TriageConversacionIntentHandler = {
       console.log('  - signo_vital:', signoVital);
       console.log('  - valor:', valor);
       
-      // Paso 2.2: Construir respuesta coherente basada en los slots disponibles
+      // Paso 2.2: Inicializar estructura de signos vitales en sesión (si no existe)
+      if (!sessionAttributes.vitalSigns) {
+        sessionAttributes.vitalSigns = {
+          presion_arterial: null,
+          oxigeno: null,
+          temperatura: null,
+          ritmo_cardiaco: null
+        };
+      }
+      
+      // Diccionario para mapear sinónimos → clave canónica
+      const VITAL_SIGN_MAP = {
+        'presion arterial': 'presion_arterial',
+        'presión arterial': 'presion_arterial',
+        'presion': 'presion_arterial',
+        'presión': 'presion_arterial',
+        'tension arterial': 'presion_arterial',
+        'tensión arterial': 'presion_arterial',
+        'oxigeno': 'oxigeno',
+        'oxígeno': 'oxigeno',
+        'saturacion de oxigeno': 'oxigeno',
+        'saturación de oxígeno': 'oxigeno',
+        'temperatura': 'temperatura',
+        'ritmo cardiaco': 'ritmo_cardiaco',
+        'ritmo cardíaco': 'ritmo_cardiaco',
+        'pulso': 'ritmo_cardiaco',
+        'latidos': 'ritmo_cardiaco',
+        'frecuencia cardiaca': 'ritmo_cardiaco',
+        'frecuencia cardíaca': 'ritmo_cardiaco'
+      };
+      
       let finalUserResponse = '';
-      const slotValues = [];
+      let isVitalFlow = false; // bandera para saber si estamos recolectando signos vitales
       
-      // Recopilar todos los valores no vacíos
-      if (respuestaUsuario && respuestaUsuario.trim() !== '') {
-        slotValues.push(respuestaUsuario);
+      // Paso 2.3: Procesar posible signo vital
+      if (signoVital && signoVital.trim() !== '') {
+        const normalizedKey = VITAL_SIGN_MAP[normalizeString(signoVital)] || null;
+        if (normalizedKey) {
+          isVitalFlow = true;
+          if (valor && valor.trim() !== '') {
+            sessionAttributes.vitalSigns[normalizedKey] = valor.trim();
+            console.log(`🩺 Signo vital capturado: ${normalizedKey} = ${valor}`);
+          } else {
+            // Tenemos el tipo de signo pero no el valor (raro pero posible)
+            console.log(`⚠️ Tipo de signo vital detectado (${normalizedKey}) sin valor numérico.`);
+          }
+        }
       }
       
-      if (parteDelCuerpo && parteDelCuerpo.trim() !== '') {
-        slotValues.push(parteDelCuerpo);
-      }
-      
-      if (signoVital && valor && signoVital.trim() !== '' && valor.trim() !== '') {
-        // Caso especial: signo vital con valor numérico
-        slotValues.push(`${signoVital} ${valor}`);
-      } else if (signoVital && signoVital.trim() !== '') {
-        slotValues.push(signoVital);
-      } else if (valor && valor.trim() !== '') {
-        slotValues.push(valor);
-      }
-      
-      // Construir respuesta final
-      if (slotValues.length > 0) {
-        finalUserResponse = slotValues.join(' ');
-        console.log(`✅ Respuesta construida a partir de slots: "${finalUserResponse}"`);
-      } else {
-        // Fallback: intentar extraer del utterance completo (comportamiento anterior)
-        console.log('⚠️ No se encontraron valores en slots, intentando extraer del utterance...');
+      // Paso 2.4: Si estamos en flujo de signos vitales, verificar completitud
+      if (isVitalFlow) {
+        const missing = Object.entries(sessionAttributes.vitalSigns)
+          .filter(([, v]) => !v)
+          .map(([k]) => k.replace('_', ' '));
         
-        const utterance = requestEnvelope.request.intent.confirmationStatus === 'CONFIRMED' 
-          ? requestEnvelope.request.intent.slots?.respuesta_usuario?.value 
-          : requestEnvelope.request.intent.slots?.respuesta_usuario?.resolutions?.resolutionsPerAuthority?.[0]?.values?.[0]?.value?.name;
-        
-        if (utterance && utterance.trim() !== '') {
-          finalUserResponse = utterance;
-          console.log(`✅ Respuesta extraída del utterance: "${finalUserResponse}"`);
-        } else {
-          console.log('❌ Respuesta del usuario vacía o no detectada');
+        if (missing.length > 0) {
+          // Faltan datos → pedir los faltantes y NO llamar a la API todavía
+          attributesManager.setSessionAttributes(sessionAttributes);
+          const prompt = `Aún necesito tu ${missing.join(' y ')}. ¿Puedes indicarme ese valor?`;
+          console.log('⏸️ Faltan signos vitales, solicitando:', missing);
           return responseBuilder
-            .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
-            .reprompt('Describe tus síntomas o cómo te sientes.')
+            .speak(prompt)
+            .reprompt(prompt)
             .withShouldEndSession(false)
             .getResponse();
+        }
+        
+        // Si llegamos aquí, tenemos los cuatro signos vitales → construir respuesta
+        finalUserResponse = `presión arterial ${sessionAttributes.vitalSigns.presion_arterial}, ` +
+                            `oxígeno ${sessionAttributes.vitalSigns.oxigeno}, ` +
+                            `temperatura ${sessionAttributes.vitalSigns.temperatura}, ` +
+                            `ritmo cardiaco ${sessionAttributes.vitalSigns.ritmo_cardiaco}`;
+        console.log('✅ Todos los signos vitales presentes. Respuesta final:', finalUserResponse);
+        // Opcional: limpiar para próximas rondas
+        sessionAttributes.vitalSigns = null;
+        attributesManager.setSessionAttributes(sessionAttributes);
+      } else {
+        // Paso 2.5: Construir respuesta con síntomas o texto libre
+        const slotValues = [];
+        if (respuestaUsuario && respuestaUsuario.trim() !== '') {
+          slotValues.push(respuestaUsuario);
+        }
+        if (parteDelCuerpo && parteDelCuerpo.trim() !== '') {
+          slotValues.push(parteDelCuerpo);
+        }
+        if (slotValues.length > 0) {
+          finalUserResponse = slotValues.join(' ');
+          console.log(`✅ Respuesta construida a partir de slots: "${finalUserResponse}"`);
+        } else {
+          // Fallback: intentar extraer del utterance completo (comportamiento anterior)
+          console.log('⚠️ No se encontraron valores en slots, intentando extraer del utterance...');
+          const utterance = requestEnvelope.request.intent.confirmationStatus === 'CONFIRMED' 
+            ? requestEnvelope.request.intent.slots?.respuesta_usuario?.value 
+            : requestEnvelope.request.intent.slots?.respuesta_usuario?.resolutions?.resolutionsPerAuthority?.[0]?.values?.[0]?.value?.name;
+          if (utterance && utterance.trim() !== '') {
+            finalUserResponse = utterance;
+            console.log(`✅ Respuesta extraída del utterance: "${finalUserResponse}"`);
+          } else {
+            console.log('❌ Respuesta del usuario vacía o no detectada');
+            return responseBuilder
+              .speak('No entendí tu respuesta. ¿Puedes contarme más sobre cómo te sientes o qué síntomas tienes?')
+              .reprompt('Describe tus síntomas o cómo te sientes.')
+              .withShouldEndSession(false)
+              .getResponse();
+          }
         }
       }
       
