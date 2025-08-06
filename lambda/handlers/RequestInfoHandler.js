@@ -1,6 +1,7 @@
 const AWS = require('aws-sdk');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
+const { getUserProfile } = require('../lib/api_client');
 
 
 const RequestInfoHandler = {
@@ -42,37 +43,5 @@ const RequestInfoHandler = {
 }
 
 
-async function getUserProfile(accessToken) {
-    console.log('getUserProfile triggered:::');
-    console.log(accessToken);
-
-    let config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: 'https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev/v1/alexa-cognito-proxy-lucia/servicio-de-lucia-xyz',
-        headers: { 
-            'Content-Type': 'text/plain',    
-            'Accept': 'text/plain',
-            'Authorization': `Bearer ${accessToken}`
-        }
-    };
-    
-    try {
-        const response = await axios.request(config);
-        console.log(JSON.stringify(response.data));
-    } catch (error) {
-        if (error.response) {
-            console.log('Error en la respuesta del servidor:', error.response.data);
-            console.log('Código de estado:', error.response.status);
-            console.log('Headers:', error.response.headers);
-        } else if (error.request) {
-            console.log('No se recibió respuesta:', error.request);
-        } else {
-            // Algo sucedió al configurar la solicitud
-            console.log('Error al configurar la solicitud:', error.message);
-        }
-        console.log('Config:', error.config);
-    }
-}
 
 module.exports = RequestInfoHandler

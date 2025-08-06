@@ -275,6 +275,24 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     }
 }
 
+async function getUserProfile(accessToken) {
+    console.log('getUserProfile triggered:::');
+
+    try {
+        const testResponse = await apiClient.get('/lambda/user', {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            },
+            //timeout: 5000
+        });
+        console.log('✅ Conectividad básica OK - Status:', testResponse.status);
+        return testResponse.data;
+    } catch (testError) {
+        console.log('⚠️ Conectividad básica falló:', testError.message);
+        return null;
+    }
+}
+
 module.exports = {
     getReminders,
     getMedicamentos,

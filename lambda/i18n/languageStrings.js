@@ -8,7 +8,7 @@ const languageStrings = {
       GOODBYE_MSG: '¡Hasta luego! No olvides cuidar de tu salud.',
       HELP_MSG: 'Con la habilidad \'Lucia Te Cuida\', puedes programar recordatorios para medicamentos, citas médicas y cumpleaños. También puedes realizar un triaje médico. ¿Hay algo específico en lo que pueda ayudarte?',
       HELP_REPROMPT: 'Puedes decir "recuérdame mi medicación" o "configura un recordatorio".',
-      FALLBACK_MSG: 'Lo siento, no sé sobre eso. Por favor, inténtalo de nuevo.',
+      FALLBACK_MSG: 'Lo siento, no sé sobre eso. Por favor, inténtalo de nuevo. Para comenzar, puedes decir "configurar un recordatorio" o "recuérdale a Maria sus medicamentos".',
       ERROR_MSG: 'Lo siento, ha ocurrido un error. Por favor, inténtalo de nuevo.',
       REFLECTOR_MSG: 'Acabas de activar %s.',
       GENERIC_REPROMPT_MSG: '¿Hay algo más en lo que pueda ayudarte?',
