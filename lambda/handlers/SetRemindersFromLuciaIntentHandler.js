@@ -167,7 +167,7 @@ const SetRemindersFromLuciaIntentHandler = {
       
       if (validSeniorNames.includes(currentSeniorName)) {
           const lastNombre = nombres.pop();
-          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG', nombres.join(', '), lastNombre, sessionAttributes.currentService);
+          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG',  sessionAttributes.currentService, nombres.join(', '), lastNombre);
       } else {
           speechText = requestAttributes.t('SENIOR_NOT_FOUND_MSG', currentSeniorName, sessionAttributes.currentService);
       }
@@ -179,7 +179,7 @@ const SetRemindersFromLuciaIntentHandler = {
       
         if (nombres.length > 1) {
           const lastNombre = nombres.pop();
-          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG', nombres.join(', '), lastNombre);
+          speechText = requestAttributes.t('CONFIRM_SENIOR_NAMES_MSG',  sessionAttributes.currentService, nombres.join(', '), lastNombre);
       } else {
           sessionAttributes.currentSeniorName = nombres[0];
       
