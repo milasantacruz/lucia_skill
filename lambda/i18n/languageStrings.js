@@ -3,7 +3,8 @@ const languageStrings = {
     translation: {
       // --- Mensajes Generales ---
       SKILL_NAME: 'Lucia te cuida',
-      WELCOME_MSG: '¡Bienvenido a "Lucia Te Cuida"! Puedo sincronizar los recordatorios de Lucia con Alexa para que recibas notificaciones de medicación y citas médicas de tus adultos mayores. También puedo realizar evaluaciones de salud. ¿Cómo puedo asistirte hoy?'      WELCOME_BACK_MSG: '¡Hola nuevamente %s! ¿Deseas sincronizar los recordatorios de citas medicas y medicamentos de tus adultos mayores o realizar un triaje médico?',
+      WELCOME_MSG: '¡Bienvenido a "Lucia Te Cuida"! Puedo sincronizar los recordatorios de Lucia con Alexa para que recibas notificaciones de medicación y citas médicas de tus adultos mayores. También puedo realizar evaluaciones de salud. ¿Cómo puedo asistirte hoy?',
+      WELCOME_BACK_MSG: '¡Hola nuevamente %s! ¿Deseas sincronizar los recordatorios de citas medicas y medicamentos de tus adultos mayores o realizar un triaje médico?',
       GOODBYE_MSG: '¡Hasta luego! No olvides cuidar de tu salud.',
       HELP_MSG: 'Puedo ayudarte con tres cosas principales: sincronizar recordatorios de medicamentos para tus adultos mayores, revisar sus citas médicas, o realizar una evaluación médica inicial. ¿Qué te gustaría hacer?',
       HELP_REPROMPT: 'Puedes decir "configurar medicamentos para María", "revisar recordatorios de Juan" o "hacer un triage médico". ¿Cuál prefieres?',
