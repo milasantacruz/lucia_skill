@@ -29,7 +29,7 @@ const languageStrings = {
       NEGATE_REMINDERS_MSG: '%s tiene recordatorios de %s, dime, cual de estas categorias deseas configurar',
       CONFIRM_SENIOR_NAMES_MSG: 'Deseas configurar los recordatorios para %s Ó %s.',
       SENIOR_NOT_FOUND_MSG: 'Tu lista de Adultos Mayores no contiene a %s. Por favor, regístralo desde la aplicación de Lucia.',
-      GET_REMINDERS_ERROR_MSG: 'Lo sentimos, hubo un error al recuperar tus recordatorios. Por favor inténtalo de nuevo más tarde..'
+      GET_REMINDERS_ERROR_MSG: 'Tienes a %s y %s registrados. ¿Para cuál quieres sincronizar los %s?',
     }
   }
 }
