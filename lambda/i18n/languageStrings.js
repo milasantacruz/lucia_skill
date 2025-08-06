@@ -27,7 +27,7 @@ const languageStrings = {
       CONFIRM_NOTHING_TO_CONFIGURE_MSG: 'Lo siento, no he encontrado qué configurar. Por favor, inténtalo de nuevo.',
       CONFIRM_ERROR_MSG: 'Lo siento, hubo un problema al configurar los elementos. Por favor, inténtalo de nuevo más tarde.',
       NEGATE_REMINDERS_MSG: '%s tiene recordatorios de %s, dime, cual de estas categorias deseas configurar',
-      CONFIRM_SENIOR_NAMES_MSG: 'Deseas configurar los %s para %s Ó %s.',
+      CONFIRM_SENIOR_NAMES_MSG: '¿Deseas configurar los %s para %s Ó %s ?',
       SENIOR_NOT_FOUND_MSG: 'Tu lista de Adultos Mayores no contiene a %s. Por favor, regístralo desde la aplicación de Lucia.',
       GET_REMINDERS_ERROR_MSG: 'Tienes a %s y %s registrados. ¿Para cuál quieres configurar los recordatorios?',
     }

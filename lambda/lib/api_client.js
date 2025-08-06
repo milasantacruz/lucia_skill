@@ -296,5 +296,6 @@ async function getUserProfile(accessToken) {
 module.exports = {
     getReminders,
     getMedicamentos,
-    getTriage
+    getTriage,
+    getUserProfile
 }; 
