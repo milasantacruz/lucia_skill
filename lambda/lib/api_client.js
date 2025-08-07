@@ -286,6 +286,7 @@ async function getUserProfile(accessToken) {
             //timeout: 5000
         });
         console.log('✅ Conectividad básica OK - Status:', testResponse.status);
+        console.log('✅ Conectividad básica OK - Status:', testResponse.data);
         return testResponse.data;
     } catch (testError) {
         console.log('⚠️ Conectividad básica falló:', testError.message);
