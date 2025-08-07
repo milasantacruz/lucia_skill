@@ -54,7 +54,9 @@ const RequestInfoHandler = {
             }
 
             // Validar propiedades requeridas con fallbacks
-            const username = user.username || user.name || 'Usuario';
+            const firstname = user.firstname || 'Usuario';
+            const lastname = user.first_surname || 'Usuario';
+            const username = firstname + ' ' + lastname;
             const email = user.email || 'No disponible';
 
             console.log('RequestInfoHandler: Datos de usuario validados:', { username, email });
