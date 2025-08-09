@@ -71,6 +71,10 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`🔑 Access Token: ${accessToken ? 'Presente' : 'Ausente'}`);
     console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
+    // ✅ Configuración de timeout para IA médica
+    const TRIAGE_TIMEOUT = 25000; // 25 segundos para APIs de IA médica
+    console.log(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT/1000} segundos`);
+    
     try {
         // Validar parámetros de entrada
         if (!accessToken || accessToken.trim() === '') {
@@ -129,14 +133,14 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             }
         }
         
-        // POST con retry logic para APIs lentas
+        // POST con retry logic para APIs lentas - OPTIMIZADO PARA IA MÉDICA
         let response;
         let retryCount = 0;
-        const maxRetries = 2;
+        const maxRetries = 1; // ✅ Reducido de 2 a 1 para evitar delay extra
         
         while (retryCount <= maxRetries) {
             try {
-                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de 3 segundos...`);
+                console.log(`📡 Intentando POST (intento ${retryCount + 1}/${maxRetries + 1}) con timeout de ${TRIAGE_TIMEOUT/1000} segundos...`);
                 console.log(`📡 URL completa: ${API_BASE_URL}/triage`);
                 console.log(`📡 Request Body: ${JSON.stringify(requestBody)}`);
                 console.log(`📡 Headers: Authorization: Bearer ${accessToken.substring(0, 20)}...`);
@@ -146,7 +150,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                     headers: {
                         'Authorization': `Bearer ${accessToken}`
                     },
-                    timeout: 7000 // 3 segundos timeout (fallback rápido)
+                    timeout: TRIAGE_TIMEOUT // ✅ 25 segundos timeout para IA médica
                 });
                 const endTime = Date.now();
                 
@@ -163,19 +167,22 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 
                 // Si es el último intento, lanzar el error
                 if (retryCount > maxRetries) {
-                    // Manejo específico de timeout
+                    // Manejo específico de timeout mejorado
                     if (postError.code === 'ECONNABORTED') {
-                        console.error('❌ TIMEOUT: La API de triage tardó más de 3 segundos en responder después de múltiples intentos');
+                        console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
                         
-                        // Fallback: Respuesta local para mantener la conversación
-                        console.log('🔄 Aplicando fallback local...');
+                        // Fallback mejorado: Respuesta contextual para mantener la conversación
+                        console.log('🔄 Aplicando fallback inteligente...');
                         
                         const fallbackResponse = {
                             session_id: sessionId || `fallback_${Date.now()}`,
-                            output_text: "Estoy procesando tu información médica. Por favor, espera un momento mientras analizo tus síntomas y preparo una evaluación personalizada para ti."
+                            output_text: `He recibido tu consulta médica. El sistema está procesando información compleja sobre tus síntomas.`,
+                            completed: false,
+                            fallback: true, // ✅ Marcar como fallback para tracking
+                            next_question: "¿Desde cuándo presentas estos síntomas?"
                         };
                         
-                        console.log('✅ Fallback aplicado:', JSON.stringify(fallbackResponse, null, 2));
+                        console.log('✅ Fallback inteligente aplicado:', JSON.stringify(fallbackResponse, null, 2));
                         return fallbackResponse;
                     }
                     
@@ -189,8 +196,8 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                     }
                     throw postError;
                 } else {
-                    console.log(`🔄 Reintentando en 1 segundo... (${retryCount}/${maxRetries + 1})`);
-                    await new Promise(resolve => setTimeout(resolve, 1000)); // Esperar 1 segundo antes del retry
+                    console.log(`🔄 Reintentando en 3 segundos... (${retryCount}/${maxRetries + 1})`);
+                    await new Promise(resolve => setTimeout(resolve, 3000)); // ✅ Esperar 3 segundos antes del retry
                 }
             }
         }
@@ -260,9 +267,9 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             }
         }
         
-        // Manejo de errores de red
+        // Manejo de errores de red mejorado
         if (error.code === 'ECONNABORTED') {
-            throw new Error('Timeout: La consulta de triage tardó demasiado');
+            throw new Error(`Timeout: La consulta de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos. El servicio médico está experimentando alta demanda.`);
         }
         
         if (error.code === 'ENOTFOUND') {
