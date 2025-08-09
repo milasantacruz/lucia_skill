@@ -195,7 +195,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         }
         
         // Manejo de errores de red mejorado
-        if (error.code === 'ECONNABORTED' || error.name === 'AbortError') {
+        if (error.code === 'ECONNABORTED' || error.name === 'AbortError' || error.message === 'canceled') {
             console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
             
             // ⚡ Respuesta inmediata para mantener sesión activa
