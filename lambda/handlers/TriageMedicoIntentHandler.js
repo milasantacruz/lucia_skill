@@ -42,13 +42,15 @@ const TriageMedicoIntentHandler = {
     console.log('Validaciones completadas');
     
     // PUNTO 2: Inicializar Sesión de Triage
+    // MOVER sessionAttributes AQUÍ para que esté disponible en todo el scope
+    const sessionAttributes = attributesManager.getSessionAttributes();
+    const sessionId = sessionAttributes.triageSessionId;
+    console.log('Session ID:', sessionId);
+    var currentSessionId = sessionId?sessionId:"";
+
     try {
       console.log('Iniciando consulta de triage médico...');
-      const sessionAttributes = attributesManager.getSessionAttributes();
-      const sessionId = sessionAttributes.triageSessionId;
-      console.log('Session ID:', sessionId);
-      var currentSessionId = sessionId?sessionId:"";
-
+      
       // >>> PASO CLAVE: Enviar respuesta progresiva ANTES de la llamada a la API
       await sendProgressiveResponse(handlerInput, 'Un momento por favor, estoy conectando al asistente médico.');
 
