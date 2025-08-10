@@ -51,18 +51,7 @@ const TriageMedicoIntentHandler = {
 
       // >>> PASO CLAVE: Enviar respuesta progresiva ANTES de la llamada a la API
       await sendProgressiveResponse(handlerInput, 'Un momento por favor, estoy conectando al asistente médico.');
-      
-      // Delay de 3 segundos antes del segundo progressive response
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      await sendProgressiveResponse(handlerInput, "Consultando base de datos médica...");
-      
-      // Delay de 3 segundos antes del tercer progressive response
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      await sendProgressiveResponse(handlerInput, "Generando recomendaciones...");
-      
-      // Delay final de 2 segundos antes de llamar a la API
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
       const triageResponse = await getTriage(
         accessToken, 
         currentSessionId, // session_id vacío para nueva sesión
