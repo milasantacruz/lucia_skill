@@ -194,7 +194,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         }
         
         // Manejo de errores de red mejorado
-        if (error.code === 'ECONNABORTED' || error.name === 'AbortError' || error.message === 'canceled') {
+        if (error.code === 'ECONNABORTED' || error.name === 'AbortError') {
             console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
             console.error(`❌ Tipo de error: ${error.code || error.name || error.message}`);
             
@@ -205,6 +205,20 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             timeoutError.originalMessage = userMessage;
             timeoutError.sessionId = sessionId;
             throw timeoutError;
+        }
+        
+        // ERR_CANCELED significa que la solicitud fue cancelada, no timeout
+        if (error.message === 'canceled') {
+            console.error(`❌ CANCELACIÓN: La solicitud de triage fue cancelada`);
+            console.error(`❌ Tipo de error: ${error.message}`);
+            
+            // Lanzar error específico para cancelación
+            const cancelError = new Error('TRIAGE_CANCELED');
+            cancelError.name = 'TriageCanceledError';
+            cancelError.code = 'CANCELED';
+            cancelError.originalMessage = userMessage;
+            cancelError.sessionId = sessionId;
+            throw cancelError;
         }
         
         if (error.code === 'ENOTFOUND') {

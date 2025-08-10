@@ -147,6 +147,16 @@ const TriageMedicoIntentHandler = {
            .getResponse();
        }
        
+       // Manejo específico de cancelación de triage
+       if (error.name === 'TriageCanceledError') {
+         console.log('❌ Solicitud de triage cancelada, informando al usuario');
+         
+         return responseBuilder
+           .speak('La consulta médica fue cancelada. Puedes intentar nuevamente diciendo "hacer triage médico".')
+           .withShouldEndSession(false)
+           .getResponse();
+       }
+       
        // Manejo de errores específicos
        if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
          return responseBuilder
