@@ -72,7 +72,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
     // ✅ Configuración de timeout para IA médica
-    const TRIAGE_TIMEOUT = 8000; // ⚠️ Máximo 8s para evitar timeout de sesión
+    const TRIAGE_TIMEOUT = 25000; // ⚠️ Máximo 8s para evitar timeout de sesión
     console.log(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT/1000} segundos`);
     
     try {
