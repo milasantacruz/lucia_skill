@@ -128,6 +128,42 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             // Limpiar timeout si la respuesta fue exitosa
             clearTimeout(timeoutId);
             console.log(`✅ POST completado exitosamente en ${endTime - startTime}ms`);
+            console.log(`✅ Response Status: ${response.status}`);
+            
+            console.log('✅ Respuesta de triage médico recibida con éxito');
+            console.log('📊 Response Status:', response.status);
+            console.log('📊 Response Status Text:', response.statusText);
+            console.log('📊 Response Headers:', JSON.stringify(response.headers, null, 2));
+            console.log('📄 Response Data (RAW):', JSON.stringify(response.data, null, 2));
+            console.log('📄 Response Data Type:', typeof response.data);
+            console.log('📄 Response Data Keys:', response.data ? Object.keys(response.data) : 'null/undefined');
+            
+            // Validar estructura de respuesta esperada
+            if (!response.data) {
+                console.error('❌ Respuesta vacía de la API de triage');
+                throw new Error('La API de triage devolvió una respuesta vacía');
+            }
+            
+            if (!response.data.session_id) {
+                console.error('❌ Respuesta sin session_id. Keys disponibles:', Object.keys(response.data));
+                console.error('❌ Respuesta completa:', JSON.stringify(response.data, null, 2));
+                throw new Error('La API de triage no devolvió un session_id');
+            }
+            
+            if (!response.data.output_text) {
+                console.error('❌ Respuesta sin output_text. Keys disponibles:', Object.stringify(response.data, null, 2));
+                throw new Error('La API de triage no devolvió output_text');
+            }
+            
+            const result = {
+                session_id: response.data.session_id,
+                output_text: response.data.output_text,
+            };
+            
+            console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
+            console.log('🎯 === FIN getTriage (SUCCESS) ===');
+            return result;
+
         } catch (error) {
             const endTime = Date.now();
             const totalTime = endTime - startTime;
@@ -155,47 +191,67 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
                 console.error('🔴 CANCELACIÓN EXTERNA: La solicitud fue cancelada por el sistema o usuario');
                 console.error('🔴 Posibles causas: Timeout de Alexa, interrupción del usuario, o cancelación del sistema');
             }
+            
+            // Manejo específico de errores HTTP
+            if (error.response) {
+                const { status, data } = error.response;
+                console.error(`❌ Error HTTP ${status}:`, data);
+                console.error(`❌ Error Response Headers:`, JSON.stringify(error.response.headers, null, 2));
+                console.error(`❌ Error Response Status Text:`, error.response.statusText);
+                
+                // Crear error más descriptivo basado en status
+                switch (status) {
+                    case 400:
+                        throw new Error(`Datos de entrada inválidos: ${data?.message || 'Formato incorrecto'}`);
+                    case 401:
+                        throw new Error('Token de autorización inválido o expirado');
+                    case 403:
+                        throw new Error('No tienes permisos para acceder al servicio de triage');
+                    case 429:
+                        throw new Error('Demasiadas consultas de triage. Intenta más tarde');
+                    case 503:
+                        throw new Error('Servicio de triage médico temporalmente no disponible');
+                    default:
+                        throw new Error(`Error del servidor de triage (${status}): ${data?.message || 'Error desconocido'}`);
+                }
+            }
+            
+            // Manejo de errores de red mejorado
+            if (error.code === 'ECONNABORTED' || error.name === 'AbortError') {
+                console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
+                console.error(`❌ Tipo de error: ${error.code || error.name || error.message}`);
+                
+                // Lanzar error específico para manejo en handlers
+                const timeoutError = new Error('TRIAGE_TIMEOUT');
+                timeoutError.name = 'TriageTimeoutError';
+                timeoutError.code = 'TIMEOUT';
+                timeoutError.originalMessage = userMessage;
+                timeoutError.sessionId = sessionId;
+                throw timeoutError;
+            }
+            
+            // ERR_CANCELED significa que la solicitud fue cancelada, no timeout
+            if (error.message === 'canceled') {
+                console.error(`❌ CANCELACIÓN: La solicitud de triage fue cancelada`);
+                console.error(`❌ Tipo de error: ${error.message}`);
+                
+                // Lanzar error específico para cancelación
+                const cancelError = new Error('TRIAGE_CANCELED');
+                cancelError.name = 'TriageCanceledError';
+                cancelError.code = 'CANCELED';
+                cancelError.originalMessage = userMessage;
+                cancelError.sessionId = sessionId;
+                throw cancelError;
+            }
+            
+            if (error.code === 'ENOTFOUND') {
+                throw new Error('No se pudo conectar con el servicio de triage');
+            }
+            
+            // Re-lanzar otros tipos de error
+            console.log('🎯 === FIN getTriage (ERROR) ===');
+            throw error;
         }
-        
-        console.log(`✅ Response Status: ${response.status}`);
-        
-        console.log('✅ Respuesta de triage médico recibida con éxito');
-        console.log('📊 Response Status:', response.status);
-        console.log('📊 Response Status Text:', response.statusText);
-        console.log('📊 Response Headers:', JSON.stringify(response.headers, null, 2));
-        console.log('📄 Response Data (RAW):', JSON.stringify(response.data, null, 2));
-        console.log('📄 Response Data Type:', typeof response.data);
-        console.log('📄 Response Data Keys:', response.data ? Object.keys(response.data) : 'null/undefined');
-        
-        // Validar estructura de respuesta esperada
-        if (!response.data) {
-            console.error('❌ Respuesta vacía de la API de triage');
-            throw new Error('La API de triage devolvió una respuesta vacía');
-        }
-        
-        if (!response.data.session_id) {
-            console.error('❌ Respuesta sin session_id. Keys disponibles:', Object.keys(response.data));
-            console.error('❌ Respuesta completa:', JSON.stringify(response.data, null, 2));
-            throw new Error('La API de triage no devolvió un session_id');
-        }
-        
-        if (!response.data.output_text) {
-            console.error('❌ Respuesta sin output_text. Keys disponibles:', Object.keys(response.data));
-            console.error('❌ Respuesta completa:', JSON.stringify(response.data, null, 2));
-            throw new Error('La API de triage no devolvió output_text');
-        }
-        
-        const result = {
-            session_id: response.data.session_id,
-            output_text: response.data.output_text,
-           // recommendations: response.data.recommendations || null,
-            //completed: response.data.completed || false
-        };
-        
-        console.log('✅ Resultado procesado exitosamente:', JSON.stringify(result, null, 2));
-        console.log('🎯 === FIN getTriage (SUCCESS) ===');
-        return result;
-
     } catch (error) {
         console.error("❌ Error al realizar consulta de triage:", error.message);
         console.error("❌ Error stack:", error.stack);
