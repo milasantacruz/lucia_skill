@@ -253,67 +253,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             throw error;
         }
     } catch (error) {
-        console.error("❌ Error al realizar consulta de triage:", error.message);
-        console.error("❌ Error stack:", error.stack);
-        
-        // Manejo específico de errores HTTP
-        if (error.response) {
-            const { status, data } = error.response;
-            console.error(`❌ Error HTTP ${status}:`, data);
-            console.error(`❌ Error Response Headers:`, JSON.stringify(error.response.headers, null, 2));
-            console.error(`❌ Error Response Status Text:`, error.response.statusText);
-            
-            // Crear error más descriptivo basado en status
-            switch (status) {
-                case 400:
-                    throw new Error(`Datos de entrada inválidos: ${data?.message || 'Formato incorrecto'}`);
-                case 401:
-                    throw new Error('Token de autorización inválido o expirado');
-                case 403:
-                    throw new Error('No tienes permisos para acceder al servicio de triage');
-                case 429:
-                    throw new Error('Demasiadas consultas de triage. Intenta más tarde');
-                case 503:
-                    throw new Error('Servicio de triage médico temporalmente no disponible');
-                default:
-                    throw new Error(`Error del servidor de triage (${status}): ${data?.message || 'Error desconocido'}`);
-            }
-        }
-        
-        // Manejo de errores de red mejorado
-        if (error.code === 'ECONNABORTED' || error.name === 'AbortError') {
-            console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
-            console.error(`❌ Tipo de error: ${error.code || error.name || error.message}`);
-            
-            // Lanzar error específico para manejo en handlers
-            const timeoutError = new Error('TRIAGE_TIMEOUT');
-            timeoutError.name = 'TriageTimeoutError';
-            timeoutError.code = 'TIMEOUT';
-            timeoutError.originalMessage = userMessage;
-            timeoutError.sessionId = sessionId;
-            throw timeoutError;
-        }
-        
-        // ERR_CANCELED significa que la solicitud fue cancelada, no timeout
-        if (error.message === 'canceled') {
-            console.error(`❌ CANCELACIÓN: La solicitud de triage fue cancelada`);
-            console.error(`❌ Tipo de error: ${error.message}`);
-            
-            // Lanzar error específico para cancelación
-            const cancelError = new Error('TRIAGE_CANCELED');
-            cancelError.name = 'TriageCanceledError';
-            cancelError.code = 'CANCELED';
-            cancelError.originalMessage = userMessage;
-            cancelError.sessionId = sessionId;
-            throw cancelError;
-        }
-        
-        if (error.code === 'ENOTFOUND') {
-            throw new Error('No se pudo conectar con el servicio de triage');
-        }
-        
-        // Re-lanzar otros tipos de error
-        console.log('🎯 === FIN getTriage (ERROR) ===');
+        // Re-lanzar errores directamente si ya fueron procesados en el catch interno
         throw error;
     }
 }
