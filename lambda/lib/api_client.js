@@ -7,7 +7,8 @@ const apiClient = axios.create({
     baseURL: API_BASE_URL,
     headers: {
         'Accept': '*/*'
-    }
+    },
+    timeout: 5000 // Timeout global del apiClient: 5 segundos
 });
 
 console.log('🔧 API Client configurado con baseURL:', API_BASE_URL);
@@ -72,7 +73,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
     // ✅ Configuración de timeout para IA médica
-    const TRIAGE_TIMEOUT = 25000; // ⚠️ Máximo 8s para evitar timeout de sesión
+    const TRIAGE_TIMEOUT = 5000; // Timeout específico de triage: 5 segundos
     console.log(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT/1000} segundos`);
     
     try {
@@ -99,19 +100,30 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         
         console.log('🚀 Iniciando llamada POST a /triage...');
         
-        // POST directo sin retry - ⚠️ Máximo 8s para evitar timeout de sesión de Alexa
+        // POST directo sin retry - ⚠️ Máximo 5s para evitar timeout de sesión de Alexa
         console.log(`📡 Iniciando POST con timeout de ${TRIAGE_TIMEOUT/1000} segundos...`);
         console.log(`📡 URL completa: ${API_BASE_URL}/triage`);
         console.log(`📡 Request Body: ${JSON.stringify(requestBody)}`);
+        
+        // AbortController adicional - Doble protección contra timeouts
+        const abortController = new AbortController();
+        const timeoutId = setTimeout(() => {
+            console.log('⏰ Timeout de AbortController activado');
+            abortController.abort();
+        }, TRIAGE_TIMEOUT);
         
         const startTime = Date.now();
         const response = await apiClient.post('/triage', requestBody, {
             headers: {
                 'Authorization': `Bearer ${accessToken}`
             },
-            timeout: TRIAGE_TIMEOUT
+            timeout: TRIAGE_TIMEOUT,
+            signal: abortController.signal
         });
         const endTime = Date.now();
+        
+        // Limpiar timeout si la respuesta fue exitosa
+        clearTimeout(timeoutId);
         
         console.log(`✅ POST completado exitosamente en ${endTime - startTime}ms`);
         console.log(`✅ Response Status: ${response.status}`);
@@ -182,8 +194,9 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         }
         
         // Manejo de errores de red mejorado
-        if (error.code === 'ECONNABORTED') {
+        if (error.code === 'ECONNABORTED' || error.name === 'AbortError' || error.message === 'canceled') {
             console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
+            console.error(`❌ Tipo de error: ${error.code || error.name || error.message}`);
             
             // ⚡ Respuesta inmediata para mantener sesión activa
             return {
