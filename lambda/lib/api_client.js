@@ -108,24 +108,55 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
         // AbortController adicional - Doble protección contra timeouts
         const abortController = new AbortController();
         const timeoutId = setTimeout(() => {
-            console.log('⏰ Timeout de AbortController activado');
+            console.log('⏰ Timeout de AbortController activado - Lanzando abort()');
             abortController.abort();
         }, TRIAGE_TIMEOUT);
         
         const startTime = Date.now();
-        const response = await apiClient.post('/triage', requestBody, {
-            headers: {
-                'Authorization': `Bearer ${accessToken}`
-            },
-            timeout: TRIAGE_TIMEOUT,
-            signal: abortController.signal
-        });
-        const endTime = Date.now();
+        console.log(`📡 Iniciando POST con timeout de ${TRIAGE_TIMEOUT/1000}s y AbortController de ${TRIAGE_TIMEOUT/1000}s`);
         
-        // Limpiar timeout si la respuesta fue exitosa
-        clearTimeout(timeoutId);
+        try {
+            const response = await apiClient.post('/triage', requestBody, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                timeout: TRIAGE_TIMEOUT,
+                signal: abortController.signal
+            });
+            const endTime = Date.now();
+            
+            // Limpiar timeout si la respuesta fue exitosa
+            clearTimeout(timeoutId);
+            console.log(`✅ POST completado exitosamente en ${endTime - startTime}ms`);
+        } catch (error) {
+            const endTime = Date.now();
+            const totalTime = endTime - startTime;
+            
+            console.error("❌ Error al realizar consulta de triage:", error.message);
+            console.error("❌ Error stack:", error.stack);
+            console.error(`⏱️ Tiempo total transcurrido: ${totalTime}ms`);
+            console.error(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT}ms`);
+            console.error(`⏱️ Diferencia: ${TRIAGE_TIMEOUT - totalTime}ms`);
+            
+            // Verificar si fue nuestro AbortController
+            if (error.name === 'AbortError') {
+                console.error('🔴 CANCELACIÓN POR ABORTCONTROLLER: Nuestro timeout interno se activó');
+                console.error(`🔴 La API tardó ${totalTime}ms (límite: ${TRIAGE_TIMEOUT}ms)`);
+            }
+            
+            // Verificar si fue timeout de axios
+            if (error.code === 'ECONNABORTED') {
+                console.error('🔴 CANCELACIÓN POR AXIOS: Timeout global de axios se activó');
+                console.error(`🔴 La API tardó ${totalTime}ms (límite: ${TRIAGE_TIMEOUT}ms)`);
+            }
+            
+            // Verificar si fue cancelación externa
+            if (error.message === 'canceled' && error.name !== 'AbortError' && error.code !== 'ECONNABORTED') {
+                console.error('🔴 CANCELACIÓN EXTERNA: La solicitud fue cancelada por el sistema o usuario');
+                console.error('🔴 Posibles causas: Timeout de Alexa, interrupción del usuario, o cancelación del sistema');
+            }
+        }
         
-        console.log(`✅ POST completado exitosamente en ${endTime - startTime}ms`);
         console.log(`✅ Response Status: ${response.status}`);
         
         console.log('✅ Respuesta de triage médico recibida con éxito');
