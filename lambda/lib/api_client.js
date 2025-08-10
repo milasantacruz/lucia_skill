@@ -5,7 +5,7 @@ const API_BASE_URL = "https://7inxqg330m.execute-api.us-east-1.amazonaws.com/dev
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 15000, // ⚠️ Timeout global balanceado para IA médica
+    timeout: 5000, // ⚠️ Timeout global más agresivo
     headers: {
         'Accept': '*/*'
     }
@@ -73,7 +73,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
     // ✅ Configuración de timeout para IA médica
-    const TRIAGE_TIMEOUT = 15000; // ⚠️ 15s balanceado: suficiente para IA, no para sesión
+    const TRIAGE_TIMEOUT = 5000; // ⚠️ Máximo 5s para evitar timeout de sesión
     console.log(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT/1000} segundos`);
     
     try {

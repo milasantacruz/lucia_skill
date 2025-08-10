@@ -179,7 +179,8 @@ const TriageConversacionIntentHandler = {
       
        // >>> PASO CLAVE: Enviar respuesta progresiva ANTES de la llamada a la API
        await sendProgressiveResponse(handlerInput, 'Un momento por favor, estoy conectando al asistente médico.');
- 
+       await sendProgressiveResponse(handlerInput, "Consultando base de datos médica...");
+       await sendProgressiveResponse(handlerInput, "Generando recomendaciones...");
       
       const triageResponse = await getTriage(
         accessToken,
