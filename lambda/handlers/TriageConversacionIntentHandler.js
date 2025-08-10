@@ -311,6 +311,17 @@ const TriageConversacionIntentHandler = {
            .getResponse();
        }
        
+       // Manejo específico de cancelación de triage
+       if (error.name === 'TriageCanceledError') {
+         console.log('❌ Solicitud de triage cancelada en conversación, informando al usuario');
+         
+         return responseBuilder
+           .speak('Tu respuesta médica fue cancelada. Puedes continuar contándome cómo te sientes o di "terminar" si prefieres finalizar.')
+           .reprompt('¿Puedes contarme nuevamente sobre tus síntomas?')
+           .withShouldEndSession(false)
+           .getResponse();
+       }
+       
        // Manejo de errores específicos
        if (error.message.includes('Token de autorización inválido')) {
          return responseBuilder
