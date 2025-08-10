@@ -25,6 +25,7 @@ var TriageContextInterceptor = {
                 'AMAZON.CancelIntent', 
                 'AMAZON.HelpIntent',
                 'TerminarTriageIntent',
+                'EsperarTriageIntent',
                 'TriageConversacionIntent'
             ];
             

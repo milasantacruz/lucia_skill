@@ -124,27 +124,45 @@ const TriageMedicoIntentHandler = {
         .withShouldEndSession(false)  // Paso 4.1: Mantener sesión abierta
         .getResponse();  // Paso 4.3: Finalizar y retornar response
         
-    } catch (error) {
-      console.error('Error en llamada a API de triage:', error.message);
-      
-      // Manejo de errores específicos
-      if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
-        return responseBuilder
-          .speak('Lo siento, hay problemas de conexión. Intenta más tarde.')
-          .getResponse();
-      }
-      
-      if (error.response && error.response.status === 401) {
-        return responseBuilder
-          .speak('Tu sesión ha expirado. Por favor, vuelve a vincular tu cuenta.')
-          .withLinkAccountCard()
-          .getResponse();
-      }
-      
-      return responseBuilder
-        .speak('Lo siento, no pude conectar con el servicio médico. Intenta más tarde.')
-        .getResponse();
-    }
+         } catch (error) {
+       console.error('Error en llamada a API de triage:', error.message);
+       
+       // Manejo específico de timeout de triage
+       if (error.name === 'TriageTimeoutError') {
+         console.log('⏰ Timeout de triage detectado, preguntando al usuario si quiere esperar');
+         
+         // Cambiar estado de sesión a "esperando_respuesta"
+         sessionAttributes.triageState = "esperando_respuesta";
+         sessionAttributes.triageTimeoutAt = new Date().toISOString();
+         sessionAttributes.triageOriginalMessage = "Buenos días, necesito una evaluación médica";
+         sessionAttributes.triageRequestPending = true;
+         attributesManager.setSessionAttributes(sessionAttributes);
+         
+         return responseBuilder
+           .speak('La API de triage está procesando tu consulta. Di "esperar" si deseas esperar la respuesta, o "terminar" si prefieres finalizar ahora.')
+           .reprompt('¿Quieres esperar la respuesta o terminar el triage?')
+           .withShouldEndSession(false)
+           .getResponse();
+       }
+       
+       // Manejo de errores específicos
+       if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
+         return responseBuilder
+           .speak('Lo siento, hay problemas de conexión. Intenta más tarde.')
+           .getResponse();
+       }
+       
+       if (error.response && error.response.status === 401) {
+         return responseBuilder
+           .speak('Tu sesión ha expirado. Por favor, vuelve a vincular tu cuenta.')
+           .withLinkAccountCard()
+           .getResponse();
+       }
+       
+       return responseBuilder
+         .speak('Lo siento, no pude conectar con el servicio médico. Intenta más tarde.')
+         .getResponse();
+     }
     
   } catch (globalError) {
     console.error('❌ ERROR GLOBAL en TriageMedicoIntent:', globalError);

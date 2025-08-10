@@ -7,6 +7,7 @@ module.exports = [
     require('./SetRemindersFromLuciaIntentHandler'),
     require('./TriageMedicoIntentHandler'),
     require('./TriageConversacionIntentHandler'),
+    require('./EsperarTriageIntentHandler'),
     require('./TerminarTriageIntentHandler'),
     require('./MessagingIntentHandler'),
     require('./HelpIntentHandler'),

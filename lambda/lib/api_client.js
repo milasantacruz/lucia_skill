@@ -198,13 +198,13 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
             console.error(`❌ TIMEOUT: La API de triage tardó más de ${TRIAGE_TIMEOUT/1000} segundos en responder`);
             console.error(`❌ Tipo de error: ${error.code || error.name || error.message}`);
             
-            // ⚡ Respuesta inmediata para mantener sesión activa
-            return {
-                session_id: sessionId || `fallback_${Date.now()}`,
-                output_text: "El sistema médico está ocupado. Por favor, intenta de nuevo en unos minutos o contacta a tu médico directamente.",
-                completed: true,
-                fallback: true
-            };
+            // Lanzar error específico para manejo en handlers
+            const timeoutError = new Error('TRIAGE_TIMEOUT');
+            timeoutError.name = 'TriageTimeoutError';
+            timeoutError.code = 'TIMEOUT';
+            timeoutError.originalMessage = userMessage;
+            timeoutError.sessionId = sessionId;
+            throw timeoutError;
         }
         
         if (error.code === 'ENOTFOUND') {

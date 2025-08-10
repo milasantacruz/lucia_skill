@@ -28,6 +28,19 @@ const TriageConversacionIntentHandler = {
           .getResponse();
       }
       
+      // Paso 1.1.5: Verificar si hay una respuesta pendiente de la API
+      if (sessionAttributes.triageRequestPending && sessionAttributes.triageState === 'esperando_respuesta') {
+        console.log('⏳ Usuario en estado de espera, verificando si hay respuesta de la API');
+        
+        // Aquí podríamos implementar una verificación de estado de la API
+        // Por ahora, informamos al usuario que debe esperar
+        return responseBuilder
+          .speak('Todavía estoy procesando tu consulta anterior. Por favor, espera un momento más o di "terminar" si prefieres finalizar.')
+          .reprompt('¿Quieres seguir esperando o terminar el triage?')
+          .withShouldEndSession(false)
+          .getResponse();
+      }
+      
       // Paso 1.2: Verificar Account Linking (por seguridad)
       if (!isAccountLinked(handlerInput)) {
         console.log('❌ Usuario perdió account linking durante conversación');
@@ -277,36 +290,54 @@ const TriageConversacionIntentHandler = {
           .getResponse();
       }
       
-    } catch (error) {
-      console.error('❌ ERROR GLOBAL en TriageConversacionIntent:', error);
-      
-      // Manejo de errores específicos
-      if (error.message.includes('Token de autorización inválido')) {
-        return responseBuilder
-          .speak('Tu sesión ha expirado durante la consulta. Por favor, vuelve a vincular tu cuenta.')
-          .withLinkAccountCard()
-          .getResponse();
-      }
-      
-      if (error.message.includes('Demasiadas consultas')) {
-        return responseBuilder
-          .speak('Has realizado muchas consultas de triage. Por favor, espera un momento antes de continuar.')
-          .getResponse();
-      }
-      
-      if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
-        return responseBuilder
-          .speak('Lo siento, hay problemas de conexión con el servicio médico. Intenta más tarde.')
-          .getResponse();
-      }
-      
-      // Error genérico manteniendo contexto de triage
-      return responseBuilder
-        .speak('Hubo un problema técnico durante la consulta. ¿Puedes repetir tu respuesta?')
-        .reprompt('Por favor, cuéntame nuevamente sobre tus síntomas.')
-        .withShouldEndSession(false)
-        .getResponse();
-    }
+         } catch (error) {
+       console.error('❌ ERROR GLOBAL en TriageConversacionIntent:', error);
+       
+       // Manejo específico de timeout de triage
+       if (error.name === 'TriageTimeoutError') {
+         console.log('⏰ Timeout de triage detectado en conversación, preguntando al usuario si quiere esperar');
+         
+         // Cambiar estado de sesión a "esperando_respuesta"
+         sessionAttributes.triageState = "esperando_respuesta";
+         sessionAttributes.triageTimeoutAt = new Date().toISOString();
+         sessionAttributes.triageOriginalMessage = finalUserResponse;
+         sessionAttributes.triageRequestPending = true;
+         attributesManager.setSessionAttributes(sessionAttributes);
+         
+         return responseBuilder
+           .speak('La API de triage está procesando tu respuesta. Di "esperar" si deseas esperar la respuesta, o "terminar" si prefieres finalizar ahora.')
+           .reprompt('¿Quieres esperar la respuesta o terminar el triage?')
+           .withShouldEndSession(false)
+           .getResponse();
+       }
+       
+       // Manejo de errores específicos
+       if (error.message.includes('Token de autorización inválido')) {
+         return responseBuilder
+           .speak('Tu sesión ha expirado durante la consulta. Por favor, vuelve a vincular tu cuenta.')
+           .withLinkAccountCard()
+           .getResponse();
+       }
+       
+       if (error.message.includes('Demasiadas consultas')) {
+         return responseBuilder
+           .speak('Has realizado muchas consultas de triage. Por favor, espera un momento antes de continuar.')
+           .getResponse();
+       }
+       
+       if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
+         return responseBuilder
+           .speak('Lo siento, hay problemas de conexión con el servicio médico. Intenta más tarde.')
+           .getResponse();
+       }
+       
+       // Error genérico manteniendo contexto de triage
+       return responseBuilder
+         .speak('Hubo un problema técnico durante la consulta. ¿Puedes repetir tu respuesta?')
+         .reprompt('Por favor, cuéntame nuevamente sobre tus síntomas.')
+         .withShouldEndSession(false)
+         .getResponse();
+     }
   }
 };
 
