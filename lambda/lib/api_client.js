@@ -8,7 +8,7 @@ const apiClient = axios.create({
     headers: {
         'Accept': '*/*'
     },
-    timeout: 5000 // Timeout global del apiClient: 5 segundos
+    timeout: 6000 // Timeout global del apiClient: 5 segundos
 });
 
 console.log('🔧 API Client configurado con baseURL:', API_BASE_URL);
@@ -73,7 +73,7 @@ async function getTriage(accessToken, sessionId = "", userMessage) {
     console.log(`🔑 Access Token length: ${accessToken ? accessToken.length : 0}`);
     
     // ✅ Configuración de timeout para IA médica
-    const TRIAGE_TIMEOUT = 5000; // Timeout específico de triage: 5 segundos
+    const TRIAGE_TIMEOUT = 6000; // Timeout específico de triage: 5 segundos
     console.log(`⏱️ Timeout configurado: ${TRIAGE_TIMEOUT/1000} segundos`);
     
     try {
